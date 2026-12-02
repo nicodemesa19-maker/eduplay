@@ -492,7 +492,7 @@
         </div>
         @endif
 
-        <form method="POST" action="{{ route('login') }}">
+        <form method="POST" action="{{ route('login') }}" id="loginForm">
           @csrf
 
           <div class="field">
@@ -684,6 +684,66 @@ function showStudentHelp() {
   };
   document.addEventListener('keydown', escHandler);
 }
+
+// Auto-refresh CSRF token to prevent 419 Page Expired errors
+// Especially useful for slow connections where page load takes time
+(function() {
+  const loginForm = document.getElementById('loginForm');
+  if (!loginForm) return;
+
+  // Refresh CSRF token before form submission
+  loginForm.addEventListener('submit', function(e) {
+    // Get the current CSRF token from meta tag
+    const metaToken = document.querySelector('meta[name="csrf-token"]');
+    const csrfInput = loginForm.querySelector('input[name="_token"]');
+    
+    if (metaToken && csrfInput) {
+      // Update the form's CSRF token with the latest from meta tag
+      csrfInput.value = metaToken.content;
+    }
+  });
+
+  // Periodically refresh CSRF token (every 5 minutes)
+  setInterval(async function() {
+    try {
+      // Fetch a simple endpoint to refresh session
+      const response = await fetch('{{ route("login") }}', {
+        method: 'GET',
+        credentials: 'same-origin',
+        headers: {
+          'X-Requested-With': 'XMLHttpRequest'
+        }
+      });
+      
+      if (response.ok) {
+        console.log('Session refreshed');
+      }
+    } catch (error) {
+      console.error('Failed to refresh session:', error);
+    }
+  }, 300000); // 5 minutes
+
+  // Also refresh token when user focuses on form fields (after being idle)
+  let lastActivity = Date.now();
+  ['focus', 'input', 'click'].forEach(eventType => {
+    loginForm.addEventListener(eventType, function() {
+      const now = Date.now();
+      // If idle for more than 2 minutes, refresh session
+      if (now - lastActivity > 120000) {
+        fetch('{{ route("login") }}', {
+          method: 'GET',
+          credentials: 'same-origin',
+          headers: {
+            'X-Requested-With': 'XMLHttpRequest'
+          }
+        }).then(() => {
+          console.log('Session refreshed after idle');
+        });
+      }
+      lastActivity = now;
+    });
+  });
+})();
 </script>
 </body>
 </html>

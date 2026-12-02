@@ -563,8 +563,8 @@
                             <span class="notif-badge" id="notifBadgeCount">{{ Auth::user()->unreadNotificationsCount() }}</span>
                         @endif
                     </button>
-                    <div class="dropdown-menu dropdown-menu-end" id="notificationDropdownMenu" aria-labelledby="notificationDropdown" style="width:380px;max-height:500px;overflow:hidden;border-radius:16px;border:2px solid #1a4d5c;box-shadow:0 12px 48px rgba(0,0,0,0.5), 0 0 30px rgba(0,229,255,0.15);padding:0;display:none;background:#0a1628;">
-                        <div style="padding:16px 20px;border-bottom:2px solid #1a4d5c;background:linear-gradient(135deg, #0d2838, #1a1f3a);">
+                    <div class="dropdown-menu dropdown-menu-end" id="notificationDropdownMenu" aria-labelledby="notificationDropdown" style="width:380px;max-height:500px;overflow:hidden;border-radius:16px;border:2px solid #1a4d5c;box-shadow:0 12px 48px rgba(0,0,0,0.5), 0 0 30px rgba(0,229,255,0.15);padding:0;display:none;background:#0a1628;display:flex;flex-direction:column;">
+                        <div style="padding:16px 20px;border-bottom:2px solid #1a4d5c;background:linear-gradient(135deg, #0d2838, #1a1f3a);flex-shrink:0;">
                             <div class="d-flex align-items-center justify-content-between">
                                 <h6 class="mb-0 fw-bold" style="color:#ffffff;font-size:15px;">
                                     <i class="bi bi-bell-fill me-2" style="color:#00E5FF;"></i>Notifications
@@ -574,7 +574,7 @@
                                 </a>
                             </div>
                         </div>
-                        <div id="notificationDropdownContent" style="max-height:400px;overflow-y:auto;background:#0a1628;">
+                        <div id="notificationDropdownContent" style="flex:1;overflow-y:auto;background:#0a1628;min-height:0;">
                             <div class="text-center py-4" style="color:#8b9bb8;">
                                 <div class="spinner-border spinner-border-sm" role="status" style="color:#00E5FF;">
                                     <span class="visually-hidden">Loading...</span>
@@ -582,7 +582,7 @@
                                 <p class="mb-0 mt-2" style="font-size:13px;color:#8b9bb8;">Loading notifications...</p>
                             </div>
                         </div>
-                        <div style="padding:12px 20px;border-top:2px solid #1a4d5c;background:#0d1d2e;text-align:center;">
+                        <div style="padding:12px 20px;border-top:2px solid #1a4d5c;background:#0d1d2e;text-align:center;flex-shrink:0;">
                             <button onclick="markAllNotificationsRead()" class="btn btn-sm w-100" style="background:#0d2838;border:2px solid #00E5FF;color:#00E5FF;padding:8px 12px;border-radius:8px;font-size:12px;font-weight:700;transition:all 0.2s;" onmouseover="this.style.background='linear-gradient(135deg, #00E5FF, #0a7a8f)';this.style.color='#ffffff';this.style.borderColor='#00E5FF'" onmouseout="this.style.background='#0d2838';this.style.color='#00E5FF';this.style.borderColor='#00E5FF'">
                                 <i class="bi bi-check-all me-1"></i>Mark All as Read
                             </button>
