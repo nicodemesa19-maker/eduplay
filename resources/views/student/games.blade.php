@@ -3,405 +3,452 @@
 <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
 <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" rel="stylesheet">
 <style>
-/* Professional Theme - Matching Teacher Dashboard */
-:root {
-  --nav-h: 58px;
-  --bg: #0B0D13;
-  --surface: #11141C;
-  --surface-2: #161A24;
-  --surface-3: #1C2130;
-  --line: #232938;
-  --line-soft: #1A1F2B;
-  --ink: #E7EAF0;
-  --ink-2: #99A2B4;
-  --ink-3: #626C80;
-  --accent: #5B7CFA;
-  --accent-in: #ffffff;
-  --accent-wash: rgba(91,124,250,.12);
-  --good: #2BB99B;
-  --warn: #D8A33C;
-  --err: #E0616E;
-  --r: 10px;
+@import url('https://fonts.googleapis.com/css2?family=Bungee&family=Baloo+2:wght@500;600;700;800&family=Space+Mono:wght@400;700&display=swap');
+
+/* Arcade Theme - Matching Dashboard */
+:root{
+  --bg:#0E0F26;
+  --bg2:#171A3D;
+  --surface:rgba(255,255,255,.04);
+  --border:rgba(0,229,255,.22);
+  --border2:rgba(255,255,255,.08);
+  --cyan:#00E5FF;
+  --pink:#FF3DAE;
+  --lime:#B6FF3D;
+  --purple:#B026FF;
+  --yellow:#FFD23D;
+  --text:#EAF6FF;
+  --text2:#ffffff;
+  --muted:rgba(234,246,255,.55);
+  --muted2:rgba(234,246,255,.3);
+  --card-bg:rgba(255,255,255,.045);
+  --card-border:rgba(0,229,255,.16);
+  --glow-cyan:0 0 22px rgba(0,229,255,.35);
+  --glow-pink:0 0 22px rgba(255,61,174,.32);
+  --glow-lime:0 0 22px rgba(182,255,61,.3);
 }
 
-[data-bs-theme="light"] {
-  --bg: #F6F7F9;
-  --surface: #FFFFFF;
-  --surface-2: #FFFFFF;
-  --surface-3: #F2F4F7;
-  --line: #E3E6EC;
-  --line-soft: #EDEFF3;
-  --ink: #12151D;
-  --ink-2: #5A6577;
-  --ink-3: #8A93A4;
-  --accent: #3D5BDB;
-  --accent-wash: rgba(61,91,219,.08);
-  --good: #12917A;
-  --warn: #B07D12;
-  --err: #C93F4E;
+*{box-sizing:border-box;}
+body{background:var(--bg);font-family:'Baloo 2',sans-serif;color:var(--text);overflow-x:hidden;
+  background-image:repeating-linear-gradient(180deg,rgba(255,255,255,.015) 0 2px,transparent 2px 4px);}
+
+/* Floating math symbols */
+#math-float{position:fixed;inset:0;pointer-events:none;z-index:0;overflow:hidden;}
+.math-symbol{position:absolute;font-family:'Space Mono',monospace;font-weight:700;
+  opacity:.18;animation:floatUp linear infinite;}
+@keyframes floatUp{0%{transform:translateY(110vh);opacity:0;}10%{opacity:.25;}
+  90%{opacity:.25;}100%{transform:translateY(-15vh);opacity:0;}}
+
+/* Page header */
+.page-header{
+  background:radial-gradient(circle at 20% 20%,rgba(176,38,255,.18),transparent 55%),
+             radial-gradient(circle at 85% 30%,rgba(0,229,255,.16),transparent 55%),
+             var(--bg2);
+  border-bottom:3px solid var(--cyan);
+  padding:38px 0 32px;
+  position:relative;
+  overflow:hidden;
+  z-index:1;
+  box-shadow:0 4px 0 rgba(0,229,255,.15);
 }
 
-.games-page {
-  background: var(--bg);
-  min-height: calc(100vh - var(--nav-h));
-  padding-bottom: 72px;
-  color: var(--ink);
-  font-size: 14px;
-  line-height: 1.5;
-  -webkit-font-smoothing: antialiased;
+.back-btn{
+  background:rgba(0,0,0,.3);
+  border:2px solid var(--lime);
+  border-radius:8px;
+  padding:6px 16px;
+  font-family:'Space Mono',monospace;
+  font-size:0.78rem;
+  font-weight:700;
+  color:var(--lime);
+  text-decoration:none;
+  display:inline-flex;
+  align-items:center;
+  gap:6px;
+  transition:opacity .3s;
+  box-shadow:var(--glow-lime);
+}
+.back-btn:hover{
+  opacity:.8;
+  color:var(--lime);
+  text-decoration:none;
 }
 
-/* Header */
-.games-header {
-  background: var(--surface);
-  border-bottom: 1px solid var(--line);
-  padding: 24px 0;
-  margin-bottom: 28px;
+.page-title{
+  font-family:'Bungee',sans-serif;
+  font-size:2.4rem;
+  color:var(--text2);
+  line-height:1.2;
+  text-shadow:0 0 18px rgba(0,229,255,.4),3px 3px 0 rgba(255,61,174,.35);
+  margin:12px 0 6px;
 }
 
-.games-header h1 {
-  font-size: 20px;
-  font-weight: 650;
-  margin: 0 0 4px;
-  letter-spacing: -.015em;
-  display: flex;
-  align-items: center;
-  gap: 10px;
+.page-subtitle{
+  font-family:'Baloo 2',sans-serif;
+  font-size:1.05rem;
+  color:var(--muted);
+  font-weight:700;
+  margin:0;
 }
 
-.games-header p {
-  color: var(--ink-2);
-  margin: 0;
-  font-size: 13px;
+.eq-ticker{
+  display:inline-block;
+  background:rgba(0,0,0,.3);
+  border:2px solid var(--lime);
+  border-radius:8px;
+  padding:4px 14px;
+  font-family:'Space Mono',monospace;
+  font-size:0.88rem;
+  font-weight:700;
+  color:var(--lime);
+  box-shadow:var(--glow-lime);
+  max-width:100%;
+  word-break:break-word;
+  transition:opacity .3s;
 }
 
-.btn-back {
-  display: inline-flex;
-  align-items: center;
-  gap: 7px;
-  padding: 8px 14px;
-  border-radius: 8px;
-  font-size: 13px;
-  font-weight: 600;
-  border: 1px solid var(--line);
-  background: var(--surface-2);
-  color: var(--ink);
-  text-decoration: none;
-  transition: all .15s;
-  margin-bottom: 16px;
+/* Game cards */
+.game-card{
+  border-radius:16px;
+  overflow:hidden;
+  border:2px solid var(--card-border);
+  background:var(--card-bg);
+  transition:transform .25s cubic-bezier(.34,1.56,.64,1),box-shadow .25s,border-color .25s;
+  text-decoration:none;
+  display:block;
+  height:100%;
 }
 
-.btn-back:hover {
-  background: var(--surface-3);
-  color: var(--ink);
+.game-card:hover{
+  transform:translateY(-6px) scale(1.01);
+  text-decoration:none;
 }
 
-/* Game Cards */
-.game-card {
-  background: var(--surface);
-  border: 1px solid var(--line);
-  border-radius: 12px;
-  overflow: hidden;
-  transition: all .2s;
-  text-decoration: none;
-  display: block;
-  height: 100%;
+.game-card.snake:hover{
+  box-shadow:0 0 0 2px #5EEAD4,0 16px 36px rgba(13,148,136,.25);
+  border-color:#5EEAD4;
 }
 
-.game-card:hover {
-  border-color: var(--accent);
-  box-shadow: 0 4px 12px rgba(0,0,0,.1);
-  transform: translateY(-2px);
+.game-card.wars:hover{
+  box-shadow:0 0 0 2px #FF3DAE,0 16px 36px rgba(194,24,91,.25);
+  border-color:#FF3DAE;
 }
 
-[data-bs-theme="light"] .game-card:hover {
-  box-shadow: 0 4px 12px rgba(0,0,0,.06);
+.game-card.rocket:hover{
+  box-shadow:0 0 0 2px var(--purple),0 16px 36px rgba(176,38,255,.25);
+  border-color:var(--purple);
 }
 
-.game-card-header {
-  padding: 20px;
-  border-bottom: 1px solid var(--line-soft);
-  display: flex;
-  align-items: flex-start;
-  gap: 16px;
+.card-top{
+  padding:20px 20px 16px;
+  position:relative;
+  overflow:hidden;
 }
 
-.game-icon {
-  width: 48px;
-  height: 48px;
-  border-radius: 10px;
-  background: var(--accent-wash);
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  font-size: 24px;
-  flex-shrink: 0;
+.card-top::after{
+  content:'';
+  position:absolute;
+  inset:0;
+  background-image:repeating-linear-gradient(180deg,rgba(0,0,0,.08) 0 2px,transparent 2px 4px);
+  pointer-events:none;
 }
 
-.game-info {
-  flex: 1;
-  min-width: 0;
+.snake-top{background:linear-gradient(135deg,#0B3B36,#0D9488,#5EEAD4);}
+.wars-top{background:linear-gradient(135deg,#3B0B24,#C2185B,#FF3DAE);}
+.rocket-top{background:linear-gradient(135deg,#1a0e4a,#5b21b6,var(--purple));}
+
+.game-icon{
+  width:48px;
+  height:48px;
+  border-radius:12px;
+  background:rgba(255,255,255,.15);
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  font-size:1.8rem;
+  color:#fff;
+  flex-shrink:0;
+  animation:icon-bob 3s ease-in-out infinite;
+  box-shadow:0 4px 12px rgba(0,0,0,.3);
+  line-height:1;
+  font-family: "Apple Color Emoji", "Segoe UI Emoji", "Segoe UI Symbol", "Noto Color Emoji", sans-serif;
 }
 
-.game-title {
-  font-size: 15px;
-  font-weight: 650;
-  color: var(--ink);
-  margin: 0 0 4px;
-  letter-spacing: -.01em;
+@keyframes icon-bob{
+  0%,100%{transform:translateY(0);}
+  50%{transform:translateY(-5px);}
 }
 
-.game-meta {
-  font-size: 12px;
-  color: var(--ink-3);
-  display: flex;
-  align-items: center;
-  gap: 12px;
+.lvl-badge{
+  background:rgba(0,0,0,.35);
+  border:1px solid rgba(255,255,255,.4);
+  border-radius:6px;
+  padding:4px 12px;
+  font-family:'Space Mono',monospace;
+  font-size:0.78rem;
+  font-weight:700;
+  color:#fff;
+  text-transform:uppercase;
+  display:inline-flex;
+  align-items:center;
+  gap:4px;
 }
 
-.level-badge {
-  display: inline-flex;
-  align-items: center;
-  gap: 5px;
-  padding: 3px 10px;
-  border-radius: 6px;
-  background: var(--accent-wash);
-  color: var(--accent);
-  font-size: 11px;
-  font-weight: 600;
-  text-transform: uppercase;
-  letter-spacing: .3px;
+.game-title{
+  font-family:'Bungee',sans-serif;
+  font-size:1rem;
+  color:#fff;
+  margin:12px 0 4px;
+  line-height:1.2;
 }
 
-.game-card-body {
-  padding: 20px;
+.game-meta{
+  font-family:'Space Mono',monospace;
+  font-size:0.7rem;
+  color:rgba(255,255,255,.6);
+  margin:0;
 }
 
-.game-desc {
-  font-size: 13px;
-  color: var(--ink-2);
-  line-height: 1.6;
-  margin: 0 0 16px;
+.card-body-custom{
+  padding:20px;
+  background:rgba(0,0,0,.15);
 }
 
-.progress-section {
-  margin-bottom: 16px;
+.game-desc{
+  font-family:'Baloo 2',sans-serif;
+  font-size:0.85rem;
+  color:var(--muted);
+  line-height:1.6;
+  margin-bottom:14px;
 }
 
-.progress-label {
-  display: flex;
-  justify-content: space-between;
-  font-size: 11px;
-  color: var(--ink-3);
-  text-transform: uppercase;
-  letter-spacing: .5px;
-  margin-bottom: 8px;
-  font-weight: 600;
+.progress-label{
+  font-family:'Space Mono',monospace;
+  font-size:0.7rem;
+  color:var(--muted2);
+  text-transform:uppercase;
+  letter-spacing:.5px;
+  margin-bottom:6px;
+  display:flex;
+  justify-content:space-between;
 }
 
-.progress-bar-wrap {
-  height: 6px;
-  border-radius: 3px;
-  background: var(--line-soft);
-  overflow: hidden;
+.progress-track{
+  height:8px;
+  border-radius:6px;
+  background:rgba(255,255,255,.08);
+  overflow:hidden;
+  margin-bottom:16px;
 }
 
-.progress-bar-fill {
-  height: 100%;
-  border-radius: 3px;
-  transition: width 1s cubic-bezier(.4,0,.2,1);
-  width: 0;
+.progress-fill{
+  height:100%;
+  border-radius:6px;
+  transition:width 1.2s cubic-bezier(.4,0,.2,1);
+  width:0;
 }
 
-.btn-view-map {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  gap: 8px;
-  width: 100%;
-  padding: 10px;
-  border-radius: 8px;
-  font-size: 13px;
-  font-weight: 600;
-  border: 1px solid var(--accent);
-  background: var(--accent);
-  color: var(--accent-in);
-  text-decoration: none;
-  transition: all .15s;
+.play-btn{
+  border:none;
+  border-radius:10px;
+  padding:10px 20px;
+  color:#0E0F26;
+  font-family:'Bungee',sans-serif;
+  font-size:0.82rem;
+  text-decoration:none;
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  gap:8px;
+  transition:all .2s;
+  width:100%;
+  font-weight:400;
+  letter-spacing:.3px;
 }
 
-.btn-view-map:hover {
-  filter: brightness(1.1);
-  color: var(--accent-in);
+.play-btn:hover{
+  transform:translateY(-2px) scale(1.02);
+  color:#0E0F26;
+  text-decoration:none;
 }
 
-/* Empty State */
-.empty-state {
-  background: var(--surface);
-  border: 1px solid var(--line);
-  border-radius: 12px;
-  padding: 60px 20px;
-  text-align: center;
+.snake-btn{background:var(--lime);box-shadow:var(--glow-lime);}
+.wars-btn{background:var(--pink);box-shadow:var(--glow-pink);}
+.rocket-btn{background:var(--cyan);box-shadow:var(--glow-cyan);}
+
+.no-games{
+  background:var(--card-bg);
+  border:2px solid var(--card-border);
+  border-radius:16px;
+  padding:48px;
+  text-align:center;
 }
 
-.empty-icon {
-  font-size: 48px;
-  opacity: .3;
-  margin-bottom: 16px;
+.no-games-icon{
+  font-size:3rem;
+  color:var(--muted2);
+  margin-bottom:1rem;
 }
 
-.empty-title {
-  font-size: 16px;
-  font-weight: 650;
-  color: var(--ink);
-  margin-bottom: 8px;
-  letter-spacing: -.015em;
-}
-
-.empty-text {
-  color: var(--ink-2);
-  font-size: 13px;
-}
-
-/* Responsive */
-@media (max-width: 768px) {
-  .games-header {
-    padding: 16px 0;
-  }
-  
-  .games-header h1 {
-    font-size: 18px;
-  }
-  
-  .game-card-header {
-    padding: 16px;
-  }
-  
-  .game-card-body {
-    padding: 16px;
-  }
-  
-  .game-icon {
-    width: 40px;
-    height: 40px;
-    font-size: 20px;
-  }
-  
-  .game-title {
-    font-size: 14px;
-  }
-  
-  .game-meta {
-    font-size: 11px;
-    flex-direction: column;
-    align-items: flex-start;
-    gap: 6px;
-  }
+.no-games-text{
+  font-family:'Baloo 2',sans-serif;
+  font-size:1.1rem;
+  font-weight:700;
+  color:var(--muted);
 }
 </style>
 
-<div class="games-page">
-  <div class="games-header">
-    <div class="container-lg px-4">
-      <a href="{{ route('student.dashboard') }}" class="btn-back">
-        <i class="bi bi-arrow-left"></i> Dashboard
-      </a>
-      <h1>
-        <i class="bi bi-controller"></i>
-        Game Arena
-      </h1>
-      <p>Choose a game to practice your math skills</p>
-    </div>
-  </div>
+<div id="math-float" aria-hidden="true"></div>
 
+<div style="position:relative;z-index:1;">
+
+<div class="page-header">
   <div class="container-lg px-4">
-    @if($games->isEmpty())
-      <div class="empty-state">
-        <div class="empty-icon">🎮</div>
-        <h3 class="empty-title">No Games Available</h3>
-        <p class="empty-text">Check back later for new games.</p>
-      </div>
-    @else
-      <div class="row g-4">
-        @foreach($games as $game)
-          @php
-            $sp = $progress[$game->id] ?? null;
-            $cl = $sp->current_level ?? 1;
-            $hi = $sp->avg_score ?? 0;
-            $pct = $hi > 0 ? round(($cl / $game->total_levels) * 100) : 0;
-            
-            $gameEmojis = [
-              'math_card_match' => '🃏',
-              'number_wars' => '⚔️',
-              'rocket_math' => '🚀',
-              'factor_pond' => '🐸',
-              'time_quest' => '🌍',
-              'mdas_maze' => '🎲',
-              'the_metric_quest' => '📏',
-              'geometry_grid' => '📐'
-            ];
-            
-            $gameColors = [
-              'math_card_match' => '#2BB99B',
-              'number_wars' => '#E0616E',
-              'rocket_math' => '#5B7CFA',
-              'factor_pond' => '#2BB99B',
-              'time_quest' => '#D8A33C',
-              'mdas_maze' => '#8B5CF6',
-              'the_metric_quest' => '#F97316',
-              'geometry_grid' => '#10B981'
-            ];
-            
-            $emoji = $gameEmojis[$game->name] ?? '🎮';
-            $color = $gameColors[$game->name] ?? '#5B7CFA';
-          @endphp
-          
-          <div class="col-md-6">
-            <div class="game-card">
-              <div class="game-card-header">
-                <div class="game-icon">{{ $emoji }}</div>
-                <div class="game-info">
-                  <h3 class="game-title">{{ $game->display_name }}</h3>
-                  <div class="game-meta">
-                    <span><i class="bi bi-layers"></i> {{ $game->total_levels }} levels</span>
-                    <span><i class="bi bi-star"></i> {{ number_format($hi, 1) }} avg</span>
-                  </div>
-                </div>
-                <div class="level-badge">
-                  <i class="bi bi-award"></i> Level {{ $cl }}
-                </div>
-              </div>
-              <div class="game-card-body">
-                <p class="game-desc">{{ $game->description }}</p>
-                
-                <div class="progress-section">
-                  <div class="progress-label">
-                    <span>Progress</span>
-                    <span>{{ $cl }} / {{ $game->total_levels }}</span>
-                  </div>
-                  <div class="progress-bar-wrap">
-                    <div class="progress-bar-fill" style="background:{{ $color }};" data-width="{{ $pct }}"></div>
-                  </div>
-                </div>
-                
-                <a href="{{ route('student.map', $game->name) }}" class="btn-view-map">
-                  <i class="bi bi-map"></i> View Map
-                </a>
-              </div>
+    <a href="{{ route('student.dashboard') }}" class="back-btn mb-3">
+      <i class="bi bi-arrow-left"></i>Dashboard
+    </a>
+    <h1 class="page-title"><i class="bi bi-controller me-2" style="color:var(--cyan);"></i>Game Arena</h1>
+    <div class="eq-ticker" id="arena-ticker">Pick your math challenge and jump in!</div>
+  </div>
+</div>
+
+<div class="container-lg px-4 pt-4 pb-5">
+  @if($games->isEmpty())
+  <div class="no-games">
+    <i class="bi bi-controller no-games-icon"></i>
+    <p class="no-games-text">No games available yet.</p>
+  </div>
+  @else
+  <div class="row g-4">
+    @foreach($games as $game)
+    @php
+      $sp      = $progress[$game->id] ?? null;
+      $cl      = $sp->current_level ?? 1;
+      $hi      = $sp->avg_score ?? 0;
+      $pct     = $hi > 0 ? round(($cl / $game->total_levels) * 100) : 0;
+      
+      // Map game names to emojis and colors
+      $gameEmojis = [
+        'math_card_match' => '&#x1F0CF;',  // 🃏
+        'number_wars' => '&#x2694;&#xFE0F;',  // ⚔️
+        'rocket_math' => '&#x1F680;',  // 🚀
+        'factor_pond' => '&#x1F438;',  // 🐸
+        'time_quest' => '&#x1F30D;',  // 🌍
+        'mdas_maze' => '&#x1F3B2;',  // 🎲
+        'the_metric_quest' => '&#x1F4CF;',  // 📏
+        'geometry_grid' => '&#x1F4D0;'  // 📐
+      ];
+      
+      $gameColors = [
+        'math_card_match' => '#B6FF3D',
+        'number_wars' => '#FF3DAE',
+        'rocket_math' => '#00E5FF',
+        'factor_pond' => '#5EEAD4',
+        'time_quest' => '#FFD23D',
+        'mdas_maze' => '#B026FF',
+        'the_metric_quest' => '#FF9800',
+        'geometry_grid' => '#4CAF50'
+      ];
+      
+      $gameStyles = [
+        'math_card_match' => 'snake',
+        'number_wars' => 'wars',
+        'rocket_math' => 'rocket',
+        'factor_pond' => 'snake',
+        'time_quest' => 'wars',
+        'mdas_maze' => 'rocket',
+        'the_metric_quest' => 'snake',
+        'geometry_grid' => 'wars'
+      ];
+      
+      $emoji  = $gameEmojis[$game->name] ?? '🎮';
+      $col    = $gameColors[$game->name] ?? '#00E5FF';
+      $cls    = $gameStyles[$game->name] ?? 'snake';
+      $topCls = $cls . '-top';
+      $btnCls = $cls . '-btn';
+    @endphp
+    <div class="col-md-6">
+      <div class="game-card {{ $cls }}">
+        <div class="card-top {{ $topCls }}">
+          <div class="d-flex align-items-start justify-content-between">
+            <div class="game-icon">{!! $emoji !!}</div>
+            {{-- Debug: {{ $game->name }} => {{ $emoji }} --}}
+            <div class="lvl-badge">
+              <i class="bi bi-layers"></i> Level {{ $cl }}
             </div>
           </div>
-        @endforeach
+          <p class="game-title">{{ $game->display_name }}</p>
+          <p class="game-meta">
+            {{ $game->total_levels }} levels &nbsp;●&nbsp; {{ number_format($hi, 1) }} avg pts
+          </p>
+        </div>
+        <div class="card-body-custom">
+          <p class="game-desc">{{ $game->description }}</p>
+          <div class="progress-label">
+            <span>Progress</span>
+            <span>{{ $cl }} / {{ $game->total_levels }}</span>
+          </div>
+          <div class="progress-track">
+            <div class="progress-fill" style="background:{{ $col }};" data-width="{{ $pct }}"></div>
+          </div>
+          <a href="{{ route('student.map', $game->name) }}" class="play-btn {{ $btnCls }}">
+            <i class="bi bi-map-fill"></i> View Map
+          </a>
+        </div>
       </div>
-    @endif
+    </div>
+    @endforeach
   </div>
+  @endif
+</div>
 </div>
 
 <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
 <script>
-setTimeout(() => {
-  document.querySelectorAll('[data-width]').forEach(el => {
-    el.style.width = el.dataset.width + '%';
-  });
-}, 100);
+(function(){
+  const syms=['π','∑','√','∞','÷','×','±','∆','∫','≠','α','β','θ'];
+  const wrap=document.getElementById('math-float');
+  for(let i=0;i<45;i++){
+    const el=document.createElement('div');
+    el.className='math-symbol';
+    el.textContent=syms[Math.floor(Math.random()*syms.length)];
+    el.style.left=Math.random()*100+'%';
+    el.style.fontSize=(.7+Math.random()*1.1)+'rem';
+    el.style.animationDelay=Math.random()*12+'s';
+    el.style.animationDuration=(8+Math.random()*10)+'s';
+    el.style.color = ['#00E5FF', '#FF3DAE', '#B6FF3D', '#B026FF'][Math.floor(Math.random()*4)];
+    wrap.appendChild(el);
+  }
+})();
+
+// Arena ticker animation
+(function(){
+  const phrases=[
+    "Pick your math challenge and jump in!",
+    "Time to play! Pick a math game to start.",
+    "Which math challenge are you taking on today?",
+    "Math + Games = Fun. Choose yours!",
+    "Pick a game, solve the math, and win.",
+    "Pick a game and level up your math skills!",
+    "Choose your math challenge and jump in.",
+    "Ready to play? Pick a math game below.",
+    "Select your math mission."
+  ];
+  let i=0;
+  const el=document.getElementById('arena-ticker');
+  if(!el) return;
+  el.style.transition='opacity .3s';
+  setInterval(()=>{
+    el.style.opacity='0';
+    setTimeout(()=>{
+      el.textContent=phrases[i++%phrases.length];
+      el.style.opacity='1';
+    },300);
+  },2800);
+})();
+
+setTimeout(()=>{
+  document.querySelectorAll('[data-width]').forEach(b=>{ b.style.width=b.dataset.width+'%'; });
+},500);
 </script>
 @endsection
