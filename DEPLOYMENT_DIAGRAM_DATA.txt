@@ -1,0 +1,111 @@
+═══════════════════════════════════════════════════════════════════
+                          EDUPLAY SYSTEM
+                     DEPLOYMENT DIAGRAM DATA
+═══════════════════════════════════════════════════════════════════
+
+
+┌─────────────────────────────┐
+│         Client              │
+├─────────────────────────────┤
+│                             │
+│  Web Browser                │
+│  HTML/CSS/JavaScript        │
+│  Blade Templates            │
+│                             │
+└─────────────────────────────┘
+              │
+              │ HTTPS
+              │
+              ▼
+┌─────────────────────────────┐
+│    Render Cloud Platform    │
+│    (Production Hosting)     │
+├─────────────────────────────┤
+│                             │
+│  Web Service                │
+│  PHP Runtime                │
+│  Laravel Framework 12       │
+│  Built-in HTTP Server       │
+│                             │
+│  Components:                │
+│  - Controllers              │
+│  - Models                   │
+│  - Views                    │
+│  - Middleware               │
+│  - Services                 │
+│                             │
+│  Features:                  │
+│  - Auto-deploy from Git     │
+│  - Environment variables    │
+│  - HTTPS/SSL included       │
+│  - Health checks            │
+│                             │
+└─────────────────────────────┘
+              │
+              │ PostgreSQL
+              │
+              ▼
+┌─────────────────────────────┐
+│    Database Server          │
+├─────────────────────────────┤
+│                             │
+│  Supabase PostgreSQL        │
+│                             │
+│  Tables:                    │
+│  - users                    │
+│  - classrooms               │
+│  - games                    │
+│  - quizzes                  │
+│  - student_game_progress    │
+│  - student_analytics        │
+│  - student_badges           │
+│  - notifications            │
+│  - (16 tables total)        │
+│                             │
+└─────────────────────────────┘
+
+
+┌─────────────────────────────┐
+│   External Services         │
+├─────────────────────────────┤
+│                             │
+│  Brevo Email Service        │
+│  - Send emails              │
+│  - OTP codes                │
+│                             │
+│  Supabase Storage           │
+│  - Avatar uploads           │
+│  - File storage             │
+│                             │
+└─────────────────────────────┘
+
+
+═══════════════════════════════════════════════════════════════════
+                         DEPLOYMENT ENVIRONMENTS
+═══════════════════════════════════════════════════════════════════
+
+DEVELOPMENT (Local):
+- Server: XAMPP (Apache + PHP)
+- Database: Supabase PostgreSQL
+- URL: http://192.168.1.9:8000
+
+PRODUCTION:
+- Hosting: Render Cloud Platform
+- Runtime: PHP (Built-in server)
+- Database: Supabase PostgreSQL
+- Auto-deployment: Git push to main branch
+- HTTPS: Automatic SSL/TLS
+- Build Script: render-build.sh
+
+
+═══════════════════════════════════════════════════════════════════
+                         CONNECTIONS
+═══════════════════════════════════════════════════════════════════
+
+Client → Render (Web Server) : HTTPS
+Render → Supabase Database : PostgreSQL (Port 5432)
+Render → Brevo Email : SMTP API
+Render → Supabase Storage : HTTPS REST API
+
+
+═══════════════════════════════════════════════════════════════════
