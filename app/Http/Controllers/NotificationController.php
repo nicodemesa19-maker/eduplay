@@ -50,17 +50,33 @@ class NotificationController extends Controller
      */
     public function markAsRead($id)
     {
-        $notification = Notification::where('id', $id)
-            ->where('user_id', Auth::id())
-            ->firstOrFail();
+        try {
+            $notification = Notification::where('id', $id)
+                ->where('user_id', Auth::id())
+                ->firstOrFail();
 
-        $notification->markAsRead();
+            $notification->markAsRead();
 
-        if (request()->ajax()) {
-            return response()->json(['success' => true]);
+            if (request()->expectsJson() || request()->ajax() || request()->wantsJson()) {
+                return response()->json([
+                    'success' => true,
+                    'message' => 'Notification marked as read'
+                ]);
+            }
+
+            return redirect()->back();
+        } catch (\Exception $e) {
+            \Log::error('Error marking notification as read: ' . $e->getMessage());
+            
+            if (request()->expectsJson() || request()->ajax() || request()->wantsJson()) {
+                return response()->json([
+                    'success' => false,
+                    'message' => $e->getMessage()
+                ], 404);
+            }
+            
+            return redirect()->back()->with('error', 'Notification not found');
         }
-
-        return redirect()->back();
     }
 
     /**
@@ -68,13 +84,40 @@ class NotificationController extends Controller
      */
     public function markAllAsRead()
     {
-        Auth::user()->notifications()->unread()->update(['read_at' => now()]);
+        try {
+            $user = Auth::user();
+            
+            if (!$user) {
+                return response()->json([
+                    'success' => false,
+                    'message' => 'User not authenticated'
+                ], 401);
+            }
 
-        if (request()->ajax()) {
-            return response()->json(['success' => true]);
+            $updated = $user->notifications()->unread()->update(['read_at' => now()]);
+
+            // Always return JSON for AJAX requests
+            if (request()->expectsJson() || request()->ajax() || request()->wantsJson()) {
+                return response()->json([
+                    'success' => true,
+                    'message' => 'All notifications marked as read',
+                    'updated' => $updated
+                ]);
+            }
+
+            return redirect()->back()->with('success', 'All notifications marked as read');
+        } catch (\Exception $e) {
+            \Log::error('Error marking all notifications as read: ' . $e->getMessage());
+            
+            if (request()->expectsJson() || request()->ajax() || request()->wantsJson()) {
+                return response()->json([
+                    'success' => false,
+                    'message' => $e->getMessage()
+                ], 500);
+            }
+            
+            return redirect()->back()->with('error', 'Failed to mark notifications as read');
         }
-
-        return redirect()->back()->with('success', 'All notifications marked as read');
     }
 
     /**

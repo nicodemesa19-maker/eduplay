@@ -428,13 +428,6 @@ h1,h2,h3{font-family:'Bungee',sans-serif;}
 </div>
 
 <div class="container py-5">
-  @if(session('success'))
-    <div class="alert alert-success alert-dismissible fade show" role="alert" style="background:rgba(182,255,61,.15);border:2px solid var(--lime);color:var(--lime);border-radius:12px;">
-      <i class="bi bi-check-circle-fill me-2"></i>{{ session('success') }}
-      <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
-    </div>
-  @endif
-
   @if($notifications->count() > 0)
     @foreach($notifications as $notif)
       <div class="notif-card {{ $notif->isRead() ? '' : 'unread' }}"

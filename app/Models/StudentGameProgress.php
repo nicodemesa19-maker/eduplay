@@ -44,9 +44,17 @@ class StudentGameProgress extends Model
     public function getAvgScoreAttribute(): float
     {
         $scores = $this->level_scores;
-        if (empty($scores)) {
+        
+        // Handle case where level_scores might be a string
+        if (is_string($scores)) {
+            $scores = json_decode($scores, true);
+        }
+        
+        // Check if scores is empty or not an array
+        if (empty($scores) || !is_array($scores)) {
             return 0.0;
         }
+        
         return round(array_sum($scores) / count($scores), 1);
     }
 }

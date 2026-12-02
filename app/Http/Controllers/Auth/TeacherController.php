@@ -171,7 +171,45 @@ class TeacherController extends Controller
             }])
             ->firstOrFail();
 
-        return view('teacher.view-classroom', compact('classroom'));
+        // Get students created by this teacher that are NOT already enrolled in ANY classroom
+        // First, get all student IDs that are enrolled in ANY classroom
+        $enrolledStudentIds = \DB::table('classroom_student')
+            ->pluck('student_id')
+            ->toArray();
+        
+        // Convert to integers to ensure type matching
+        $enrolledStudentIds = array_map('intval', $enrolledStudentIds);
+        
+        // Then get available students (only students not enrolled in any classroom)
+        $availableStudents = User::where('role', 'student')
+            ->where('created_by_teacher_id', auth()->id())
+            ->whereNull('archived_at') // Exclude archived students
+            ->whereNotIn('id', $enrolledStudentIds)
+            ->orderBy('name')
+            ->get();
+
+        return view('teacher.view-classroom', compact('classroom', 'availableStudents'));
+    }
+
+    /**
+     * Delete a classroom.
+     */
+    public function deleteClassroom($id)
+    {
+        $classroom = Classroom::where('id', $id)
+            ->where('teacher_id', auth()->id())
+            ->firstOrFail();
+
+        $classroomName = $classroom->name;
+
+        // Detach all students from this classroom
+        $classroom->students()->detach();
+
+        // Delete the classroom
+        $classroom->delete();
+
+        return redirect()->route('teacher.classrooms')
+            ->with('success', "Classroom \"{$classroomName}\" deleted successfully.");
     }
 
     /**
@@ -258,9 +296,9 @@ class TeacherController extends Controller
             'middle_name'       => 'nullable|string|max:255',
             'last_name'         => 'required|string|max:255',
             'username'          => 'required|string|max:255|unique:users,username',
-            'student_id_number' => 'required|string|max:100',
+            'student_id_number' => 'required|string|max:100|unique:users,student_id_number',
             'grade_level'       => 'required|in:1,2,3,4,5,6',
-            'classroom_id'      => 'required|exists:classrooms,id',
+            'classroom_id'      => 'nullable|exists:classrooms,id',
         ]);
 
         // Construct full name from individual name fields
@@ -272,10 +310,12 @@ class TeacherController extends Controller
         // Build full name: "FirstName MiddleName LastName" or "FirstName LastName"
         $fullName = $firstName . ($middleName ? ' ' . $middleName : '') . ' ' . $lastName;
 
-        // Ensure the classroom belongs to this teacher
-        $classroom = Classroom::where('id', $request->classroom_id)
-            ->where('teacher_id', auth()->id())
-            ->firstOrFail();
+        // If classroom is selected, ensure it belongs to this teacher
+        if ($request->classroom_id) {
+            $classroom = Classroom::where('id', $request->classroom_id)
+                ->where('teacher_id', auth()->id())
+                ->firstOrFail();
+        }
 
         // Create student — username is custom, password is the ID number
         // Students don't need email, only username for login
@@ -295,10 +335,13 @@ class TeacherController extends Controller
             'is_active'             => true,
         ]);
 
-        // Enrol student into the selected classroom
-        $student->classrooms()->attach($classroom->id);
+        // Enrol student into the selected classroom (if any)
+        if ($request->classroom_id) {
+            $student->classrooms()->attach($classroom->id);
+            return back()->with('success', "Student \"" . $fullName . "\" created and added to {$classroom->name}. They can log in with username: " . $username);
+        }
 
-        return back()->with('success', "Student \"" . $fullName . "\" created. They can log in with username: " . $username);
+        return back()->with('success', "Student \"" . $fullName . "\" created without classroom assignment. They can log in with username: " . $username);
     }
 
     /**
@@ -311,7 +354,7 @@ class TeacherController extends Controller
             'middle_name'       => 'nullable|string|max:255',
             'last_name'         => 'required|string|max:255',
             'username'          => 'required|string|max:255|unique:users,username,' . $id,
-            'student_id_number' => 'required|string|max:100',
+            'student_id_number' => 'required|string|max:100|unique:users,student_id_number,' . $id,
             'grade_level'       => 'required|in:1,2,3,4,5,6',
         ]);
 
@@ -394,6 +437,96 @@ class TeacherController extends Controller
         $student->save();
 
         return back()->with('success', "Password for \"{$student->name}\" has been reset to: {$idNumber}");
+    }
+
+    /**
+     * Toggle student account active/inactive status.
+     */
+    public function toggleStudentStatus($id)
+    {
+        $student = $this->findTeacherStudent($id);
+
+        $student->is_active = !$student->is_active;
+        $student->save();
+
+        $status = $student->is_active ? 'activated' : 'deactivated';
+        
+        return back()->with('success', "\"{$student->name}\" has been {$status} successfully.");
+    }
+
+    /**
+     * Archive a student account (soft delete with archived flag).
+     */
+    public function archiveStudent($id)
+    {
+        $student = $this->findTeacherStudent($id);
+
+        // Set is_active to false and add archived_at timestamp
+        $student->is_active = false;
+        $student->archived_at = now();
+        $student->save();
+
+        return back()->with('success', "\"{$student->name}\" has been archived successfully.");
+    }
+
+    /**
+     * Add multiple students to a classroom.
+     */
+    public function addStudentsToClassroom(Request $request, $classroomId)
+    {
+        $request->validate([
+            'student_ids' => 'required|array',
+            'student_ids.*' => 'exists:users,id',
+        ]);
+
+        // Ensure classroom belongs to this teacher
+        $classroom = Classroom::where('id', $classroomId)
+            ->where('teacher_id', auth()->id())
+            ->firstOrFail();
+
+        // Get students that are created by this teacher
+        $students = User::where('role', 'student')
+            ->where('created_by_teacher_id', auth()->id())
+            ->whereIn('id', $request->student_ids)
+            ->get();
+
+        // Add students to classroom (avoid duplicates)
+        $addedCount = 0;
+        foreach ($students as $student) {
+            if (!$student->classrooms()->where('classroom_id', $classroom->id)->exists()) {
+                $student->classrooms()->attach($classroom->id);
+                $addedCount++;
+            }
+        }
+
+        if ($addedCount > 0) {
+            return back()->with('success', "{$addedCount} student(s) added to {$classroom->name} successfully.");
+        } else {
+            return back()->with('error', 'No new students were added. They may already be in this classroom.');
+        }
+    }
+
+    public function removeStudentFromClassroom($classroomId, $studentId)
+    {
+        // Ensure classroom belongs to this teacher
+        $classroom = Classroom::where('id', $classroomId)
+            ->where('teacher_id', auth()->id())
+            ->firstOrFail();
+
+        // Find the student
+        $student = User::where('id', $studentId)
+            ->where('role', 'student')
+            ->firstOrFail();
+
+        // Check if student is in this classroom
+        if ($student->classrooms()->where('classroom_id', $classroom->id)->exists()) {
+            // Remove student from classroom
+            $student->classrooms()->detach($classroom->id);
+            
+            return back()->with('success', "\"{$student->name}\" has been removed from {$classroom->name}.");
+        }
+
+        return back()->with('error', 'Student is not in this classroom.');
     }
 
     /**

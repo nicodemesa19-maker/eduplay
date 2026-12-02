@@ -684,12 +684,6 @@ h1, h2, h3, h4 {
             <i class="bi bi-check-circle-fill"></i> Join Class
           </button>
         </form>
-        
-        @if(session('success'))
-        <div style="margin-top: 16px; padding: 12px; background: #D1FAE5; border-radius: 12px; color: #065F46; font-weight: 600;">
-          ✅ {{ session('success') }}
-        </div>
-        @endif
       </div>
     </div>
   </div>

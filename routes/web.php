@@ -173,11 +173,15 @@ Route::prefix('teacher')->middleware(['auth', 'teacher'])->name('teacher.')->gro
     // Classroom navigation & management
     Route::get('/classroom/{id}', [TeacherController::class, 'showClassroom'])->name('classroom.show');
     Route::delete('/delete-classroom/{id}', [TeacherController::class, 'deleteClassroom'])->name('delete-classroom');
+    Route::post('/classroom/{id}/add-students', [TeacherController::class, 'addStudentsToClassroom'])->name('add-students-to-classroom');
+    Route::delete('/classroom/{classroomId}/remove-student/{studentId}', [TeacherController::class, 'removeStudentFromClassroom'])->name('remove-student-from-classroom');
     // Student management
     Route::match(['delete', 'post', 'get'], '/create-student', [TeacherController::class, 'createStudent'])->name('create-student');
     Route::put('/update-student/{id}', [TeacherController::class, 'updateStudent'])->name('update-student');
     Route::match(['delete', 'post', 'get'], '/delete-student/{id}', [TeacherController::class, 'deleteStudent'])->name('delete-student');
     Route::match(['delete', 'post', 'get'], '/reset-student-password/{id}', [TeacherController::class, 'resetStudentPassword'])->name('reset-student-password');
+    Route::post('/toggle-student-status/{id}', [TeacherController::class, 'toggleStudentStatus'])->name('toggle-student-status');
+    Route::post('/archive-student/{id}', [TeacherController::class, 'archiveStudent'])->name('archive-student');
     Route::match(['delete', 'post', 'get'], '/move-student/{id}', [TeacherController::class, 'moveStudent'])->name('move-student');
     Route::get('/progress-api', [TeacherController::class, 'progressApi'])->name('progress-api');
     

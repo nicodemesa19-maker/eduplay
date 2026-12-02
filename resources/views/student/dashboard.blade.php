@@ -708,9 +708,6 @@ h1,h2,h3,.font-display{font-family:'Bungee',sans-serif;}
           <input type="text" name="class_code" placeholder="Enter your class code" class="form-control" required>
           <button type="submit" class="btn fw-bold" style="background:var(--lime);color:#0E0F26;border-radius:10px;border:none;min-height:44px;">Join Classroom</button>
         </form>
-        @if(session('success'))
-          <div class="alert alert-success mt-3 mb-0">{{ session('success') }}</div>
-        @endif
       </div>
 
       {{-- ── CLASS LEADERBOARD ── --}}

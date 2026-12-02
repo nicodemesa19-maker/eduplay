@@ -1,137 +1,160 @@
 @extends('layouts.app')
 @section('content')
 <style>
+/* Professional Theme - Matching Teacher Dashboard */
 :root {
-  --pg-bg: #0a0b1e;
-  --pg-bg2: #0d0f2e;
-  --card-bg: rgba(255,255,255,.04);
-  --card-border: rgba(255,255,255,.08);
-  --card-border2: rgba(255,255,255,.05);
-  --text: #e2e8f0;
-  --text-muted: rgba(255,255,255,.45);
-  --input-bg: rgba(255,255,255,.06);
-  --input-border: rgba(255,255,255,.12);
-  --input-color: #fff;
-  --head-bg: linear-gradient(135deg,#0d0f2e,#1a0e4a);
-  --head-border: rgba(99,102,241,.2);
+  --nav-h: 58px;
+  --bg: #0B0D13;
+  --surface: #11141C;
+  --surface-2: #161A24;
+  --surface-3: #1C2130;
+  --line: #232938;
+  --line-soft: #1A1F2B;
+  --ink: #E7EAF0;
+  --ink-2: #99A2B4;
+  --ink-3: #626C80;
+  --accent: #5B7CFA;
+  --accent-wash: rgba(91,124,250,.12);
+  --good: #2BB99B;
+  --r: 10px;
 }
 [data-bs-theme="light"] {
-  --pg-bg: #f0f2f8;
-  --pg-bg2: #e8eaf6;
-  --card-bg: rgba(255,255,255,.9);
-  --card-border: rgba(99,102,241,.15);
-  --card-border2: rgba(99,102,241,.1);
-  --text: #1e1b4b;
-  --text-muted: rgba(30,27,75,.55);
-  --input-bg: #fff;
-  --input-border: rgba(99,102,241,.25);
-  --input-color: #1e1b4b;
-  --head-bg: linear-gradient(135deg,#e0e7ff,#c7d2fe);
-  --head-border: rgba(99,102,241,.2);
+  --bg: #F6F7F9;
+  --surface: #FFFFFF;
+  --surface-2: #FFFFFF;
+  --surface-3: #F2F4F7;
+  --line: #E3E6EC;
+  --line-soft: #EDEFF3;
+  --ink: #12151D;
+  --ink-2: #5A6577;
+  --ink-3: #8A93A4;
+  --accent: #3D5BDB;
+  --accent-wash: rgba(61,91,219,.08);
+  --good: #12917A;
 }
-.t-page { background: var(--pg-bg); min-height: calc(100vh - 58px); padding: 0 0 60px; transition: background .3s; font-size: 1.2rem; }
-.t-header { background: var(--head-bg); border-bottom: 1px solid var(--head-border); padding: 26px 0; margin-bottom: 28px; }
-.t-card { background: var(--card-bg); border: 1px solid var(--card-border); border-radius: 18px; overflow: hidden; transition: background .3s, border-color .3s; }
-.t-card-head { padding: 16px 22px; border-bottom: 1px solid var(--card-border2); }
-.t-card-body { padding: 20px 22px; }
-.t-input { background: var(--input-bg); border: 1px solid var(--input-border); border-radius: 10px; color: var(--input-color); padding: 10px 14px; font-size: 1.2rem; width: 100%; outline: none; transition: border-color .2s, box-shadow .2s; }
-.t-input::placeholder { color: var(--text-muted); }
-.t-input:focus { border-color: rgba(99,102,241,.55); box-shadow: 0 0 0 3px rgba(99,102,241,.12); }
-.t-input option { background-color: var(--pg-bg); color: var(--text); }
-.t-label { font-size: 0.98rem; font-weight: 700; color: var(--text-muted); text-transform: uppercase; letter-spacing: .7px; display: block; margin-bottom: 6px; }
-.t-text { color: var(--text); }
-.t-muted { color: var(--text-muted); font-size: 1.1rem; }
-.t-table th { font-size: 0.98rem; font-weight: 700; color: var(--text-muted); text-transform: uppercase; letter-spacing: .8px; padding: 11px 20px; border-bottom: 1px solid var(--card-border); background: var(--card-bg); }
-.t-table td { padding: 13px 20px; border-bottom: 1px solid var(--card-border2); color: var(--text); font-size: 1.15rem; vertical-align: middle; }
+.t-page { background: var(--bg); min-height: calc(100vh - 58px); padding: 0 0 60px; transition: background .3s; font-size: 14px; }
+
+/* Masthead - Matching Dashboard */
+.mast { border-bottom: 1px solid var(--line); background: var(--surface); }
+.mast-in { display: flex; align-items: flex-end; justify-content: space-between; gap: 20px; flex-wrap: wrap; padding: 20px 0 0; }
+.mast h1 { font-size: 20px; font-weight: 650; margin: 0; }
+.mast p { color: var(--ink-2); margin: 4px 0 0; font-size: 13px; max-width: 64ch; }
+.who { display: inline-flex; align-items: center; gap: 7px; font-size: 12.5px; font-weight: 600; color: var(--ink-2); border: 1px solid var(--line); border-radius: 99px; padding: 5px 12px; }
+.who .dot { width: 6px; height: 6px; border-radius: 50%; background: var(--good); }
+
+.tabs { display: flex; gap: 2px; margin-top: 16px; overflow-x: auto; scrollbar-width: none; }
+.tabs::-webkit-scrollbar { display: none; }
+.tab { position: relative; padding: 10px 14px; font-size: 13px; font-weight: 550; color: var(--ink-2); text-decoration: none; white-space: nowrap; display: inline-flex; align-items: center; gap: 7px; border-bottom: 2px solid transparent; }
+.tab:hover { color: var(--ink); }
+.tab.active { color: var(--ink); border-bottom-color: var(--accent); }
+.tab .bi { font-size: 13px; opacity: .8; }
+
+/* Control bar - for filters */
+.ctl { background: var(--bg); border-bottom: 1px solid var(--line); padding: 12px 0; margin-bottom: 20px; }
+.ctl-in { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+.ctl-group { display: flex; align-items: center; gap: 7px; }
+.lab { font-size: 12px; color: var(--ink-3); font-weight: 550; margin-right: 4px; }
+
+.inp {
+  appearance: none; background: var(--surface); border: 1px solid var(--line);
+  color: var(--ink); border-radius: 8px; padding: 6px 10px; font-size: 13px; font-weight: 500;
+  outline: none; transition: border-color .12s, box-shadow .12s; min-height: 32px;
+}
+select.inp { padding-right: 26px; background-image: linear-gradient(45deg, transparent 50%, var(--ink-3) 50%), linear-gradient(135deg, var(--ink-3) 50%, transparent 50%); background-position: right 12px center, right 7px center; background-size: 5px 5px, 5px 5px; background-repeat: no-repeat; }
+.inp:hover { border-color: var(--ink-3); }
+.inp:focus-visible { border-color: var(--accent); box-shadow: 0 0 0 3px var(--accent-wash); }
+.inp::placeholder { color: var(--ink-3); }
+
+.btn-sm { padding: 6px 12px; font-size: 13px; font-weight: 550; border-radius: 8px; cursor: pointer; transition: all .15s; border: none; }
+.btn-accent { background: var(--accent); color: white; }
+.btn-accent:hover { background: var(--accent); opacity: 0.9; color: white; }
+.btn-outline { background: transparent; border: 1px solid var(--line); color: var(--ink-2); }
+.btn-outline:hover { border-color: var(--accent); color: var(--accent); }
+
+.btn-action { border-radius: 8px; padding: 7px 14px; font-size: 12px; font-weight: 600; cursor: pointer; transition: background .15s, border-color .15s; display: inline-flex; align-items: center; gap: 4px; }
+.btn-action:hover { filter: brightness(1.1); }
+.t-card { background: var(--surface); border: 1px solid var(--line); border-radius: var(--r); overflow: hidden; transition: background .3s, border-color .3s; margin-bottom: 20px; }
+.t-card-head { padding: 16px 20px; border-bottom: 1px solid var(--line-soft); }
+.t-card-body { padding: 20px; }
+.t-input { background: var(--surface-2); border: 1px solid var(--line); border-radius: 8px; color: var(--ink); padding: 10px 14px; font-size: 13px; width: 100%; outline: none; transition: border-color .2s, box-shadow .2s; }
+.t-input::placeholder { color: var(--ink-3); }
+.t-input:focus { border-color: var(--accent); box-shadow: 0 0 0 3px var(--accent-wash); }
+.t-input option { background-color: var(--surface); color: var(--ink); }
+.t-label { font-size: 11px; font-weight: 600; color: var(--ink-3); text-transform: uppercase; letter-spacing: .5px; display: block; margin-bottom: 6px; }
+.t-text { color: var(--ink); }
+.t-muted { color: var(--ink-2); font-size: 13px; }
+.t-table th { font-size: 11px; font-weight: 600; color: var(--ink-3); text-transform: uppercase; letter-spacing: .5px; padding: 12px 16px; border-bottom: 1px solid var(--line); background: transparent; }
+.t-table td { padding: 14px 16px; border-bottom: 1px solid var(--line-soft); color: var(--ink); font-size: 13px; vertical-align: middle; }
 .t-table tr:last-child td { border-bottom: none; }
-.t-table tr:hover td { background: rgba(99,102,241,.04); }
+.t-table tr:hover td { background: var(--surface-3); }
 
-/* Responsive table adjustments */
-@media (max-width: 1400px) {
-  .t-table th, .t-table td { padding: 11px 14px; font-size: 1.05rem; }
-}
-.btn-primary-t { background: linear-gradient(135deg,#6366f1,#7c3aed); border: none; color: #fff; border-radius: 10px; padding: 9px 18px; font-size: 1.15rem; font-weight: 700; cursor: pointer; transition: all .2s; box-shadow: 0 4px 14px rgba(99,102,241,.3); }
-.btn-primary-t:hover { transform: translateY(-1px); box-shadow: 0 8px 20px rgba(99,102,241,.45); }
-.btn-green-t { background: linear-gradient(135deg,#059669,#10b981); border: none; color: #fff; border-radius: 10px; padding: 9px 18px; font-size: 1.15rem; font-weight: 700; cursor: pointer; transition: all .2s; width: 100%; }
-.btn-green-t:hover { transform: translateY(-1px); }
-.btn-outline-t { background: var(--card-bg); border: 1px solid var(--card-border); color: var(--text); border-radius: 10px; padding: 9px 18px; font-size: 1.15rem; font-weight: 700; text-decoration: none; display: inline-flex; align-items: center; gap: 6px; transition: all .2s; }
-.btn-outline-t:hover { border-color: rgba(99,102,241,.4); color: #a5b4fc; }
-.code-pill { font-family: monospace; background: rgba(99,102,241,.1); border: 1px solid rgba(99,102,241,.2); color: #a5b4fc; border-radius: 6px; padding: 2px 8px; font-size: 1.1rem; }
-.avatar-sm { width: 32px; height: 32px; border-radius: 9px; background: linear-gradient(135deg,#6366f1,#7c3aed); display: flex; align-items: center; justify-content: center; font-size: 1.0rem; font-weight: 800; color: #fff; flex-shrink: 0; }
-.lvl-badge { background: rgba(99,102,241,.15); border: 1px solid rgba(99,102,241,.3); color: #a5b4fc; border-radius: 99px; padding: 2px 10px; font-size: 0.98rem; font-weight: 700; }
-.search-box { max-width: 400px; }
-/* Navigation Tabs */
-.nav-tabs-wrapper { display: flex; gap: 8px; align-items: center; margin-top: 20px; overflow-x: auto; }
-.nav-tab { background: rgba(255,255,255,.04); border: 1px solid rgba(255,255,255,.08); color: var(--text-muted); text-decoration: none; padding: 10px 20px; border-radius: 10px; font-size: 1.05rem; font-weight: 700; display: inline-flex; align-items: center; gap: 8px; transition: all .2s; white-space: nowrap; }
-.nav-tab:hover { border-color: rgba(99,102,241,.3); color: #a5b4fc; background: rgba(99,102,241,.1); }
-.nav-tab.active { background: linear-gradient(135deg,#6366f1,#7c3aed); border-color: transparent; color: #fff; box-shadow: 0 4px 12px rgba(99,102,241,.3); }
-.nav-tab i { font-size: 1.1rem; }
-[data-bs-theme="light"] .nav-tab { background: rgba(99,102,241,.08); border-color: rgba(99,102,241,.15); color: rgba(30,27,75,.65); }
-[data-bs-theme="light"] .nav-tab:hover { background: rgba(99,102,241,.15); color: #6366f1; }
-[data-bs-theme="light"] .nav-tab.active { background: linear-gradient(135deg,#6366f1,#7c3aed); color: #fff; }
+.btn-primary-t { background: var(--accent); border: none; color: white; border-radius: 8px; padding: 8px 16px; font-size: 13px; font-weight: 600; cursor: pointer; transition: all .15s; }
+.btn-primary-t:hover { opacity: 0.9; }
+.btn-green-t { background: var(--good); border: none; color: white; border-radius: 8px; padding: 8px 16px; font-size: 13px; font-weight: 600; cursor: pointer; transition: all .15s; width: 100%; }
+.btn-green-t:hover { opacity: 0.9; }
+.btn-outline-t { background: transparent; border: 1px solid var(--line); color: var(--ink-2); border-radius: 8px; padding: 8px 16px; font-size: 13px; font-weight: 600; text-decoration: none; display: inline-flex; align-items: center; gap: 6px; transition: all .15s; }
+.btn-outline-t:hover { border-color: var(--accent); color: var(--accent); }
+.code-pill { font-family: 'JetBrains Mono', monospace; background: rgba(91,124,250,.1); border: 1px solid rgba(91,124,250,.2); color: var(--accent); border-radius: 6px; padding: 2px 8px; font-size: 12px; font-weight: 500; }
+.avatar-sm { width: 32px; height: 32px; border-radius: 8px; background: var(--accent); display: flex; align-items: center; justify-content: center; font-size: 13px; font-weight: 700; color: white; flex-shrink: 0; }
+.lvl-badge { background: rgba(91,124,250,.1); border: 1px solid rgba(91,124,250,.2); color: var(--accent); border-radius: 6px; padding: 4px 10px; font-size: 12px; font-weight: 600; }
 
-/* Modal backdrop opacity */
-.modal-backdrop.show { opacity: 0.6; background-color: rgba(0,0,0,0.6); }
-#updateStudentModal .modal-content { position: relative; z-index: 1055; background: #0d0f2e !important; opacity: 1; }
-[data-bs-theme="light"] #updateStudentModal .modal-content { background: #ffffff !important; }
+/* Modal styles */
+.modal-backdrop.show { opacity: 0.6; }
+.modal-content { background: var(--surface) !important; color: var(--ink); border: 1px solid var(--line); }
+.modal-header { border-bottom: 1px solid var(--line); }
+.modal-footer { border-top: 1px solid var(--line); }
 
-/* Fix page height to prevent cards from spreading apart */
-.t-page { min-height: auto !important; }
 </style>
 
 <div class="t-page">
-  <div class="t-header">
+  {{-- Masthead - Matching Dashboard --}}
+  <div class="mast">
     <div class="container-lg px-4">
-      <div class="d-flex align-items-center justify-content-between flex-wrap gap-3">
+      <div class="mast-in">
         <div>
-          <div style="font-size:1.05rem;font-weight:700;color:#818cf8;text-transform:uppercase;letter-spacing:1.5px;margin-bottom:6px;">
-            <i class="bi bi-people-fill me-1"></i> Student Management
-          </div>
-          <h1 style="font-family:'Space Grotesk',sans-serif;font-size:2.4rem;font-weight:900;margin:0;" class="t-text">Student Accounts</h1>
-          <p class="t-muted mt-1">Create and manage student login credentials</p>
+          <h1>Student Management</h1>
+          <p>Create and manage student login credentials</p>
         </div>
-        <span style="background:rgba(99,102,241,.15);border:1px solid rgba(99,102,241,.3);color:#a5b4fc;border-radius:99px;padding:6px 16px;font-size:1.1rem;font-weight:700;">
-          <i class="bi bi-person-fill me-1"></i> {{ Auth::user()->name }}
+        <span class="who">
+          <span class="dot"></span>
+          {{ Auth::user()->name }}
         </span>
       </div>
-      
       {{-- Navigation Tabs --}}
-      <div class="nav-tabs-wrapper">
-        <a href="{{ route('teacher.dashboard') }}" class="nav-tab">
+      <div class="tabs">
+        <a href="{{ route('teacher.dashboard') }}" class="tab">
           <i class="bi bi-house-fill"></i> Dashboard
         </a>
-        <a href="{{ route('teacher.classrooms') }}" class="nav-tab">
+        <a href="{{ route('teacher.classrooms') }}" class="tab">
           <i class="bi bi-building"></i> Classrooms
         </a>
-        <a href="{{ route('teacher.students') }}" class="nav-tab active">
+        <a href="{{ route('teacher.students') }}" class="tab active">
           <i class="bi bi-people-fill"></i> Students
         </a>
-        <a href="{{ route('teacher.export-progress') }}" class="nav-tab">
+        <a href="{{ route('teacher.profile.show') }}" class="tab">
+          <i class="bi bi-person-circle"></i> Profile
+        </a>
+        <a href="{{ route('teacher.export-progress') }}" class="tab">
           <i class="bi bi-download"></i> Export Data
         </a>
       </div>
     </div>
   </div>
 
-  <div class="container-lg px-4">
-
-    @if(session('success'))
-    <div class="d-flex align-items-center gap-2 mb-4" style="background:rgba(16,185,129,.1);border:1px solid rgba(16,185,129,.25);color:#6ee7b7;border-radius:12px;padding:12px 18px;font-size:.98rem;">
-      <i class="bi bi-check-circle-fill"></i> {{ session('success') }}
-    </div>
-    @endif
-
+  <div class="container-lg px-4" style="margin-top: 24px;">
+    
+    <div class="container-lg px-4">
     {{-- Center container for cards --}}
-    <div style="max-width:1200px;margin:0 auto;">
+    <div style="max-width:1400px;margin:0 auto;">
 
     {{-- Add New Student --}}
-    <div class="t-card mb-4">
+    <div class="t-card" style="margin-bottom: 32px;">
       <div class="t-card-head d-flex align-items-center justify-content-between flex-wrap gap-2">
         <div>
-          <div class="t-text fw-bold" style="font-size:1.35rem;">
-            <i class="bi bi-person-plus-fill me-2" style="color:#10b981;"></i>Add New Student
+          <div class="t-text fw-bold" style="font-size:15px;">
+            <i class="bi bi-person-plus-fill me-2" style="color:var(--good);"></i>Add New Student
           </div>
-          <div class="t-muted mt-1">Create login credentials for a new student (Username = Custom Username, Password = ID Number)</div>
+          <div class="t-muted mt-1" style="font-size:12px;">Create login credentials for a new student</div>
         </div>
         <button class="btn-primary-t" type="button" data-bs-toggle="collapse" data-bs-target="#createStudentFormWrap">
           <i class="bi bi-person-plus-fill me-1"></i> New Student
@@ -140,12 +163,12 @@
 
       {{-- Add Student Form (Collapsible) --}}
       <div class="collapse {{ $errors->has('first_name') || $errors->has('last_name') || $errors->has('username') || $errors->has('student_id_number') ? 'show' : '' }}" id="createStudentFormWrap">
-        <div class="p-4" style="background:rgba(16,185,129,.05);border-bottom:1px solid var(--card-border2);">
+        <div class="p-4" style="background:var(--surface-2);border-top:1px solid var(--line-soft);">
           <form method="POST" action="{{ route('teacher.create-student') }}">
             @csrf
             
             {{-- Row 1: Personal Information --}}
-            <div class="mb-2" style="color:rgba(255,255,255,.35);font-size:0.85rem;font-weight:700;text-transform:uppercase;letter-spacing:1px;">
+            <div class="mb-2" style="color:var(--ink-3);font-size:11px;font-weight:600;text-transform:uppercase;letter-spacing:.5px;">
               <i class="bi bi-person-circle me-1"></i> Personal Information
             </div>
             <div class="row g-3 mb-4">
@@ -167,7 +190,7 @@
             </div>
             
             {{-- Row 2: Login Credentials --}}
-            <div class="mb-2" style="color:rgba(255,255,255,.35);font-size:0.85rem;font-weight:700;text-transform:uppercase;letter-spacing:1px;">
+            <div class="mb-2" style="color:var(--ink-3);font-size:11px;font-weight:600;text-transform:uppercase;letter-spacing:.5px;">
               <i class="bi bi-key-fill me-1"></i> Login Credentials
             </div>
             <div class="row g-3 mb-4">
@@ -190,30 +213,29 @@
             </div>
             
             {{-- Row 3: Academic Information --}}
-            <div class="mb-2" style="color:rgba(255,255,255,.35);font-size:0.85rem;font-weight:700;text-transform:uppercase;letter-spacing:1px;">
+            <div class="mb-2" style="color:var(--ink-3);font-size:11px;font-weight:600;text-transform:uppercase;letter-spacing:.5px;">
               <i class="bi bi-mortarboard-fill me-1"></i> Academic Information
             </div>
             <div class="row g-3">
               <div class="col-md-4">
                 <label class="t-label">Grade Level</label>
                 <select name="grade_level" class="t-input" required>
-                  @for($g=1;$g<=6;$g++)
-                    <option value="{{ $g }}" {{ old('grade_level') == $g ? 'selected' : '' }}>Grade {{ $g }}</option>
-                  @endfor
+                  <option value="4" {{ old('grade_level') == 4 ? 'selected' : '' }}>Grade 4</option>
+                  <option value="5" {{ old('grade_level') == 5 ? 'selected' : '' }}>Grade 5</option>
+                  <option value="6" {{ old('grade_level') == 6 ? 'selected' : '' }}>Grade 6</option>
                 </select>
               </div>
               <div class="col-md-5">
                 <label class="t-label">Assign to Classroom</label>
-                <select name="classroom_id" class="t-input" required>
-                  @forelse($classrooms as $c)
+                <select name="classroom_id" class="t-input">
+                  <option value="">No Classroom</option>
+                  @foreach($classrooms as $c)
                     <option value="{{ $c->id }}" {{ old('classroom_id') == $c->id ? 'selected' : '' }}>{{ $c->name }} ({{ $c->class_code }})</option>
-                  @empty
-                    <option value="" disabled selected>Create a classroom first!</option>
-                  @endforelse
+                  @endforeach
                 </select>
               </div>
               <div class="col-md-3 d-flex align-items-end">
-                <button type="submit" class="btn-green-t" style="width:100%;padding:11px;" {{ $classrooms->isEmpty() ? 'disabled' : '' }}>
+                <button type="submit" class="btn-green-t" style="width:100%;padding:11px;">
                   <i class="bi bi-check-circle-fill me-1"></i> Save Student
                 </button>
               </div>
@@ -222,25 +244,55 @@
           </form>
         </div>
       </div>
-                </button>
-              </div>
-            </div>
-          </form>
-        </div>
-      </div>
     </div>
 
-    {{-- Students List --}}
+    {{-- All Students List with Integrated Filters --}}
     <div class="t-card">
-      <div class="t-card-head d-flex align-items-center justify-content-between flex-wrap gap-3">
-        <div>
-          <div class="t-text fw-bold" style="font-size:1.35rem;">
-            All Students <span class="t-muted" style="font-size:1.1rem;font-weight:400;">({{ $students->count() }} total)</span>
+      <div class="t-card-head">
+        <div class="d-flex align-items-center justify-content-between flex-wrap gap-3 mb-3">
+          <div>
+            <div class="t-text fw-bold" style="font-size:15px;">
+              All Students <span class="t-muted" style="font-size:12px;font-weight:400;">({{ $students->count() }} total)</span>
+            </div>
+            <div class="t-muted mt-1" style="font-size:12px;">Manage student accounts and credentials</div>
           </div>
-          <div class="t-muted mt-1">Manage student accounts and credentials</div>
         </div>
-        <div class="search-box">
-          <input type="text" id="studentSearch" class="t-input" placeholder="🔍 Search students..." style="padding:8px 14px;font-size:1rem;">
+        
+        {{-- Integrated Filter Controls --}}
+        <div class="d-flex align-items-center gap-2 flex-wrap" style="padding-top:12px;border-top:1px solid var(--line-soft);">
+          <div class="d-flex align-items-center gap-2">
+            <label class="lab">Grade:</label>
+            <select id="filterGrade" class="inp">
+              <option value="">All</option>
+              <option value="4">4</option>
+              <option value="5">5</option>
+              <option value="6">6</option>
+            </select>
+          </div>
+          
+          <div class="d-flex align-items-center gap-2">
+            <label class="lab">Classroom:</label>
+            <select id="filterClassroom" class="inp" style="min-width:150px;">
+              <option value="">All Classrooms</option>
+              @foreach($classrooms as $classroom)
+                <option value="{{ $classroom->id }}">{{ $classroom->name }}</option>
+              @endforeach
+            </select>
+          </div>
+          
+          <div class="d-flex align-items-center gap-2" style="flex: 1; min-width: 200px;">
+            <label class="lab">Search:</label>
+            <input type="text" id="filterName" class="inp" placeholder="Type student name..." style="width: 100%;">
+          </div>
+          
+          <button onclick="applyFilters()" class="btn-sm btn-accent">
+            <i class="bi bi-check2 me-1"></i>Apply
+          </button>
+          <button onclick="resetFilters()" class="btn-sm btn-outline">
+            <i class="bi bi-arrow-counterclockwise me-1"></i>Reset
+          </button>
+          
+          <span id="filterStatus" class="ms-2" style="font-size:12px;color:var(--ink-3);"></span>
         </div>
       </div>
 
@@ -256,13 +308,16 @@
               <th class="text-end">Actions</th>
             </tr>
           </thead>
-          <tbody>
+          <tbody id="studentsTableBody">
             @forelse($students as $st)
-            <tr class="student-row">
+            <tr class="student-row" 
+                data-grade="{{ $st->grade_level }}" 
+                data-classroom="{{ $st->classrooms->first()->id ?? '' }}" 
+                data-name="{{ $st->name }}">
               <td>
                 <div class="d-flex align-items-center gap-2">
-                  <div class="avatar-sm" style="background:linear-gradient(135deg,#059669,#10b981);">{{ strtoupper(substr($st->name,0,1)) }}</div>
-                  <span class="fw-semibold student-name">{{ $st->name }}</span>
+                  <div class="avatar-sm">{{ strtoupper(substr($st->name,0,1)) }}</div>
+                  <span class="fw-semibold student-name" style="font-size:13px;">{{ $st->name }}</span>
                 </div>
               </td>
               <td>
@@ -271,29 +326,33 @@
               <td><span class="lvl-badge">Grade {{ $st->grade_level ?? '—' }}</span></td>
               <td>
                 @foreach($st->classrooms as $cr)
-                  <span style="background:rgba(99,102,241,.12);border:1px solid rgba(99,102,241,.25);color:#a5b4fc;border-radius:6px;padding:2px 8px;font-size:0.95rem;margin-right:4px;">
+                  <span style="background:rgba(91,124,250,.1);border:1px solid rgba(91,124,250,.2);color:var(--accent);border-radius:6px;padding:3px 8px;font-size:12px;margin-right:4px;font-weight:500;">
                     {{ $cr->name }}
                   </span>
                 @endforeach
               </td>
               <td class="text-end">
                 <div class="d-inline-flex gap-2">
-                  <button type="button" class="btn-outline-t" style="padding:4px 10px;font-size:0.95rem;" title="Update Student Info" 
-                          onclick="openUpdateModal({{ $st->id }}, '{{ addslashes($st->first_name ?? '') }}', '{{ addslashes($st->middle_name ?? '') }}', '{{ addslashes($st->last_name ?? '') }}', '{{ addslashes($st->username ?? '') }}', '{{ $st->student_id_number }}', {{ $st->grade_level ?? 1 }})">
-                    <i class="bi bi-pencil-fill text-info"></i> Update
+                  <button class="btn-action" style="background:var(--accent-wash);border:1px solid rgba(91,124,250,.2);color:var(--accent);" onclick="openUpdateModal({{ $st->id }}, '{{ $st->first_name }}', '{{ $st->middle_name }}', '{{ $st->last_name }}', '{{ $st->username }}', '{{ $st->student_id_number }}', {{ $st->grade_level }}, {{ $st->classrooms->first()->id ?? 'null' }})">
+                    <i class="bi bi-pencil-fill"></i> Edit
                   </button>
-                  <form method="POST" action="{{ route('teacher.reset-student-password', $st->id) }}" onsubmit="event.preventDefault(); confirmAction('Reset password for {{ $st->name }} back to their ID number?', 'Reset Password').then(result => { if(result) this.submit(); });">
+                  <button type="button" class="btn-action" style="background:rgba(217,154,61,.12);border:1px solid rgba(217,154,61,.28);color:#d99a3d;" onclick="confirmResetPassword('{{ $st->name }}', {{ $st->id }})">
+                    <i class="bi bi-arrow-counterclockwise"></i> Reset PW
+                  </button>
+                  <button type="button" class="btn-action" style="background:rgba(234,179,8,.12);border:1px solid rgba(234,179,8,.28);color:#eab308;" onclick="confirmDeactivateStudent('{{ $st->name }}', {{ $st->id }}, {{ $st->is_active ? 'true' : 'false' }})">
+                    <i class="bi bi-{{ $st->is_active ? 'slash-circle' : 'check-circle' }}-fill"></i> {{ $st->is_active ? 'Deactivate' : 'Activate' }}
+                  </button>
+                  <button class="btn-action" style="background:rgba(147,112,219,.12);border:1px solid rgba(147,112,219,.28);color:#9370db;" onclick="confirmArchiveStudent('{{ $st->name }}', {{ $st->id }})">
+                    <i class="bi bi-archive-fill"></i> Archive
+                  </button>
+                  <form id="reset-{{ $st->id }}" action="{{ route('teacher.reset-student-password', $st->id) }}" method="POST" style="display:none;">
                     @csrf
-                    <button type="submit" class="btn-outline-t" style="padding:4px 10px;font-size:0.95rem;" title="Reset Password to ID Number">
-                      <i class="bi bi-key-fill text-warning"></i> Reset PW
-                    </button>
                   </form>
-                  <form method="POST" action="{{ route('teacher.delete-student', $st->id) }}" onsubmit="event.preventDefault(); confirmAction('Delete student account for {{ $st->name }}?', 'Delete Student').then(result => { if(result) this.submit(); });">
+                  <form id="deactivate-{{ $st->id }}" action="{{ route('teacher.toggle-student-status', $st->id) }}" method="POST" style="display:none;">
                     @csrf
-                    @method('DELETE')
-                    <button type="submit" class="btn-outline-t" style="padding:4px 10px;font-size:0.95rem;border-color:rgba(239,68,68,.3);color:#fca5a5;" title="Delete Student">
-                      <i class="bi bi-trash-fill"></i>
-                    </button>
+                  </form>
+                  <form id="archive-{{ $st->id }}" action="{{ route('teacher.archive-student', $st->id) }}" method="POST" style="display:none;">
+                    @csrf
                   </form>
                 </div>
               </td>
@@ -301,8 +360,8 @@
             @empty
             <tr>
               <td colspan="5" class="text-center py-4 t-muted">
-                <i class="bi bi-person-slash d-block mb-2" style="font-size:2rem;"></i>
-                No student accounts created yet. Click "New Student" above to create accounts.
+                <i class="bi bi-person-dash d-block mb-2" style="font-size:28px;"></i>
+                No students found. Create one above to get started!
               </td>
             </tr>
             @endforelse
@@ -311,9 +370,8 @@
       </div>
     </div>
 
-    </div>{{-- end center container --}}
-
-  </div>
+    </div>{{-- End center container --}}
+  </div>{{-- End container-lg --}}
 </div>
 
 {{-- Update Student Modal --}}
@@ -355,9 +413,9 @@
             <div class="col-md-6">
               <label class="t-label">Grade Level</label>
               <select name="grade_level" id="update_grade_level" class="t-input" required>
-                @for($g=1;$g<=6;$g++)
-                  <option value="{{ $g }}">Grade {{ $g }}</option>
-                @endfor
+                <option value="4">Grade 4</option>
+                <option value="5">Grade 5</option>
+                <option value="6">Grade 6</option>
               </select>
             </div>
           </div>
@@ -376,21 +434,6 @@
 </div>
 
 <script>
-// Simple client-side search
-document.getElementById('studentSearch').addEventListener('input', function(e) {
-    const searchTerm = e.target.value.toLowerCase();
-    const rows = document.querySelectorAll('.student-row');
-    
-    rows.forEach(row => {
-        const name = row.querySelector('.student-name').textContent.toLowerCase();
-        if (name.includes(searchTerm)) {
-            row.style.display = '';
-        } else {
-            row.style.display = 'none';
-        }
-    });
-});
-
 // Open update modal and populate with student data
 function openUpdateModal(studentId, firstName, middleName, lastName, username, studentIdNumber, gradeLevel) {
     // Set the form action URL
@@ -408,6 +451,102 @@ function openUpdateModal(studentId, firstName, middleName, lastName, username, s
     // Show the modal
     const modal = new bootstrap.Modal(document.getElementById('updateStudentModal'));
     modal.show();
+}
+
+// Filter functionality
+function applyFilters() {
+  const grade = document.getElementById('filterGrade').value;
+  const classroom = document.getElementById('filterClassroom').value;
+  const name = document.getElementById('filterName').value.toLowerCase();
+  
+  const rows = document.querySelectorAll('#studentsTableBody tr');
+  let visibleCount = 0;
+  
+  rows.forEach(row => {
+    const rowGrade = row.dataset.grade;
+    const rowClassroom = row.dataset.classroom;
+    const rowName = row.dataset.name.toLowerCase();
+    
+    const gradeMatch = !grade || rowGrade === grade;
+    const classroomMatch = !classroom || rowClassroom === classroom;
+    const nameMatch = !name || rowName.includes(name);
+    
+    if (gradeMatch && classroomMatch && nameMatch) {
+      row.style.display = '';
+      visibleCount++;
+    } else {
+      row.style.display = 'none';
+    }
+  });
+  
+  const statusEl = document.getElementById('filterStatus');
+  if (statusEl) {
+    statusEl.textContent = `Showing ${visibleCount} of ${rows.length} students`;
+    statusEl.style.color = visibleCount > 0 ? 'var(--text)' : 'var(--text-muted)';
+  }
+}
+
+function resetFilters() {
+  document.getElementById('filterGrade').value = '';
+  document.getElementById('filterClassroom').value = '';
+  document.getElementById('filterName').value = '';
+  
+  const rows = document.querySelectorAll('#studentsTableBody tr');
+  rows.forEach(row => row.style.display = '');
+  
+  const statusEl = document.getElementById('filterStatus');
+  if (statusEl) {
+    statusEl.textContent = `Showing all ${rows.length} students`;
+  }
+}
+
+// Auto-filter on name input
+const filterNameInput = document.getElementById('filterName');
+if (filterNameInput) {
+  filterNameInput.addEventListener('input', function() {
+    if (this.value.length >= 2 || this.value.length === 0) {
+      applyFilters();
+    }
+  });
+}
+</script>
+
+{{-- Confirmation Modal - Use functions from layouts/app.blade.php --}}
+<script>
+// Action handlers for student management
+// Note: confirmAction, showConfirmModal, closeConfirmModal are defined in layouts/app.blade.php
+
+async function confirmDeleteStudent(name, id) {
+  const result = await confirmAction(`Delete student account for ${name}?`, 'Delete Student');
+  if (result) {
+    document.getElementById('delete-' + id).submit();
+  }
+}
+
+async function confirmResetPassword(name, id) {
+  const result = await confirmAction(`Reset password for ${name} back to their ID number?`, 'Reset Password');
+  if (result) {
+    document.getElementById('reset-' + id).submit();
+  }
+}
+
+async function confirmDeactivateStudent(name, id, isActive) {
+  const action = isActive ? 'Deactivate' : 'Activate';
+  const message = isActive 
+    ? `Deactivate ${name}'s account? They won't be able to log in until reactivated.`
+    : `Activate ${name}'s account? They will be able to log in again.`;
+  
+  const result = await confirmAction(message, action + ' Student');
+  if (result) {
+    document.getElementById('deactivate-' + id).submit();
+  }
+}
+
+async function confirmArchiveStudent(name, id) {
+  const result = await confirmAction(`Archive ${name}'s account? They will be moved to archived students and can be restored later.`, 'Archive Student');
+  if (result) {
+    document.getElementById('archive-' + id).submit();
+  }
 }
 </script>
 

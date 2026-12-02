@@ -21,6 +21,15 @@
             --input-color: #fff;
             --section-head-bg: linear-gradient(135deg,#0d0f2e,#1a0e4a);
             --section-head-border: rgba(99,102,241,.2);
+            /* Notification dropdown colors */
+            --surface: #0f1428;
+            --surface-hover: rgba(99,102,241,.08);
+            --border: rgba(255,255,255,.12);
+            --border-light: rgba(255,255,255,.08);
+            --ink: #e2e8f0;
+            --ink-muted: rgba(255,255,255,.55);
+            --accent: #6366f1;
+            --danger: #ef4444;
         }
         [data-bs-theme="light"] {
             --body-bg: #f0f2f8;
@@ -35,6 +44,15 @@
             --input-color: #1e1b4b;
             --section-head-bg: linear-gradient(135deg,#e0e7ff,#c7d2fe);
             --section-head-border: rgba(99,102,241,.2);
+            /* Notification dropdown colors - light mode */
+            --surface: #ffffff;
+            --surface-hover: #f8fafc;
+            --border: #e2e8f0;
+            --border-light: #f1f5f9;
+            --ink: #1e293b;
+            --ink-muted: #64748b;
+            --accent: #6366f1;
+            --danger: #dc2626;
         }
         body { font-family: 'Inter', sans-serif; background: var(--body-bg) !important; color: var(--text-main); transition: background .3s, color .3s; }
 
@@ -170,6 +188,20 @@
             background: #ede9fe;
             border-color: #a78bfa;
             color: #7c3aed;
+        }
+
+        /* Notification Dropdown */
+        .dropdown-menu {
+            background: #0a1628;
+            border-color: #1a4d5c;
+        }
+        .notif-item.unread {
+            background: linear-gradient(135deg, #0d2f3f, #1a2545);
+            border-left: 3px solid #00E5FF;
+        }
+        .notif-item {
+            border-left: 3px solid transparent;
+            background: #0d1d2e;
         }
 
         /* Light mode overrides */
@@ -523,13 +555,40 @@
                     <span id="globalThemeText" class="d-none d-sm-inline">Dark</span>
                 </button>
 
-                <!-- Notification Bell -->
-                <a href="{{ route('notifications.index') }}" class="notif-bell" title="Notifications">
-                    <i class="bi bi-bell-fill"></i>
-                    @if(Auth::user()->unreadNotificationsCount() > 0)
-                        <span class="notif-badge">{{ Auth::user()->unreadNotificationsCount() }}</span>
-                    @endif
-                </a>
+                <!-- Notification Bell Dropdown -->
+                <div class="dropdown">
+                    <button class="notif-bell" id="notificationDropdown" type="button" title="Notifications">
+                        <i class="bi bi-bell-fill"></i>
+                        @if(Auth::user()->unreadNotificationsCount() > 0)
+                            <span class="notif-badge" id="notifBadgeCount">{{ Auth::user()->unreadNotificationsCount() }}</span>
+                        @endif
+                    </button>
+                    <div class="dropdown-menu dropdown-menu-end" id="notificationDropdownMenu" aria-labelledby="notificationDropdown" style="width:380px;max-height:500px;overflow:hidden;border-radius:16px;border:2px solid #1a4d5c;box-shadow:0 12px 48px rgba(0,0,0,0.5), 0 0 30px rgba(0,229,255,0.15);padding:0;display:none;background:#0a1628;">
+                        <div style="padding:16px 20px;border-bottom:2px solid #1a4d5c;background:linear-gradient(135deg, #0d2838, #1a1f3a);">
+                            <div class="d-flex align-items-center justify-content-between">
+                                <h6 class="mb-0 fw-bold" style="color:#ffffff;font-size:15px;">
+                                    <i class="bi bi-bell-fill me-2" style="color:#00E5FF;"></i>Notifications
+                                </h6>
+                                <a href="{{ route('notifications.index') }}" class="btn btn-sm" style="background:linear-gradient(135deg, #00E5FF, #B026FF);color:#ffffff;border:none;padding:5px 14px;border-radius:8px;font-size:12px;font-weight:700;text-decoration:none;box-shadow:0 2px 8px rgba(0,229,255,0.4);">
+                                    View All
+                                </a>
+                            </div>
+                        </div>
+                        <div id="notificationDropdownContent" style="max-height:400px;overflow-y:auto;background:#0a1628;">
+                            <div class="text-center py-4" style="color:#8b9bb8;">
+                                <div class="spinner-border spinner-border-sm" role="status" style="color:#00E5FF;">
+                                    <span class="visually-hidden">Loading...</span>
+                                </div>
+                                <p class="mb-0 mt-2" style="font-size:13px;color:#8b9bb8;">Loading notifications...</p>
+                            </div>
+                        </div>
+                        <div style="padding:12px 20px;border-top:2px solid #1a4d5c;background:#0d1d2e;text-align:center;">
+                            <button onclick="markAllNotificationsRead()" class="btn btn-sm w-100" style="background:#0d2838;border:2px solid #00E5FF;color:#00E5FF;padding:8px 12px;border-radius:8px;font-size:12px;font-weight:700;transition:all 0.2s;" onmouseover="this.style.background='linear-gradient(135deg, #00E5FF, #0a7a8f)';this.style.color='#ffffff';this.style.borderColor='#00E5FF'" onmouseout="this.style.background='#0d2838';this.style.color='#00E5FF';this.style.borderColor='#00E5FF'">
+                                <i class="bi bi-check-all me-1"></i>Mark All as Read
+                            </button>
+                        </div>
+                    </div>
+                </div>
 
                 <!-- Profile Button (Teachers only) -->
                 @if(Auth::user()->role === 'teacher')
@@ -561,19 +620,21 @@
     <!-- ── MAIN ── -->
     <main style="min-height:{{ $hideNav ? '100vh' : 'calc(100vh - 58px)' }}" class="{{ $hideNav ? 'full-height' : '' }}">
         <div class="px-0" style="{{ $hideNav ? 'height:100%;display:flex;flex-direction:column;' : '' }}">
-            @if(session('success'))
-            <div class="container-fluid px-4 pt-3">
-                <div class="flash-alert" style="background:rgba(16,185,129,.1);border:1px solid rgba(16,185,129,.25);color:#6ee7b7;">
-                    <i class="bi bi-check-circle-fill"></i> {{ session('success') }}
+            @if(!View::hasSection('hide-flash-alerts'))
+                @if(session('success'))
+                <div class="container-fluid px-4 pt-3">
+                    <div class="flash-alert" style="background:rgba(16,185,129,.1);border:1px solid rgba(16,185,129,.25);color:#6ee7b7;">
+                        <i class="bi bi-check-circle-fill"></i> {{ session('success') }}
+                    </div>
                 </div>
-            </div>
-            @endif
-            @if(session('error'))
-            <div class="container-fluid px-4 pt-3">
-                <div class="flash-alert" style="background:rgba(239,68,68,.1);border:1px solid rgba(239,68,68,.25);color:#fca5a5;">
-                    <i class="bi bi-exclamation-circle-fill"></i> {{ session('error') }}
+                @endif
+                @if(session('error'))
+                <div class="container-fluid px-4 pt-3">
+                    <div class="flash-alert" style="background:rgba(239,68,68,.1);border:1px solid rgba(239,68,68,.25);color:#fca5a5;">
+                        <i class="bi bi-exclamation-circle-fill"></i> {{ session('error') }}
+                    </div>
                 </div>
-            </div>
+                @endif
             @endif
             @yield('content')
         </div>
@@ -875,6 +936,256 @@
             window.requestEduplayExit(targetUrl, destName);
         }
     }, true);
+
+    // Auto-dismiss all flash alerts after 3 seconds
+    document.addEventListener('DOMContentLoaded', function() {
+        // Find all alert elements (Bootstrap alerts and custom flash-alert)
+        const alerts = document.querySelectorAll('.alert-dismissible, .alert[role="alert"], .flash-alert');
+        alerts.forEach(function(alert) {
+            setTimeout(function() {
+                // Use Bootstrap's Alert API if available
+                if (typeof bootstrap !== 'undefined' && bootstrap.Alert && alert.classList.contains('alert')) {
+                    const bsAlert = bootstrap.Alert.getOrCreateInstance(alert);
+                    bsAlert.close();
+                } else {
+                    // Fallback: fade out manually
+                    alert.style.transition = 'opacity 0.3s ease';
+                    alert.style.opacity = '0';
+                    setTimeout(function() {
+                        alert.remove();
+                    }, 300);
+                }
+            }, 3000);
+        });
+    });
+
+    // Notification Dropdown - Initialize after DOM is ready
+    document.addEventListener('DOMContentLoaded', function() {
+        initializeNotificationDropdown();
+    });
+
+    function initializeNotificationDropdown() {
+        let notificationsLoaded = false;
+        let isDropdownOpen = false;
+
+        const notifButton = document.getElementById('notificationDropdown');
+        const notifMenu = document.getElementById('notificationDropdownMenu');
+        
+        if (!notifButton || !notifMenu) {
+            console.warn('Notification dropdown elements not found');
+            return;
+        }
+
+        // Manual toggle on button click
+        notifButton.addEventListener('click', function(e) {
+            e.preventDefault();
+            e.stopPropagation();
+            
+            if (isDropdownOpen) {
+                closeNotificationDropdown();
+            } else {
+                openNotificationDropdown();
+            }
+        });
+
+        // Close when clicking outside
+        document.addEventListener('click', function(e) {
+            if (isDropdownOpen && !notifButton.contains(e.target) && !notifMenu.contains(e.target)) {
+                closeNotificationDropdown();
+            }
+        });
+
+        function openNotificationDropdown() {
+            notifMenu.style.display = 'block';
+            isDropdownOpen = true;
+            
+            if (!notificationsLoaded) {
+                loadNotifications();
+            }
+        }
+
+        function closeNotificationDropdown() {
+            notifMenu.style.display = 'none';
+            isDropdownOpen = false;
+        }
+
+        function loadNotifications() {
+            const content = document.getElementById('notificationDropdownContent');
+            if (!content) {
+                console.error('Notification dropdown content element not found');
+                return;
+            }
+            
+            fetch('{{ route("notifications.unread") }}')
+                .then(response => {
+                    if (!response.ok) {
+                        throw new Error('HTTP error ' + response.status);
+                    }
+                    return response.json();
+                })
+                .then(data => {
+                    notificationsLoaded = true;
+                    
+                    if (data.notifications.length === 0) {
+                        content.innerHTML = `
+                            <div class="text-center py-5" style="color:#8b9bb8;">
+                                <i class="bi bi-bell-slash" style="font-size:48px;opacity:0.4;color:#4a5f7f;"></i>
+                                <p class="mb-0 mt-2" style="font-size:13px;color:#8b9bb8;">No new notifications</p>
+                            </div>
+                        `;
+                    } else {
+                        content.innerHTML = data.notifications.map(notif => {
+                            const isUnread = !notif.read_at;
+                            const timeAgo = formatTimeAgo(notif.created_at);
+                            
+                            return `
+                                <div class="notif-item ${isUnread ? 'unread' : ''}" style="padding:14px 20px;border-bottom:1px solid #1a4d5c;cursor:pointer;transition:background .2s;background:${isUnread ? 'linear-gradient(135deg, #0d2f3f, #1a2545)' : '#0d1d2e'};border-left:3px solid ${isUnread ? '#00E5FF' : 'transparent'};" onclick="markNotificationRead(${notif.id})" onmouseover="this.style.background='${isUnread ? 'linear-gradient(135deg, #10395a, #1f2d58)' : '#12253a'}'" onmouseout="this.style.background='${isUnread ? 'linear-gradient(135deg, #0d2f3f, #1a2545)' : '#0d1d2e'}'">
+                                    <div class="d-flex align-items-start gap-2">
+                                        ${isUnread ? '<div style="width:8px;height:8px;background:#00E5FF;border-radius:50%;margin-top:6px;flex-shrink:0;box-shadow:0 0 8px rgba(0,229,255,0.5);"></div>' : '<div style="width:8px;flex-shrink:0;"></div>'}
+                                        <div style="flex:1;min-width:0;">
+                                            <div style="color:#ffffff;font-size:14px;font-weight:${isUnread ? '700' : '500'};margin-bottom:4px;">${notif.title}</div>
+                                            <div style="color:#a8b8d1;font-size:13px;line-height:1.4;margin-bottom:6px;">${notif.message}</div>
+                                            <div style="color:#6b8099;font-size:11px;display:flex;align-items:center;gap:6px;">
+                                                <i class="bi bi-clock" style="color:#00E5FF;"></i>${timeAgo}
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                            `;
+                        }).join('');
+                    }
+                })
+                .catch(error => {
+                    console.error('Error loading notifications:', error);
+                    content.innerHTML = `
+                        <div class="text-center py-4" style="color:#ff6b7a;">
+                            <i class="bi bi-exclamation-circle" style="font-size:32px;color:#ff6b7a;"></i>
+                            <p class="mb-0 mt-2" style="font-size:13px;color:#ff6b7a;">Failed to load notifications</p>
+                            <p class="mb-0" style="font-size:11px;color:#8b9bb8;">${error.message}</p>
+                        </div>
+                    `;
+                });
+        }
+
+        window.markNotificationRead = function(notificationId) {
+            console.log('Marking notification as read:', notificationId);
+            
+            fetch(`/notifications/${notificationId}/read`, {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json',
+                    'X-CSRF-TOKEN': '{{ csrf_token() }}',
+                    'Accept': 'application/json'
+                }
+            })
+            .then(response => {
+                console.log('Mark read response status:', response.status);
+                if (!response.ok) {
+                    throw new Error('HTTP error ' + response.status);
+                }
+                return response.json();
+            })
+            .then(data => {
+                console.log('Mark read response:', data);
+                // Reload notifications
+                notificationsLoaded = false;
+                loadNotifications();
+                
+                // Update badge count
+                updateNotificationBadge();
+            })
+            .catch(error => {
+                console.error('Error marking notification as read:', error);
+            });
+        };
+
+        window.markAllNotificationsRead = function() {
+            console.log('Marking all notifications as read...');
+            
+            fetch('{{ route("notifications.mark-all-read") }}', {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json',
+                    'X-CSRF-TOKEN': '{{ csrf_token() }}',
+                    'Accept': 'application/json'
+                }
+            })
+            .then(response => {
+                console.log('Response status:', response.status);
+                console.log('Response headers:', response.headers);
+                return response.text().then(text => {
+                    console.log('Raw response:', text);
+                    if (!response.ok) {
+                        throw new Error('HTTP error ' + response.status + ': ' + text);
+                    }
+                    try {
+                        return JSON.parse(text);
+                    } catch(e) {
+                        console.error('JSON parse error:', e);
+                        throw new Error('Invalid JSON response: ' + text.substring(0, 100));
+                    }
+                });
+            })
+            .then(data => {
+                console.log('Mark all response:', data);
+                // Reload notifications
+                notificationsLoaded = false;
+                loadNotifications();
+                
+                // Update badge count
+                updateNotificationBadge();
+                
+                // Show success message
+                console.log('✅ All notifications marked as read');
+            })
+            .catch(error => {
+                console.error('Error marking all notifications as read:', error);
+                alert('Failed to mark all notifications as read: ' + error.message);
+            });
+        };
+
+        function updateNotificationBadge() {
+            const badge = document.getElementById('notifBadgeCount');
+            fetch('{{ route("notifications.unread") }}')
+                .then(response => response.json())
+                .then(data => {
+                    if (data.count > 0) {
+                        if (badge) {
+                            badge.textContent = data.count;
+                        } else {
+                            // Create badge if it doesn't exist
+                            const bell = document.getElementById('notificationDropdown');
+                            if (bell) {
+                                const newBadge = document.createElement('span');
+                                newBadge.className = 'notif-badge';
+                                newBadge.id = 'notifBadgeCount';
+                                newBadge.textContent = data.count;
+                                bell.appendChild(newBadge);
+                            }
+                        }
+                    } else {
+                        if (badge) {
+                            badge.remove();
+                        }
+                    }
+                })
+                .catch(error => {
+                    console.error('Error updating badge count:', error);
+                });
+        }
+
+        function formatTimeAgo(dateString) {
+            const date = new Date(dateString);
+            const now = new Date();
+            const seconds = Math.floor((now - date) / 1000);
+            
+            if (seconds < 60) return 'Just now';
+            if (seconds < 3600) return Math.floor(seconds / 60) + ' min ago';
+            if (seconds < 86400) return Math.floor(seconds / 3600) + ' hr ago';
+            if (seconds < 604800) return Math.floor(seconds / 86400) + ' days ago';
+            return date.toLocaleDateString();
+        }
+    }
     </script>
     @stack('scripts')
 </body>

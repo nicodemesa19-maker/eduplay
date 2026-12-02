@@ -133,12 +133,6 @@
 
   <div class="container-lg px-4">
 
-    @if(session('success'))
-    <div class="alert-success mb-4">
-      <i class="bi bi-check-circle-fill"></i> {{ session('success') }}
-    </div>
-    @endif
-
     @if(count($teachers) === 0)
     <div class="a-card">
       <div class="empty-state">

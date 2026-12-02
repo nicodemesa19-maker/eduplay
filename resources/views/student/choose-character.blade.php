@@ -546,14 +546,6 @@ body > main.container { padding: 0 !important; max-width: 100% !important; }
         Back to Dashboard
       </a>
     </div>
-
-    @if(session('success'))
-    <div class="success-alert">
-      <i class="bi bi-check-circle-fill" style="font-size:1.3rem;flex-shrink:0;"></i>
-      <span>{{ session('success') }}</span>
-    </div>
-    @endif
-
     <form method="POST" action="{{ route('student.choose-character') }}" id="char-form">
       @csrf
       <input type="hidden" name="character" id="selected-char" value="">

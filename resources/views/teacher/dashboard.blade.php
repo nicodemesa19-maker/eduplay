@@ -370,13 +370,6 @@ select.inp { padding-right: 26px; background-image: linear-gradient(45deg, trans
 
   <div class="container-lg px-4">
 
-    @if(session('success'))
-    <div class="notice" style="border-color:rgba(43,185,155,.4);color:var(--good);"><i class="bi bi-check2"></i> {{ session('success') }}</div>
-    @endif
-    @if(session('message'))
-    <div class="notice" style="border-color:var(--accent);color:var(--accent);"><i class="bi bi-info-circle"></i> {{ session('message') }}</div>
-    @endif
-
     {{-- metric strip --}}
     <div class="strip" id="kpiRow">
       <div class="metric"><div class="sk" style="height:11px;width:56%"></div><div class="sk" style="height:24px;width:40%;margin-top:12px"></div></div>
@@ -702,23 +695,42 @@ window.addEventListener('load', function () {
     const lowGames = Object.keys(games).filter(k => games[k].mastery !== null && games[k].mastery < T.support).map(k => games[k]);
     const lowGamesCount = lowGames.length;
 
-    let status = 'on_track', reason = overallRemark + (mastery != null ? ' · ' + mastery + '% avg' : '');
+    // STATUS LOGIC - Determine student's current status
+    let status, reason;
+    
+    // Priority 1: Never started (no games played at all)
     if (prog.length === 0) {
-      status = 'not_started'; reason = 'Has not played any game yet';
-    } else if (daysSince !== null && daysSince >= T.inactiveDays) {
-      status = 'inactive'; reason = 'No play for ' + daysSince + ' days';
-    } else if (mastery !== null && mastery < T.support) {
+      status = 'not_started';
+      reason = 'Has not played any game yet';
+      console.log('Student', s.name, '→ NOT_STARTED (prog.length=0)');
+    }
+    // Priority 2: Inactive (hasn't played in a while)
+    else if (daysSince !== null && daysSince >= T.inactiveDays) {
+      status = 'inactive';
+      reason = 'No play for ' + daysSince + ' days';
+      console.log('Student', s.name, '→ INACTIVE (daysSince=' + daysSince + ')');
+    }
+    // Priority 3: Needs support (low average score)
+    else if (mastery !== null && mastery < T.support) {
       status = 'needs_support';
       reason = 'Low average: ' + mastery + '% (needs encouragement)';
-    } else if (hasActivity && levelsPrev >= 2 && levelsThis < levelsPrev * T.slowdownRatio) {
-      status = 'slowing'; reason = levelsThis + ' levels this week, ' + levelsPrev + ' last week';
-    } else {
+      console.log('Student', s.name, '→ NEEDS_SUPPORT (mastery=' + mastery + ')');
+    }
+    // Priority 4: Slowing down (significant drop in activity)
+    else if (hasActivity && levelsPrev >= 2 && levelsThis < levelsPrev * T.slowdownRatio) {
+      status = 'slowing';
+      reason = levelsThis + ' levels this week, ' + levelsPrev + ' last week';
+      console.log('Student', s.name, '→ SLOWING (levelsThis=' + levelsThis + ', levelsPrev=' + levelsPrev + ')');
+    }
+    // Default: On track
+    else {
       status = 'on_track';
       if (lowGamesCount > 0) {
         reason = mastery + '% avg · ' + lowGamesCount + ' game' + (lowGamesCount > 1 ? 's' : '') + ' need encouragement';
       } else {
         reason = overallRemark + ' · ' + mastery + '% average';
       }
+      console.log('Student', s.name, '→ ON_TRACK (mastery=' + mastery + ', prog.length=' + prog.length + ')');
     }
 
     return { games, completion, mastery, weakCount, weakest, lowGames, lowGamesCount, overallRemark, avgBand, daysSince, activeDays7, minutes7, levelsThis, levelsPrev,

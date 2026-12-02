@@ -1,4 +1,5 @@
 @extends('layouts.app')
+@section('hide-flash-alerts')
 @section('content')
 <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
 <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" rel="stylesheet">
@@ -7,144 +8,169 @@
 @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap');
 
 :root {
-  --primary: #4F46E5;
-  --primary-light: #6366F1;
-  --success: #10B981;
-  --warning: #F59E0B;
-  --danger: #EF4444;
-  --info: #3B82F6;
-  --bg: #F9FAFB;
-  --surface: #FFFFFF;
-  --border: #E5E7EB;
-  --text: #111827;
-  --text-secondary: #6B7280;
-  --text-muted: #9CA3AF;
-  --shadow: 0 1px 3px 0 rgb(0 0 0 / 0.1);
-  --shadow-lg: 0 10px 15px -3px rgb(0 0 0 / 0.1);
+  --nav-h: 58px;
+  --bg: #0B0D13;
+  --surface: #11141C;
+  --surface-2: #161A24;
+  --surface-3: #1C2130;
+  --line: #232938;
+  --line-soft: #1A1F2B;
+  --ink: #E7EAF0;
+  --ink-2: #99A2B4;
+  --ink-3: #626C80;
+  --accent: #5B7CFA;
+  --accent-wash: rgba(91,124,250,.12);
+  --success: #2BB99B;
+  --warning: #D8A33C;
+  --danger: #E0616E;
+  --info: #5B7CFA;
 }
 
-[data-bs-theme="dark"] {
-  --primary: #6366F1;
-  --bg: #111827;
-  --surface: #1F2937;
-  --border: #374151;
-  --text: #F9FAFB;
-  --text-secondary: #D1D5DB;
-  --text-muted: #9CA3AF;
-  --shadow: 0 1px 3px 0 rgb(0 0 0 / 0.5);
+[data-bs-theme="light"] {
+  --bg: #F6F7F9;
+  --surface: #FFFFFF;
+  --surface-2: #FFFFFF;
+  --surface-3: #F2F4F7;
+  --line: #E3E6EC;
+  --line-soft: #EDEFF3;
+  --ink: #12151D;
+  --ink-2: #5A6577;
+  --ink-3: #8A93A4;
+  --accent: #3D5BDB;
+  --accent-wash: rgba(61,91,219,.08);
+  --success: #12917A;
+  --warning: #B07D12;
+  --danger: #C93F4E;
+  --info: #3D5BDB;
 }
 
 * { box-sizing: border-box; }
-body {
+
+.notif-page {
   font-family: 'Inter', sans-serif;
   background: var(--bg);
-  color: var(--text);
+  color: var(--ink);
+  min-height: calc(100vh - var(--nav-h));
+  padding-bottom: 72px;
   -webkit-font-smoothing: antialiased;
 }
 
-.page-header {
+/* Header */
+.notif-header {
   background: var(--surface);
-  border-bottom: 1px solid var(--border);
-  padding: 1.5rem 0;
-  margin-bottom: 2rem;
+  border-bottom: 1px solid var(--line);
+  padding: 24px 0;
+  margin-bottom: 28px;
+  position: sticky;
+  top: var(--nav-h);
+  z-index: 10;
 }
 
-.page-title {
-  font-size: 1.875rem;
-  font-weight: 700;
-  color: var(--text);
-  margin: 0 0 0.25rem;
+.notif-header-inner {
   display: flex;
   align-items: center;
-  gap: 0.75rem;
+  justify-content: space-between;
+  gap: 20px;
 }
 
-.page-subtitle {
-  color: var(--text-secondary);
-  font-size: 0.95rem;
+.notif-title-wrap h1 {
+  font-size: 20px;
+  font-weight: 650;
+  margin: 0 0 4px;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  letter-spacing: -.015em;
+}
+
+.notif-title-wrap p {
+  color: var(--ink-2);
   margin: 0;
+  font-size: 13px;
 }
 
-.action-bar {
+.notif-actions {
   display: flex;
-  gap: 0.75rem;
+  gap: 10px;
   align-items: center;
 }
 
-.btn-pro {
-  padding: 0.625rem 1.25rem;
-  border-radius: 0.5rem;
-  font-weight: 600;
-  font-size: 0.875rem;
-  border: 1px solid;
-  transition: all 0.15s;
+.btn-notif {
   display: inline-flex;
   align-items: center;
-  gap: 0.5rem;
+  gap: 7px;
+  padding: 8px 14px;
+  border-radius: 8px;
+  font-size: 13px;
+  font-weight: 600;
+  border: 1px solid;
+  cursor: pointer;
+  transition: all .15s;
   text-decoration: none;
+  white-space: nowrap;
+}
+
+.btn-notif-primary {
+  background: var(--accent);
+  border-color: var(--accent);
+  color: #ffffff;
+}
+
+.btn-notif-primary:hover {
+  filter: brightness(1.1);
+  color: #ffffff;
+}
+
+.btn-notif-secondary {
+  background: var(--surface-2);
+  border-color: var(--line);
+  color: var(--ink);
+}
+
+.btn-notif-secondary:hover {
+  background: var(--surface-3);
+  color: var(--ink);
+}
+
+/* Notification Card */
+.notif-card {
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  padding: 18px 20px;
+  margin-bottom: 12px;
+  transition: all .2s;
   cursor: pointer;
 }
 
-.btn-primary {
-  background: var(--primary);
-  border-color: var(--primary);
-  color: white;
+.notif-card:hover {
+  border-color: var(--accent);
+  box-shadow: 0 4px 12px rgba(0,0,0,.1);
 }
 
-.btn-primary:hover {
-  background: var(--primary-light);
-  border-color: var(--primary-light);
-  color: white;
+[data-bs-theme="light"] .notif-card:hover {
+  box-shadow: 0 4px 12px rgba(0,0,0,.06);
 }
 
-.btn-secondary {
-  background: var(--surface);
-  border-color: var(--border);
-  color: var(--text);
+.notif-card.unread {
+  border-left: 3px solid var(--accent);
+  background: linear-gradient(to right, var(--accent-wash), var(--surface));
 }
 
-.btn-secondary:hover {
-  background: var(--bg);
-  color: var(--text);
-}
-
-/* Notification Cards */
-.notification-card {
-  background: var(--surface);
-  border: 1px solid var(--border);
-  border-radius: 0.75rem;
-  padding: 1.25rem;
-  margin-bottom: 1rem;
-  transition: all 0.2s;
-  cursor: pointer;
-}
-
-.notification-card:hover {
-  box-shadow: var(--shadow-lg);
-  border-color: var(--primary);
-  transform: translateY(-1px);
-}
-
-.notification-card.unread {
-  border-left: 4px solid var(--primary);
-  background: linear-gradient(to right, rgba(79, 70, 229, 0.03), var(--surface));
-}
-
-.notif-header {
+.notif-card-inner {
   display: flex;
   align-items: flex-start;
-  gap: 1rem;
-  margin-bottom: 0.75rem;
+  gap: 16px;
 }
 
-.notif-icon {
-  width: 48px;
-  height: 48px;
-  border-radius: 0.75rem;
+.notif-icon-wrap {
+  width: 42px;
+  height: 42px;
+  border-radius: 10px;
   display: flex;
   align-items: center;
   justify-content: center;
-  font-size: 1.5rem;
+  font-size: 20px;
   flex-shrink: 0;
 }
 
@@ -153,287 +179,296 @@ body {
   min-width: 0;
 }
 
+.notif-top {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 6px;
+}
+
 .notif-title {
   font-weight: 600;
-  font-size: 1rem;
-  color: var(--text);
-  margin: 0 0 0.375rem;
+  font-size: 14px;
+  color: var(--ink);
+  margin: 0;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.badge-new {
+  background: var(--accent);
+  color: #ffffff;
+  padding: 2px 8px;
+  border-radius: 4px;
+  font-size: 11px;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: .3px;
+}
+
+.notif-actions-inline {
+  display: flex;
+  gap: 6px;
+}
+
+.btn-icon-sm {
+  width: 28px;
+  height: 28px;
+  border-radius: 7px;
+  border: 1px solid var(--line);
+  background: var(--surface-2);
+  color: var(--ink-2);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  transition: all .15s;
+  font-size: 13px;
+}
+
+.btn-icon-sm:hover {
+  background: var(--surface-3);
+  color: var(--ink);
+}
+
+.btn-icon-sm.danger:hover {
+  background: var(--danger);
+  border-color: var(--danger);
+  color: #ffffff;
 }
 
 .notif-message {
-  color: var(--text-secondary);
-  font-size: 0.875rem;
-  line-height: 1.5;
-  margin: 0;
+  color: var(--ink-2);
+  font-size: 13px;
+  line-height: 1.6;
+  margin: 0 0 10px;
 }
 
 .notif-meta {
   display: flex;
   align-items: center;
-  gap: 1rem;
-  margin-top: 0.75rem;
-  font-size: 0.8125rem;
-  color: var(--text-muted);
+  gap: 14px;
+  font-size: 12px;
+  color: var(--ink-3);
 }
 
-.notif-actions {
-  display: flex;
-  gap: 0.5rem;
-  margin-left: auto;
-}
-
-.btn-icon {
-  width: 32px;
-  height: 32px;
-  border-radius: 0.5rem;
-  border: 1px solid var(--border);
-  background: var(--surface);
-  color: var(--text-secondary);
+.notif-meta-item {
   display: inline-flex;
   align-items: center;
-  justify-content: center;
-  cursor: pointer;
-  transition: all 0.15s;
-}
-
-.btn-icon:hover {
-  background: var(--bg);
-  color: var(--text);
-  border-color: var(--text-muted);
-}
-
-.btn-icon.danger:hover {
-  background: var(--danger);
-  border-color: var(--danger);
-  color: white;
-}
-
-.badge-new {
-  background: var(--primary);
-  color: white;
-  padding: 0.125rem 0.5rem;
-  border-radius: 9999px;
-  font-size: 0.75rem;
-  font-weight: 600;
-}
-
-.empty-state {
-  text-align: center;
-  padding: 4rem 2rem;
-}
-
-.empty-icon {
-  font-size: 4rem;
-  opacity: 0.3;
-  margin-bottom: 1rem;
-}
-
-.empty-title {
-  font-size: 1.25rem;
-  font-weight: 600;
-  color: var(--text);
-  margin-bottom: 0.5rem;
-}
-
-.empty-text {
-  color: var(--text-secondary);
-  font-size: 0.95rem;
+  gap: 5px;
 }
 
 /* Type Colors */
-.type-success { background: rgba(16, 185, 129, 0.1); color: var(--success); }
-.type-warning { background: rgba(245, 158, 11, 0.1); color: var(--warning); }
-.type-danger { background: rgba(239, 68, 68, 0.1); color: var(--danger); }
-.type-info { background: rgba(59, 130, 246, 0.1); color: var(--info); }
-.type-achievement { background: rgba(139, 92, 246, 0.1); color: #8B5CF6; }
+.type-success { background: rgba(43,185,155,.12); color: var(--success); }
+.type-warning { background: rgba(216,163,60,.12); color: var(--warning); }
+.type-danger { background: rgba(224,97,110,.12); color: var(--danger); }
+.type-info { background: var(--accent-wash); color: var(--info); }
+.type-achievement { background: rgba(139,92,246,.12); color: #8B5CF6; }
 
-/* Alerts */
-.alert-pro {
-  padding: 1rem 1.25rem;
-  border-radius: 0.75rem;
-  margin-bottom: 1.5rem;
+/* Alert */
+.alert-notif {
+  padding: 14px 18px;
+  border-radius: 10px;
+  margin-bottom: 24px;
   display: flex;
   align-items: center;
-  gap: 0.75rem;
+  gap: 12px;
   border: 1px solid;
+  font-size: 13px;
+  font-weight: 500;
 }
 
-.alert-success {
-  background: rgba(16, 185, 129, 0.1);
+.alert-notif-success {
+  background: rgba(43,185,155,.1);
   border-color: var(--success);
   color: var(--success);
 }
 
-/* Mobile Responsive */
+/* Empty State */
+.empty-state {
+  text-align: center;
+  padding: 80px 20px;
+}
+
+.empty-icon {
+  font-size: 60px;
+  opacity: .3;
+  margin-bottom: 16px;
+}
+
+.empty-title {
+  font-size: 18px;
+  font-weight: 650;
+  color: var(--ink);
+  margin-bottom: 8px;
+  letter-spacing: -.015em;
+}
+
+.empty-text {
+  color: var(--ink-2);
+  font-size: 14px;
+}
+
+/* Responsive */
 @media (max-width: 768px) {
-  .page-header {
-    padding: 1rem 0;
+  .notif-header {
+    padding: 16px 0;
+    position: relative;
+    top: 0;
   }
   
-  .page-title {
-    font-size: 1.5rem;
+  .notif-header-inner {
+    flex-direction: column;
+    align-items: flex-start;
   }
   
-  .action-bar {
+  .notif-actions {
     width: 100%;
-    margin-top: 1rem;
   }
   
-  .btn-pro {
+  .btn-notif {
     flex: 1;
     justify-content: center;
   }
   
-  .notification-card {
-    padding: 1rem;
+  .notif-card {
+    padding: 14px 16px;
   }
   
-  .notif-icon {
-    width: 40px;
-    height: 40px;
-    font-size: 1.25rem;
+  .notif-icon-wrap {
+    width: 36px;
+    height: 36px;
+    font-size: 18px;
   }
   
   .notif-title {
-    font-size: 0.925rem;
+    font-size: 13px;
   }
   
   .notif-message {
-    font-size: 0.8125rem;
-  }
-}
-
-@media (max-width: 575px) {
-  .page-header {
-    position: relative;
-  }
-  
-  .page-header .container > .d-flex {
-    flex-direction: column;
-    align-items: flex-start !important;
-  }
-  
-  .action-bar {
-    position: absolute;
-    top: 1rem;
-    right: 1rem;
-    width: auto;
-  }
-  
-  .action-bar form {
-    display: none; /* Hide Mark All Read on mobile */
-  }
-  
-  .btn-pro {
-    padding: 0.5rem 0.875rem;
-    font-size: 0.8125rem;
+    font-size: 12px;
   }
   
   .notif-meta {
     flex-direction: column;
     align-items: flex-start;
-    gap: 0.5rem;
+    gap: 6px;
+  }
+}
+
+@media (max-width: 575px) {
+  .notif-header-inner {
+    position: relative;
   }
   
   .notif-actions {
-    width: 100%;
-    justify-content: flex-end;
-    margin-left: 0;
+    position: absolute;
+    top: 0;
+    right: 0;
+    width: auto;
+  }
+  
+  .notif-actions form {
+    display: none;
+  }
+  
+  .btn-notif {
+    padding: 7px 12px;
+    font-size: 12px;
   }
 }
 </style>
 
-<div class="page-header">
-  <div class="container">
-    <div class="d-flex justify-content-between align-items-center">
-      <div>
-        <h1 class="page-title">
-          <i class="bi bi-bell"></i>
-          Notifications
-        </h1>
-        <p class="page-subtitle">Stay updated with important alerts and activities</p>
-      </div>
-      <div class="action-bar">
-        @if(Auth::user()->unreadNotificationsCount() > 0)
-          <form method="POST" action="{{ route('notifications.mark-all-read') }}">
-            @csrf
-            <button type="submit" class="btn-pro btn-secondary">
-              <i class="bi bi-check-all"></i>
-              Mark All Read
-            </button>
-          </form>
-        @endif
-        <a href="{{ Auth::user()->role === 'admin' ? route('admin.dashboard') : route('teacher.dashboard') }}" class="btn-pro btn-primary">
-          <i class="bi bi-arrow-left"></i>
-          Back
-        </a>
+<div class="notif-page">
+  <div class="notif-header">
+    <div class="container-lg px-4">
+      <div class="notif-header-inner">
+        <div class="notif-title-wrap">
+          <h1>
+            <i class="bi bi-bell-fill"></i>
+            Notifications
+          </h1>
+          <p>Stay updated with important alerts and activities</p>
+        </div>
+        <div class="notif-actions">
+          @if(Auth::user()->unreadNotificationsCount() > 0)
+            <form method="POST" action="{{ route('notifications.mark-all-read') }}">
+              @csrf
+              <button type="submit" class="btn-notif btn-notif-secondary">
+                <i class="bi bi-check-all"></i>
+                Mark All Read
+              </button>
+            </form>
+          @endif
+          <a href="{{ Auth::user()->role === 'admin' ? route('admin.dashboard') : route('teacher.dashboard') }}" class="btn-notif btn-notif-primary">
+            <i class="bi bi-arrow-left"></i>
+            Back
+          </a>
+        </div>
       </div>
     </div>
   </div>
-</div>
 
-<div class="container py-4">
-  @if(session('success'))
-    <div class="alert-pro alert-success">
-      <i class="bi bi-check-circle-fill"></i>
-      <span>{{ session('success') }}</span>
-    </div>
-  @endif
-
-  @if($notifications->count() > 0)
-    @foreach($notifications as $notif)
-      <div class="notification-card {{ $notif->isRead() ? '' : 'unread' }}"
-           onclick="markAsRead({{ $notif->id }}, '{{ $notif->link }}')">
-        <div class="notif-header">
-          <div class="notif-icon type-{{ $notif->type }}">
-            {{ $notif->getIcon() }}
-          </div>
-          <div class="notif-content">
-            <h3 class="notif-title">
-              {{ $notif->title }}
-              @if(!$notif->isRead())
-                <span class="badge-new">New</span>
-              @endif
-            </h3>
-            <p class="notif-message">{{ $notif->message }}</p>
-            <div class="notif-meta">
-              <span>
-                <i class="bi bi-clock"></i> {{ $notif->getTimeAgo() }}
-              </span>
-              <span>
-                <i class="bi bi-tag"></i> {{ ucfirst($notif->type) }}
-              </span>
+  <div class="container-lg px-4">
+    @if($notifications->count() > 0)
+      @foreach($notifications as $notif)
+        <div class="notif-card {{ $notif->isRead() ? '' : 'unread' }}"
+             onclick="markAsRead({{ $notif->id }}, '{{ $notif->link }}')">
+          <div class="notif-card-inner">
+            <div class="notif-icon-wrap type-{{ $notif->type }}">
+              {{ $notif->getIcon() }}
+            </div>
+            <div class="notif-content">
+              <div class="notif-top">
+                <h3 class="notif-title">
+                  {{ $notif->title }}
+                  @if(!$notif->isRead())
+                    <span class="badge-new">New</span>
+                  @endif
+                </h3>
+                <div class="notif-actions-inline" onclick="event.stopPropagation();">
+                  @if(!$notif->isRead())
+                    <button class="btn-icon-sm" onclick="markAsRead({{ $notif->id }})" title="Mark as read">
+                      <i class="bi bi-check"></i>
+                    </button>
+                  @endif
+                  <form method="POST" action="{{ route('notifications.delete', $notif->id) }}" class="d-inline">
+                    @csrf
+                    @method('DELETE')
+                    <button type="submit" class="btn-icon-sm danger" title="Delete">
+                      <i class="bi bi-trash"></i>
+                    </button>
+                  </form>
+                </div>
+              </div>
+              <p class="notif-message">{{ $notif->message }}</p>
+              <div class="notif-meta">
+                <span class="notif-meta-item">
+                  <i class="bi bi-clock"></i> {{ $notif->getTimeAgo() }}
+                </span>
+                <span class="notif-meta-item">
+                  <i class="bi bi-tag"></i> {{ ucfirst($notif->type) }}
+                </span>
+              </div>
             </div>
           </div>
-          <div class="notif-actions" onclick="event.stopPropagation();">
-            @if(!$notif->isRead())
-              <button class="btn-icon" onclick="markAsRead({{ $notif->id }})" title="Mark as read">
-                <i class="bi bi-check"></i>
-              </button>
-            @endif
-            <form method="POST" action="{{ route('notifications.delete', $notif->id) }}" class="d-inline">
-              @csrf
-              @method('DELETE')
-              <button type="submit" class="btn-icon danger" title="Delete">
-                <i class="bi bi-trash"></i>
-              </button>
-            </form>
-          </div>
         </div>
-      </div>
-    @endforeach
+      @endforeach
 
-    <!-- Pagination -->
-    <div class="d-flex justify-content-center mt-4">
-      {{ $notifications->links() }}
-    </div>
-  @else
-    <div class="empty-state">
-      <div class="empty-icon">🔕</div>
-      <h3 class="empty-title">No Notifications</h3>
-      <p class="empty-text">You're all caught up! Check back later for updates.</p>
-    </div>
-  @endif
+      <!-- Pagination -->
+      <div class="d-flex justify-content-center mt-4">
+        {{ $notifications->links() }}
+      </div>
+    @else
+      <div class="empty-state">
+        <div class="empty-icon">🔕</div>
+        <h3 class="empty-title">No Notifications</h3>
+        <p class="empty-text">You're all caught up! Check back later for updates.</p>
+      </div>
+    @endif
+  </div>
 </div>
 
 <script>

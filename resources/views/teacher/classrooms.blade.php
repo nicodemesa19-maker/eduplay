@@ -1,118 +1,122 @@
 @extends('layouts.app')
 @section('content')
 <style>
+/* Professional Theme - Matching Teacher Dashboard */
 :root {
-  --pg-bg: #0a0b1e;
-  --pg-bg2: #0d0f2e;
-  --card-bg: rgba(255,255,255,.04);
-  --card-border: rgba(255,255,255,.08);
-  --card-border2: rgba(255,255,255,.05);
-  --text: #e2e8f0;
-  --text-muted: rgba(255,255,255,.45);
-  --input-bg: rgba(255,255,255,.06);
-  --input-border: rgba(255,255,255,.12);
-  --input-color: #fff;
-  --head-bg: linear-gradient(135deg,#0d0f2e,#1a0e4a);
-  --head-border: rgba(99,102,241,.2);
+  --nav-h: 58px;
+  --bg: #0B0D13;
+  --surface: #11141C;
+  --surface-2: #161A24;
+  --surface-3: #1C2130;
+  --line: #232938;
+  --line-soft: #1A1F2B;
+  --ink: #E7EAF0;
+  --ink-2: #99A2B4;
+  --ink-3: #626C80;
+  --accent: #5B7CFA;
+  --accent-wash: rgba(91,124,250,.12);
+  --good: #2BB99B;
+  --r: 10px;
 }
 [data-bs-theme="light"] {
-  --pg-bg: #f0f2f8;
-  --pg-bg2: #e8eaf6;
-  --card-bg: rgba(255,255,255,.9);
-  --card-border: rgba(99,102,241,.15);
-  --card-border2: rgba(99,102,241,.1);
-  --text: #1e1b4b;
-  --text-muted: rgba(30,27,75,.55);
-  --input-bg: #fff;
-  --input-border: rgba(99,102,241,.25);
-  --input-color: #1e1b4b;
-  --head-bg: linear-gradient(135deg,#e0e7ff,#c7d2fe);
-  --head-border: rgba(99,102,241,.2);
+  --bg: #F6F7F9;
+  --surface: #FFFFFF;
+  --surface-2: #FFFFFF;
+  --surface-3: #F2F4F7;
+  --line: #E3E6EC;
+  --line-soft: #EDEFF3;
+  --ink: #12151D;
+  --ink-2: #5A6577;
+  --ink-3: #8A93A4;
+  --accent: #3D5BDB;
+  --accent-wash: rgba(61,91,219,.08);
+  --good: #12917A;
 }
-.t-page { background: var(--pg-bg); min-height: calc(100vh - 58px); padding: 0 0 60px; transition: background .3s; font-size: 1.2rem; }
-.t-header { background: var(--head-bg); border-bottom: 1px solid var(--head-border); padding: 26px 0; margin-bottom: 28px; }
-.t-card { background: var(--card-bg); border: 1px solid var(--card-border); border-radius: 18px; overflow: hidden; transition: background .3s, border-color .3s; }
-.t-card-head { padding: 16px 22px; border-bottom: 1px solid var(--card-border2); }
-.t-card-body { padding: 20px 22px; }
-.t-input { background: var(--input-bg); border: 1px solid var(--input-border); border-radius: 10px; color: var(--input-color); padding: 10px 14px; font-size: 1.2rem; width: 100%; outline: none; transition: border-color .2s, box-shadow .2s; }
-.t-input::placeholder { color: var(--text-muted); }
-.t-input:focus { border-color: rgba(99,102,241,.55); box-shadow: 0 0 0 3px rgba(99,102,241,.12); }
-.t-input option { background-color: var(--pg-bg); color: var(--text); }
-.t-label { font-size: 0.98rem; font-weight: 700; color: var(--text-muted); text-transform: uppercase; letter-spacing: .7px; display: block; margin-bottom: 6px; }
-.t-text { color: var(--text); }
-.t-muted { color: var(--text-muted); font-size: 1.1rem; }
-.t-divider { border-top: 1px solid var(--card-border2); }
-.btn-primary-t { background: linear-gradient(135deg,#6366f1,#7c3aed); border: none; color: #fff; border-radius: 10px; padding: 9px 18px; font-size: 1.15rem; font-weight: 700; cursor: pointer; transition: all .2s; box-shadow: 0 4px 14px rgba(99,102,241,.3); }
-.btn-primary-t:hover { transform: translateY(-1px); box-shadow: 0 8px 20px rgba(99,102,241,.45); }
-.btn-outline-t { background: var(--card-bg); border: 1px solid var(--card-border); color: var(--text); border-radius: 10px; padding: 9px 18px; font-size: 1.15rem; font-weight: 700; text-decoration: none; display: inline-flex; align-items: center; gap: 6px; transition: all .2s; }
-.btn-outline-t:hover { border-color: rgba(99,102,241,.4); color: #a5b4fc; }
-.btn-danger-t { background: linear-gradient(135deg,#ef4444,#f87171); border: none; color: #fff; border-radius: 10px; padding: 7px 14px; font-size: 1rem; font-weight: 700; cursor: pointer; transition: all .2s; }
-.btn-danger-t:hover { transform: translateY(-1px); }
-.code-pill { font-family: monospace; background: rgba(99,102,241,.1); border: 1px solid rgba(99,102,241,.2); color: #a5b4fc; border-radius: 6px; padding: 2px 8px; font-size: 1.1rem; }
-.classroom-card { background: var(--card-bg); border: 1px solid var(--card-border); border-radius: 14px; padding: 20px; transition: all .3s; }
-.classroom-card:hover { border-color: rgba(99,102,241,.3); transform: translateY(-2px); box-shadow: 0 8px 24px rgba(0,0,0,.2); }
-.classroom-icon { width: 56px; height: 56px; border-radius: 12px; background: linear-gradient(135deg,#6366f1,#7c3aed); display: flex; align-items: center; justify-content: center; font-size: 1.8rem; }
-.student-count { background: rgba(16,185,129,.15); border: 1px solid rgba(16,185,129,.3); color: #34d399; border-radius: 99px; padding: 4px 12px; font-size: 0.95rem; font-weight: 700; }
-/* Navigation Tabs */
-.nav-tabs-wrapper { display: flex; gap: 8px; align-items: center; margin-top: 20px; overflow-x: auto; }
-.nav-tab { background: rgba(255,255,255,.04); border: 1px solid rgba(255,255,255,.08); color: var(--text-muted); text-decoration: none; padding: 10px 20px; border-radius: 10px; font-size: 1.05rem; font-weight: 700; display: inline-flex; align-items: center; gap: 8px; transition: all .2s; white-space: nowrap; }
-.nav-tab:hover { border-color: rgba(99,102,241,.3); color: #a5b4fc; background: rgba(99,102,241,.1); }
-.nav-tab.active { background: linear-gradient(135deg,#6366f1,#7c3aed); border-color: transparent; color: #fff; box-shadow: 0 4px 12px rgba(99,102,241,.3); }
-.nav-tab i { font-size: 1.1rem; }
-[data-bs-theme="light"] .nav-tab { background: rgba(99,102,241,.08); border-color: rgba(99,102,241,.15); color: rgba(30,27,75,.65); }
-[data-bs-theme="light"] .nav-tab:hover { background: rgba(99,102,241,.15); color: #6366f1; }
-[data-bs-theme="light"] .nav-tab.active { background: linear-gradient(135deg,#6366f1,#7c3aed); color: #fff; }
+.t-page { background: var(--bg); min-height: calc(100vh - 58px); padding: 0 0 60px; transition: background .3s; font-size: 14px; }
+
+/* Masthead - Matching Dashboard */
+.mast { border-bottom: 1px solid var(--line); background: var(--surface); }
+.mast-in { display: flex; align-items: flex-end; justify-content: space-between; gap: 20px; flex-wrap: wrap; padding: 20px 0 0; }
+.mast h1 { font-size: 20px; font-weight: 650; margin: 0; }
+.mast p { color: var(--ink-2); margin: 4px 0 0; font-size: 13px; max-width: 64ch; }
+.who { display: inline-flex; align-items: center; gap: 7px; font-size: 12.5px; font-weight: 600; color: var(--ink-2); border: 1px solid var(--line); border-radius: 99px; padding: 5px 12px; }
+.who .dot { width: 6px; height: 6px; border-radius: 50%; background: var(--good); }
+
+.tabs { display: flex; gap: 2px; margin-top: 16px; overflow-x: auto; scrollbar-width: none; }
+.tabs::-webkit-scrollbar { display: none; }
+.tab { position: relative; padding: 10px 14px; font-size: 13px; font-weight: 550; color: var(--ink-2); text-decoration: none; white-space: nowrap; display: inline-flex; align-items: center; gap: 7px; border-bottom: 2px solid transparent; }
+.tab:hover { color: var(--ink); }
+.tab.active { color: var(--ink); border-bottom-color: var(--accent); }
+.tab .bi { font-size: 13px; opacity: .8; }
+
+.t-card { background: var(--surface); border: 1px solid var(--line); border-radius: var(--r); overflow: hidden; transition: background .3s, border-color .3s; margin-bottom: 20px; }
+.t-card-head { padding: 16px 20px; border-bottom: 1px solid var(--line-soft); }
+.t-card-body { padding: 20px; }
+.t-input { background: var(--surface-2); border: 1px solid var(--line); border-radius: 8px; color: var(--ink); padding: 10px 14px; font-size: 14px; width: 100%; outline: none; transition: border-color .2s, box-shadow .2s; }
+.t-input::placeholder { color: var(--ink-3); }
+.t-input:focus { border-color: var(--accent); box-shadow: 0 0 0 3px var(--accent-wash); }
+.t-input option { background-color: var(--surface); color: var(--ink); }
+.t-label { font-size: 11px; font-weight: 600; color: var(--ink-3); text-transform: uppercase; letter-spacing: .5px; display: block; margin-bottom: 6px; }
+.t-text { color: var(--ink); }
+.t-muted { color: var(--ink-2); font-size: 13px; }
+.t-divider { border-top: 1px solid var(--line-soft); }
+.btn-primary-t { background: var(--accent); border: none; color: #fff; border-radius: 8px; padding: 9px 18px; font-size: 13px; font-weight: 600; cursor: pointer; transition: all .2s; }
+.btn-primary-t:hover { filter: brightness(1.1); }
+.btn-outline-t { background: var(--surface-2); border: 1px solid var(--line); color: var(--ink); border-radius: 8px; padding: 9px 18px; font-size: 13px; font-weight: 600; text-decoration: none; display: inline-flex; align-items: center; gap: 6px; transition: all .2s; }
+.btn-outline-t:hover { background: var(--surface-3); color: var(--ink); }
+.btn-danger-t { background: #E0616E; border: none; color: #fff; border-radius: 8px; padding: 7px 14px; font-size: 12px; font-weight: 600; cursor: pointer; transition: all .2s; }
+.btn-danger-t:hover { filter: brightness(1.1); }
+.code-pill { font-family: monospace; background: var(--accent-wash); border: 1px solid var(--accent); color: var(--accent); border-radius: 6px; padding: 2px 8px; font-size: 12px; }
+.classroom-card { background: var(--surface); border: 1px solid var(--line); border-radius: var(--r); padding: 20px; transition: all .2s; }
+.classroom-card:hover { border-color: var(--accent); transform: translateY(-1px); }
+.classroom-icon { width: 48px; height: 48px; border-radius: 8px; background: var(--accent); display: flex; align-items: center; justify-content: center; font-size: 24px; }
+.student-count { background: rgba(43,185,155,.1); border: 1px solid var(--good); color: var(--good); border-radius: 6px; padding: 4px 10px; font-size: 12px; font-weight: 600; }
 </style>
 
 <div class="t-page">
-  <div class="t-header">
+  {{-- Masthead - Matching Dashboard --}}
+  <div class="mast">
     <div class="container-lg px-4">
-      <div class="d-flex align-items-center justify-content-between flex-wrap gap-3">
+      <div class="mast-in">
         <div>
-          <div style="font-size:1.05rem;font-weight:700;color:#818cf8;text-transform:uppercase;letter-spacing:1.5px;margin-bottom:6px;">
-            <i class="bi bi-building me-1"></i> Classroom Management
-          </div>
-          <h1 style="font-family:'Space Grotesk',sans-serif;font-size:2.4rem;font-weight:900;margin:0;" class="t-text">My Classrooms</h1>
-          <p class="t-muted mt-1">Create and manage your virtual classrooms</p>
+          <h1>Classroom Management</h1>
+          <p>Create and manage your virtual classrooms</p>
         </div>
-        <span style="background:rgba(99,102,241,.15);border:1px solid rgba(99,102,241,.3);color:#a5b4fc;border-radius:99px;padding:6px 16px;font-size:1.1rem;font-weight:700;">
-          <i class="bi bi-person-fill me-1"></i> {{ Auth::user()->name }}
+        <span class="who">
+          <span class="dot"></span>
+          {{ Auth::user()->name }}
         </span>
       </div>
-      
       {{-- Navigation Tabs --}}
-      <div class="nav-tabs-wrapper">
-        <a href="{{ route('teacher.dashboard') }}" class="nav-tab">
+      <div class="tabs">
+        <a href="{{ route('teacher.dashboard') }}" class="tab">
           <i class="bi bi-house-fill"></i> Dashboard
         </a>
-        <a href="{{ route('teacher.classrooms') }}" class="nav-tab active">
+        <a href="{{ route('teacher.classrooms') }}" class="tab active">
           <i class="bi bi-building"></i> Classrooms
         </a>
-        <a href="{{ route('teacher.students') }}" class="nav-tab">
+        <a href="{{ route('teacher.students') }}" class="tab">
           <i class="bi bi-people-fill"></i> Students
         </a>
-        <a href="{{ route('teacher.export-progress') }}" class="nav-tab">
+        <a href="{{ route('teacher.profile.show') }}" class="tab">
+          <i class="bi bi-person-circle"></i> Profile
+        </a>
+        <a href="{{ route('teacher.export-progress') }}" class="tab">
           <i class="bi bi-download"></i> Export Data
         </a>
       </div>
     </div>
   </div>
 
-  <div class="container-lg px-4">
-
-    @if(session('success'))
-    <div class="d-flex align-items-center gap-2 mb-4" style="background:rgba(16,185,129,.1);border:1px solid rgba(16,185,129,.25);color:#6ee7b7;border-radius:12px;padding:12px 18px;font-size:.98rem;">
-      <i class="bi bi-check-circle-fill"></i> {{ session('success') }}
-    </div>
-    @endif
+  <div class="container-lg px-4" style="margin-top: 24px;">
 
     {{-- Create New Classroom --}}
-    <div class="t-card mb-4">
+    <div class="t-card" style="margin-bottom: 32px;">
       <div class="t-card-head">
-        <div class="t-text fw-bold" style="font-size:1.35rem;">
-          <i class="bi bi-plus-circle-fill me-2" style="color:#34d399;"></i>Create New Classroom
+        <div class="t-text fw-bold" style="font-size:15px;">
+          <i class="bi bi-plus-circle-fill me-2" style="color:var(--good);"></i>Create New Classroom
         </div>
-        <div class="t-muted mt-1">Set up a new virtual classroom with a unique code for student enrollment</div>
+        <div class="t-muted mt-1" style="font-size:12px;">Set up a new virtual classroom with a unique code</div>
       </div>
       <div class="t-card-body">
         <form method="POST" action="{{ route('teacher.create-classroom') }}">

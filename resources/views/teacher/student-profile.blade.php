@@ -5,57 +5,67 @@
 
 <style>
 :root {
-  --pg-bg: #0a0b1e;
-  --pg-bg2: #0d0f2e;
-  --card-bg: rgba(255,255,255,.04);
-  --card-border: rgba(255,255,255,.08);
-  --text: #e2e8f0;
-  --text-muted: rgba(255,255,255,.45);
-  --input-bg: rgba(255,255,255,.06);
-  --input-border: rgba(255,255,255,.12);
-  --cyan: #00E5FF;
-  --pink: #FF3DAE;
-  --lime: #B6FF3D;
-  --purple: #a5b4fc;
+  --bg: #0B0D13;
+  --surface: #11141C;
+  --surface-hover: #1A1D27;
+  --border: rgba(255,255,255,0.06);
+  --border-light: rgba(255,255,255,0.03);
+  --ink: #E7EAF0;
+  --ink-muted: rgba(231,234,240,0.5);
+  --accent: #5B7CFA;
+  --accent-hover: #4A6BE9;
+  --success: #10B981;
+  --warning: #F59E0B;
+  --danger: #EF4444;
+  --cyan: #06B6D4;
+  --pink: #EC4899;
 }
 [data-bs-theme="light"] {
-  --pg-bg: #f0f2f8;
-  --pg-bg2: #e8eaf6;
-  --card-bg: rgba(255,255,255,.9);
-  --card-border: rgba(99,102,241,.15);
-  --text: #1e1b4b;
-  --text-muted: rgba(30,27,75,.55);
-  --input-bg: #fff;
-  --input-border: rgba(99,102,241,.25);
+  --bg: #F5F7FA;
+  --surface: #FFFFFF;
+  --surface-hover: #F8F9FB;
+  --border: rgba(0,0,0,0.08);
+  --border-light: rgba(0,0,0,0.04);
+  --ink: #1A1D27;
+  --ink-muted: rgba(26,29,39,0.5);
+  --accent: #5B7CFA;
+  --accent-hover: #4A6BE9;
+  --success: #10B981;
+  --warning: #F59E0B;
+  --danger: #EF4444;
+  --cyan: #06B6D4;
+  --pink: #EC4899;
 }
 
-.t-page { background: var(--pg-bg); min-height: 100vh; padding: 0 0 60px; }
-.t-header { background: linear-gradient(135deg,#0d0f2e,#1a0e4a); border-bottom: 1px solid rgba(99,102,241,.2); padding: 26px 0; margin-bottom: 28px; }
-.t-card { background: var(--card-bg); border: 1px solid var(--card-border); border-radius: 18px; overflow: hidden; margin-bottom: 20px; }
-.t-card-head { padding: 16px 22px; border-bottom: 1px solid var(--card-border); }
-.t-card-body { padding: 20px 22px; }
-.t-text { color: var(--text); }
-.t-muted { color: var(--text-muted); }
+.t-page { background: var(--bg); min-height: 100vh; padding: 0 0 40px; }
+.t-header { background: var(--surface); border-bottom: 1px solid var(--border); padding: 20px 0; margin-bottom: 24px; }
+.t-card { background: var(--surface); border: 1px solid var(--border); border-radius: 12px; overflow: hidden; margin-bottom: 20px; }
+.t-card-head { padding: 16px 20px; border-bottom: 1px solid var(--border-light); }
+.t-card-body { padding: 20px; }
+.t-text { color: var(--ink); }
+.t-muted { color: var(--ink-muted); }
 
-.profile-avatar { width: 100px; height: 100px; border-radius: 16px; border: 3px solid var(--purple); object-fit: cover; }
-.profile-name { font-size: 1.8rem; font-weight: 700; color: var(--text); margin: 0; }
-.profile-detail { padding: 12px; background: rgba(255,255,255,.02); border-radius: 8px; margin-bottom: 12px; }
-.profile-label { font-size: 0.85rem; color: var(--text-muted); font-weight: 600; text-transform: uppercase; }
-.profile-value { font-size: 1.1rem; color: var(--text); font-weight: 600; margin-top: 4px; }
+.profile-avatar { width: 100px; height: 100px; border-radius: 12px; border: 2px solid var(--accent); object-fit: cover; }
+.profile-name { font-size: 24px; font-weight: 700; color: var(--ink); margin: 0; }
+.profile-detail { padding: 12px; background: var(--surface-hover); border-radius: 8px; margin-bottom: 12px; }
+.profile-label { font-size: 11px; color: var(--ink-muted); font-weight: 600; text-transform: uppercase; }
+.profile-value { font-size: 14px; color: var(--ink); font-weight: 600; margin-top: 4px; }
 
-.action-btn { background: linear-gradient(135deg,#6366f1,#7c3aed); border: none; color: #fff; border-radius: 10px; padding: 10px 20px; font-weight: 700; cursor: pointer; transition: all .2s; }
-.action-btn:hover { transform: translateY(-1px); box-shadow: 0 6px 16px rgba(99,102,241,.4); color: #fff; }
-.action-btn-danger { background: linear-gradient(135deg,#ef4444,#dc2626); }
-.action-btn-warning { background: linear-gradient(135deg,#f59e0b,#d97706); }
+.action-btn { background: var(--accent); border: none; color: #fff; border-radius: 8px; padding: 10px 18px; font-weight: 600; cursor: pointer; transition: all .2s; font-size: 14px; }
+.action-btn:hover { background: var(--accent-hover); color: #fff; }
+.action-btn-danger { background: var(--danger); }
+.action-btn-danger:hover { background: #DC2626; }
+.action-btn-warning { background: var(--warning); }
+.action-btn-warning:hover { background: #D97706; }
 
-.log-item { padding: 16px; background: rgba(255,255,255,.03); border: 1px solid var(--card-border); border-radius: 10px; margin-bottom: 12px; }
-.log-badge { display: inline-block; padding: 4px 10px; background: rgba(0,229,255,.15); border: 1px solid var(--cyan); border-radius: 16px; font-size: 0.8rem; color: var(--cyan); font-weight: 600; }
-.log-badge-teacher { background: rgba(255,61,174,.15); border-color: var(--pink); color: var(--pink); }
-.log-time { font-size: 0.9rem; color: var(--text-muted); }
+.log-item { padding: 14px; background: var(--surface-hover); border: 1px solid var(--border); border-radius: 8px; margin-bottom: 12px; }
+.log-badge { display: inline-block; padding: 4px 10px; background: rgba(6,182,212,.1); border: 1px solid var(--cyan); border-radius: 6px; font-size: 11px; color: var(--cyan); font-weight: 600; }
+.log-badge-teacher { background: rgba(236,72,153,.1); border-color: var(--pink); color: var(--pink); }
+.log-time { font-size: 13px; color: var(--ink-muted); }
 
-.form-control { background: var(--input-bg); border: 1px solid var(--input-border); color: var(--text); border-radius: 8px; padding: 10px 14px; }
-.form-control:focus { border-color: #6366f1; box-shadow: 0 0 0 3px rgba(99,102,241,.12); background: rgba(255,255,255,.08); color: var(--text); }
-.form-label { color: var(--text-muted); font-weight: 600; margin-bottom: 6px; }
+.form-control { background: var(--surface-hover); border: 1px solid var(--border); color: var(--ink); border-radius: 8px; padding: 10px 14px; font-size: 14px; }
+.form-control:focus { border-color: var(--accent); box-shadow: 0 0 0 3px rgba(91,124,250,.12); background: var(--surface-hover); color: var(--ink); }
+.form-label { color: var(--ink-muted); font-weight: 600; margin-bottom: 6px; font-size: 13px; }
 </style>
 
 <div class="t-page">
@@ -63,8 +73,8 @@
     <div class="container">
       <div class="d-flex justify-content-between align-items-center">
         <div>
-          <h1 style="margin:0;font-size:2rem;color:var(--purple);">👤 Student Profile</h1>
-          <p class="t-muted mb-0">View and manage student information</p>
+          <h1 style="margin:0;font-size:28px;color:var(--accent);">👤 Student Profile</h1>
+          <p class="t-muted mb-0" style="font-size:14px;">View and manage student information</p>
         </div>
         <a href="{{ route('teacher.students') }}" class="action-btn">
           <i class="bi bi-arrow-left"></i> Back to Students
@@ -74,19 +84,6 @@
   </div>
 
   <div class="container">
-    @if(session('success'))
-      <div class="alert alert-success alert-dismissible fade show" role="alert">
-        <i class="bi bi-check-circle-fill me-2"></i>{{ session('success') }}
-        <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
-      </div>
-    @endif
-
-    @if(session('error'))
-      <div class="alert alert-danger alert-dismissible fade show" role="alert">
-        <i class="bi bi-exclamation-triangle-fill me-2"></i>{{ session('error') }}
-        <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
-      </div>
-    @endif
 
     <div class="row">
       <!-- Left Column - Student Info -->
@@ -94,14 +91,14 @@
         <!-- Basic Info Card -->
         <div class="t-card">
           <div class="t-card-head">
-            <h3 class="t-text" style="margin:0;">📋 Basic Information</h3>
+            <h3 class="t-text" style="margin:0;font-size:16px;">📋 Basic Information</h3>
           </div>
           <div class="t-card-body">
             <div class="d-flex align-items-center gap-3 mb-4">
               @if($student->avatar_upload_path)
                 <img src="{{ $student->getAvatarUrl() }}" alt="Avatar" class="profile-avatar">
               @else
-                <div class="profile-avatar" style="display:flex;align-items:center;justify-content:center;font-size:3rem;background:linear-gradient(135deg,#6366f1,#7c3aed);">
+                <div class="profile-avatar" style="display:flex;align-items:center;justify-content:center;font-size:48px;background:var(--accent);">
                   {{ $student->avatar_character ? $student->getCharacterEmoji() : '🧑‍🎓' }}
                 </div>
               @endif
@@ -137,7 +134,7 @@
         <!-- Profile Details Card -->
         <div class="t-card">
           <div class="t-card-head">
-            <h3 class="t-text" style="margin:0;">✨ Profile Details</h3>
+            <h3 class="t-text" style="margin:0;font-size:16px;">✨ Profile Details</h3>
           </div>
           <div class="t-card-body">
             <div class="row g-3">
@@ -191,7 +188,7 @@
         <div class="t-card">
           <div class="t-card-head">
             <div class="d-flex justify-content-between align-items-center">
-              <h3 class="t-text" style="margin:0;">🕒 Recent Changes</h3>
+              <h3 class="t-text" style="margin:0;font-size:16px;">🕒 Recent Changes</h3>
               <a href="{{ route('teacher.student-profile.changelog', $student->id) }}" class="btn btn-sm action-btn">
                 View All
               </a>
@@ -228,7 +225,7 @@
         <!-- Username Management Card -->
         <div class="t-card">
           <div class="t-card-head">
-            <h3 class="t-text" style="margin:0;font-size:1.3rem;">🎮 Username Management</h3>
+            <h3 class="t-text" style="margin:0;font-size:15px;">🎮 Username Management</h3>
           </div>
           <div class="t-card-body">
             <div class="mb-3">
@@ -265,10 +262,10 @@
         <!-- Field Management Card -->
         <div class="t-card">
           <div class="t-card-head">
-            <h3 class="t-text" style="margin:0;font-size:1.3rem;">🛡️ Field Management</h3>
+            <h3 class="t-text" style="margin:0;font-size:15px;">🛡️ Field Management</h3>
           </div>
           <div class="t-card-body">
-            <p class="t-muted" style="font-size:0.9rem;">Clear inappropriate content from profile fields</p>
+            <p class="t-muted" style="font-size:13px;">Clear inappropriate content from profile fields</p>
             
             <button class="action-btn action-btn-danger w-100" data-bs-toggle="modal" data-bs-target="#clearFieldModal">
               <i class="bi bi-trash-fill"></i> Clear a Field
@@ -283,10 +280,10 @@
 <!-- Revert Username Modal -->
 <div class="modal fade" id="revertUsernameModal" tabindex="-1">
   <div class="modal-dialog">
-    <div class="modal-content" style="background:var(--pg-bg2);color:var(--text);">
-      <div class="modal-header" style="border-bottom:1px solid var(--card-border);">
-        <h5 class="modal-title">Revert Username</h5>
-        <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+    <div class="modal-content" style="background:var(--surface);color:var(--ink);border:1px solid var(--border);">
+      <div class="modal-header" style="border-bottom:1px solid var(--border);">
+        <h5 class="modal-title" style="font-size:16px;font-weight:600;">Revert Username</h5>
+        <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
       </div>
       <form method="POST" action="{{ route('teacher.student-profile.revert-username', $student->id) }}">
         @csrf
@@ -298,8 +295,8 @@
                       placeholder="e.g. Inappropriate username, violates guidelines"></textarea>
           </div>
         </div>
-        <div class="modal-footer" style="border-top:1px solid var(--card-border);">
-          <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancel</button>
+        <div class="modal-footer" style="border-top:1px solid var(--border);">
+          <button type="button" class="btn btn-secondary" data-bs-dismiss="modal" style="font-size:14px;">Cancel</button>
           <button type="submit" class="action-btn action-btn-warning">Revert Username</button>
         </div>
       </form>
@@ -310,10 +307,10 @@
 <!-- Edit Username Modal -->
 <div class="modal fade" id="editUsernameModal" tabindex="-1">
   <div class="modal-dialog">
-    <div class="modal-content" style="background:var(--pg-bg2);color:var(--text);">
-      <div class="modal-header" style="border-bottom:1px solid var(--card-border);">
-        <h5 class="modal-title">Edit Username</h5>
-        <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+    <div class="modal-content" style="background:var(--surface);color:var(--ink);border:1px solid var(--border);">
+      <div class="modal-header" style="border-bottom:1px solid var(--border);">
+        <h5 class="modal-title" style="font-size:16px;font-weight:600;">Edit Username</h5>
+        <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
       </div>
       <form method="POST" action="{{ route('teacher.student-profile.edit-username', $student->id) }}">
         @csrf
@@ -328,10 +325,10 @@
             <textarea name="reason" class="form-control" rows="3" required 
                       placeholder="e.g. Correcting typo, parent request"></textarea>
           </div>
-          <p class="t-muted" style="font-size:0.85rem;">This will reset the student's daily change counter.</p>
+          <p class="t-muted" style="font-size:13px;">This will reset the student's daily change counter.</p>
         </div>
-        <div class="modal-footer" style="border-top:1px solid var(--card-border);">
-          <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancel</button>
+        <div class="modal-footer" style="border-top:1px solid var(--border);">
+          <button type="button" class="btn btn-secondary" data-bs-dismiss="modal" style="font-size:14px;">Cancel</button>
           <button type="submit" class="action-btn">Update Username</button>
         </div>
       </form>
@@ -342,10 +339,10 @@
 <!-- Clear Field Modal -->
 <div class="modal fade" id="clearFieldModal" tabindex="-1">
   <div class="modal-dialog">
-    <div class="modal-content" style="background:var(--pg-bg2);color:var(--text);">
-      <div class="modal-header" style="border-bottom:1px solid var(--card-border);">
-        <h5 class="modal-title">Clear Field</h5>
-        <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+    <div class="modal-content" style="background:var(--surface);color:var(--ink);border:1px solid var(--border);">
+      <div class="modal-header" style="border-bottom:1px solid var(--border);">
+        <h5 class="modal-title" style="font-size:16px;font-weight:600;">Clear Field</h5>
+        <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
       </div>
       <form method="POST" action="{{ route('teacher.student-profile.clear-field', $student->id) }}">
         @csrf
@@ -368,8 +365,8 @@
                       placeholder="e.g. Inappropriate content, violates community guidelines"></textarea>
           </div>
         </div>
-        <div class="modal-footer" style="border-top:1px solid var(--card-border);">
-          <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancel</button>
+        <div class="modal-footer" style="border-top:1px solid var(--border);">
+          <button type="button" class="btn btn-secondary" data-bs-dismiss="modal" style="font-size:14px;">Cancel</button>
           <button type="submit" class="action-btn action-btn-danger">Clear Field</button>
         </div>
       </form>

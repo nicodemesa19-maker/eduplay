@@ -390,16 +390,35 @@ textarea.form-input {
 </style>
 
 <div class="profile-page">
-  <div class="profile-header">
+  {{-- Masthead with Navigation --}}
+  <div class="profile-header" style="border-bottom: 1px solid var(--line); background: var(--surface);">
     <div class="container">
-      <div style="display: flex; align-items: center; justify-content: space-between; gap: 20px; flex-wrap: wrap;">
+      <div style="display: flex; align-items: flex-end; justify-content: space-between; gap: 20px; flex-wrap: wrap; padding: 20px 0 0;">
         <div>
-          <h1>Teacher Profile</h1>
-          <p>Manage your profile information and preferences</p>
+          <h1 style="font-size: 20px; font-weight: 650; margin: 0;">Teacher Profile</h1>
+          <p style="color: var(--ink-2); margin: 4px 0 0; font-size: 13px;">Manage your profile information and preferences</p>
         </div>
-        <a href="{{ route('teacher.dashboard') }}" class="btn-primary" style="text-decoration: none; background: var(--surface-2); color: var(--ink); border: 1px solid var(--line);">
-          <i class="bi bi-arrow-left"></i>
-          Back to Dashboard
+        <span style="display: inline-flex; align-items: center; gap: 7px; font-size: 12.5px; font-weight: 600; color: var(--ink-2); border: 1px solid var(--line); border-radius: 99px; padding: 5px 12px;">
+          <span style="width: 6px; height: 6px; border-radius: 50%; background: var(--good);"></span>
+          {{ Auth::user()->name }}
+        </span>
+      </div>
+      {{-- Navigation Tabs --}}
+      <div style="display: flex; gap: 2px; margin-top: 16px; overflow-x: auto; scrollbar-width: none;">
+        <a href="{{ route('teacher.dashboard') }}" style="position: relative; padding: 10px 14px; font-size: 13px; font-weight: 550; color: var(--ink-2); text-decoration: none; white-space: nowrap; display: inline-flex; align-items: center; gap: 7px; border-bottom: 2px solid transparent;">
+          <i class="bi bi-house-fill" style="font-size: 13px; opacity: .8;"></i> Dashboard
+        </a>
+        <a href="{{ route('teacher.classrooms') }}" style="position: relative; padding: 10px 14px; font-size: 13px; font-weight: 550; color: var(--ink-2); text-decoration: none; white-space: nowrap; display: inline-flex; align-items: center; gap: 7px; border-bottom: 2px solid transparent;">
+          <i class="bi bi-building" style="font-size: 13px; opacity: .8;"></i> Classrooms
+        </a>
+        <a href="{{ route('teacher.students') }}" style="position: relative; padding: 10px 14px; font-size: 13px; font-weight: 550; color: var(--ink-2); text-decoration: none; white-space: nowrap; display: inline-flex; align-items: center; gap: 7px; border-bottom: 2px solid transparent;">
+          <i class="bi bi-people-fill" style="font-size: 13px; opacity: .8;"></i> Students
+        </a>
+        <a href="{{ route('teacher.profile.show') }}" style="position: relative; padding: 10px 14px; font-size: 13px; font-weight: 550; color: var(--ink); text-decoration: none; white-space: nowrap; display: inline-flex; align-items: center; gap: 7px; border-bottom: 2px solid var(--accent);">
+          <i class="bi bi-person-circle" style="font-size: 13px; opacity: .8;"></i> Profile
+        </a>
+        <a href="{{ route('teacher.export-progress') }}" style="position: relative; padding: 10px 14px; font-size: 13px; font-weight: 550; color: var(--ink-2); text-decoration: none; white-space: nowrap; display: inline-flex; align-items: center; gap: 7px; border-bottom: 2px solid transparent;">
+          <i class="bi bi-download" style="font-size: 13px; opacity: .8;"></i> Export Data
         </a>
       </div>
     </div>

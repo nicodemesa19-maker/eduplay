@@ -76,6 +76,7 @@ class User extends Authenticatable
         'school_id_path',
         'is_approved',
         'is_active',
+        'archived_at',
         'email_verified_at',
         // Student profile fields
         'nickname',
