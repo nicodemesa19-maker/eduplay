@@ -18,7 +18,13 @@ class NotificationController extends Controller
             ->orderBy('created_at', 'desc')
             ->paginate(20);
 
-        return view('notifications.index', compact('notifications'));
+        // Use different views based on user role
+        if ($user->role === 'student') {
+            return view('notifications.student', compact('notifications'));
+        }
+        
+        // Admin and teachers get the professional view
+        return view('notifications.professional', compact('notifications'));
     }
 
     /**
