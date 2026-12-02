@@ -36,7 +36,7 @@ class NotificationController extends Controller
         $notifications = $user->notifications()
             ->unread()
             ->orderBy('created_at', 'desc')
-            ->limit(10)
+            ->limit(3)
             ->get();
 
         return response()->json([

@@ -563,7 +563,7 @@
                             <span class="notif-badge" id="notifBadgeCount">{{ Auth::user()->unreadNotificationsCount() }}</span>
                         @endif
                     </button>
-                    <div class="dropdown-menu dropdown-menu-end" id="notificationDropdownMenu" aria-labelledby="notificationDropdown" style="width:380px;max-height:500px;overflow:hidden;border-radius:16px;border:2px solid #1a4d5c;box-shadow:0 12px 48px rgba(0,0,0,0.5), 0 0 30px rgba(0,229,255,0.15);padding:0;display:none;background:#0a1628;display:flex;flex-direction:column;">
+                    <div class="dropdown-menu dropdown-menu-end" id="notificationDropdownMenu" aria-labelledby="notificationDropdown" style="width:380px;max-height:500px;overflow:hidden;border-radius:16px;border:2px solid #1a4d5c;box-shadow:0 12px 48px rgba(0,0,0,0.5), 0 0 30px rgba(0,229,255,0.15);padding:0;display:none;background:#0a1628;flex-direction:column;">
                         <div style="padding:16px 20px;border-bottom:2px solid #1a4d5c;background:linear-gradient(135deg, #0d2838, #1a1f3a);flex-shrink:0;">
                             <div class="d-flex align-items-center justify-content-between">
                                 <h6 class="mb-0 fw-bold" style="color:#ffffff;font-size:15px;">
@@ -996,7 +996,7 @@
         });
 
         function openNotificationDropdown() {
-            notifMenu.style.display = 'block';
+            notifMenu.style.display = 'flex';
             isDropdownOpen = true;
             
             if (!notificationsLoaded) {
