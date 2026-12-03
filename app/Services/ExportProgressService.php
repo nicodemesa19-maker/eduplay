@@ -516,10 +516,14 @@ class ExportProgressService
      */
     private function calculateLongestStreak(Collection $analytics): int
     {
-        $dates = $analytics->pluck('date')->sort()->values();
+        $dates = $analytics->pluck('date')->unique()->sort()->values();
         
         if ($dates->isEmpty()) {
             return 0;
+        }
+        
+        if ($dates->count() === 1) {
+            return 1;
         }
         
         $longest = 1;
@@ -529,7 +533,10 @@ class ExportProgressService
             $prev = Carbon::parse($dates[$i - 1]);
             $curr = Carbon::parse($dates[$i]);
             
-            if ($curr->diffInDays($prev) === 1) {
+            // Check if dates are consecutive (exactly 1 day apart)
+            $daysDiff = $prev->diffInDays($curr, false);
+            
+            if ($daysDiff === 1) {
                 $current++;
                 $longest = max($longest, $current);
             } else {
