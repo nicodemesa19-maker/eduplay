@@ -681,7 +681,8 @@ positions.forEach(function(pos, idx) {
   var isPassed = score >= 100;
   var isCur    = lvl === CURRENT;
   var isLocked = lvl > CURRENT;
-  var stars    = score >= 100 ? 3 : score >= 60 ? 2 : score > 0 ? 1 : 0;
+  // Match config/scoring.php thresholds: 3★=80+, 2★=60+, 1★=1+
+  var stars    = score >= 80 ? 3 : score >= 60 ? 2 : score >= 1 ? 1 : 0;
 
   var g = mk('g');
   if (!isLocked) {

@@ -1,5 +1,11 @@
 @extends('layouts.app')
 @section('content')
+@php
+  use App\Services\StudentScoreService;
+  $scoreService = new StudentScoreService();
+  $bestScores = $scoreService->getBestScoresPerGame(auth()->id());
+  $stars = $scoreService->getStarsPerGame(auth()->id());
+@endphp
 <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
 <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" rel="stylesheet">
 <style>
@@ -324,7 +330,13 @@ body{background:var(--bg);font-family:'Baloo 2',sans-serif;color:var(--text);ove
     @php
       $sp      = $progress[$game->id] ?? null;
       $cl      = $sp->current_level ?? 1;
-      $hi      = $sp->avg_score ?? 0;
+      
+      // Get best score and stars for this game
+      $bestScoreData = $bestScores->get($game->id);
+      $starData = $stars->get($game->id);
+      $hi      = $bestScoreData['best_score'] ?? 0;
+      $gameStars = $starData['stars'] ?? 0;
+      
       $pct     = $hi > 0 ? round(($cl / $game->total_levels) * 100) : 0;
       
       // Map game names to emojis and colors
@@ -379,7 +391,15 @@ body{background:var(--bg);font-family:'Baloo 2',sans-serif;color:var(--text);ove
           </div>
           <p class="game-title">{{ $game->display_name }}</p>
           <p class="game-meta">
-            {{ $game->total_levels }} levels &nbsp;●&nbsp; {{ number_format($hi, 1) }} avg pts
+            {{ $game->total_levels }} levels &nbsp;●&nbsp; 
+            @if($hi > 0)
+              {{ number_format($hi, 1) }} best
+              @if($gameStars > 0)
+                <span style="color:#fbbf24;">{{ str_repeat('⭐', $gameStars) }}</span>
+              @endif
+            @else
+              <span style="color:#94a3b8;">Not played yet</span>
+            @endif
           </p>
         </div>
         <div class="card-body-custom">

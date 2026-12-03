@@ -7,6 +7,7 @@ use App\Models\User;
 use App\Models\Game;
 use App\Models\Classroom;
 use App\Models\StudentGameProgress;
+use App\Models\StudentGameAttempt;
 use App\Models\StudentAnalytic;
 use App\Models\StudentBadge;
 use App\Models\ClassLeaderboard;
@@ -222,6 +223,9 @@ class StudentController extends Controller
 
     /**
      * Update student progress after a game session (AJAX call from games).
+     * Records both aggregate progress and individual attempt history.
+     * 
+     * BACKWARD COMPATIBLE: New fields (passed, correct_count, total_questions, time_seconds) are optional.
      */
     public function updateProgress(Request $request)
     {
@@ -229,56 +233,99 @@ class StudentController extends Controller
             'game_id' => 'required|exists:games,id',
             'level' => 'required|integer|min:1|max:100',
             'score' => 'required|integer|min:0',
+            'passed' => 'sometimes|boolean',
+            'correct_count' => 'sometimes|nullable|integer|min:0',
+            'total_questions' => 'sometimes|nullable|integer|min:0',
+            'time_seconds' => 'sometimes|nullable|integer|min:0',
         ]);
 
-        $progress = StudentGameProgress::with('game')
-            ->firstOrCreate([
-                'student_id' => auth()->id(),
-                'game_id' => $request->game_id,
-            ], [
-                'current_level' => 1,
-                'high_score' => 0,
-                'level_scores' => [],
-            ]);
-        
-        $levelCompleted = false;
-        $starsEarned = 0;
-        
-        // Advance level: the JS sends the already-incremented next level after winning,
-        // so we simply accept it if it's higher than what's currently stored.
+        $studentId = auth()->id();
         $submittedLevel = (int) $request->level;
-        if ($submittedLevel > $progress->current_level) {
-            $progress->current_level = min($submittedLevel, $progress->game->total_levels ?? 50);
-            $levelCompleted = true;
-        }
-
-        // Store level-specific score (keep best for that level)
-        $levelScores = $progress->level_scores ?? [];
-        $levelKey = max(1, $submittedLevel - 1); // store score under the completed level
-        $previousLevelScore = $levelScores[$levelKey] ?? 0;
+        $passed = $request->input('passed', true); // Default to true for backward compatibility
         
-        if ($request->score > $previousLevelScore) {
-            $levelScores[$levelKey] = $request->score;
-            $progress->level_scores = $levelScores;
-            
-            // Calculate stars based on score
-            if ($request->score >= 80) $starsEarned = 3;
-            elseif ($request->score >= 60) $starsEarned = 2;
-            elseif ($request->score > 0) $starsEarned = 1;
-        }
+        try {
+            DB::transaction(function () use ($request, $studentId, $submittedLevel, $passed) {
+                // 1. Update aggregate progress (student_game_progress) - UNCHANGED BEHAVIOR
+                $progress = StudentGameProgress::with('game')
+                    ->firstOrCreate([
+                        'student_id' => $studentId,
+                        'game_id' => $request->game_id,
+                    ], [
+                        'current_level' => 1,
+                        'high_score' => 0,
+                        'level_scores' => [],
+                    ]);
+                
+                $levelCompleted = false;
+                $starsEarned = 0;
+                
+                // Advance level only if passed (UNCHANGED LOGIC)
+                if ($passed && $submittedLevel > $progress->current_level) {
+                    $progress->current_level = min($submittedLevel, $progress->game->total_levels ?? 50);
+                    $levelCompleted = true;
+                }
 
-        $progress->touch();
-        $progress->save();
-        
-        // Record daily analytics (estimate 5 minutes per level)
-        $this->recordDailyAnalytics(
-            auth()->id(),
-            $request->game_id,
-            $request->score,
-            $levelCompleted,
-            $starsEarned,
-            5 // Estimated minutes
-        );
+                // Store level-specific score (keep best for that level) - UNCHANGED LOGIC
+                $levelScores = $progress->level_scores ?? [];
+                $levelKey = max(1, $submittedLevel - 1);
+                $previousLevelScore = $levelScores[$levelKey] ?? 0;
+                
+                if ($request->score > $previousLevelScore) {
+                    $levelScores[$levelKey] = $request->score;
+                    $progress->level_scores = $levelScores;
+                    
+                    // Calculate stars based on score thresholds from config
+                    $starThresholds = config('scoring.stars');
+                    if ($request->score >= $starThresholds['three']) $starsEarned = 3;
+                    elseif ($request->score >= $starThresholds['two']) $starsEarned = 2;
+                    elseif ($request->score >= $starThresholds['one']) $starsEarned = 1;
+                }
+
+                $progress->touch();
+                $progress->save();
+                
+                // 2. Record individual attempt (NEW - with error handling to not block students)
+                try {
+                    StudentGameAttempt::create([
+                        'student_id' => $studentId,
+                        'game_id' => $request->game_id,
+                        'level' => $submittedLevel,
+                        'score' => $request->score,
+                        'passed' => $passed,
+                        'correct_count' => $request->input('correct_count'),
+                        'total_questions' => $request->input('total_questions'),
+                        'time_seconds' => $request->input('time_seconds'),
+                        'questions_data' => $request->input('questions_data'),
+                        'played_at' => now(),
+                    ]);
+                } catch (\Exception $e) {
+                    // Log error but don't block student progress
+                    \Log::error('Failed to save game attempt', [
+                        'student_id' => $studentId,
+                        'game_id' => $request->game_id,
+                        'error' => $e->getMessage(),
+                    ]);
+                    // Continue - student's main progress was already saved
+                }
+                
+                // 3. Record daily analytics (UNCHANGED)
+                $this->recordDailyAnalytics(
+                    $studentId,
+                    $request->game_id,
+                    $request->score,
+                    $levelCompleted,
+                    $starsEarned,
+                    5 // Estimated minutes
+                );
+            });
+        } catch (\Exception $e) {
+            \Log::error('Failed to update student progress', [
+                'student_id' => $studentId,
+                'game_id' => $request->game_id,
+                'error' => $e->getMessage(),
+            ]);
+            return response()->json(['success' => false, 'error' => 'Failed to save progress'], 500);
+        }
         
         return response()->json(['success' => true]);
     }
@@ -292,8 +339,10 @@ class StudentController extends Controller
             ->with('game')
             ->get();
         
-        $allAvgs = $progress->map(fn($p) => $p->avg_score)->filter(fn($s) => $s > 0);
-        $totalScore = $allAvgs->isNotEmpty() ? round($allAvgs->average(), 1) : 0;
+        // Use StudentScoreService to calculate total score (sum of best scores)
+        $scoreService = new \App\Services\StudentScoreService();
+        $bestScores = $scoreService->getBestScoresPerGame(auth()->id());
+        $totalScore = $bestScores->sum('best_score');
         
         return view('student.progress', compact('progress', 'totalScore'));
     }
@@ -454,6 +503,9 @@ class StudentController extends Controller
         $student = Auth::user();
         $studentId = $student->id;
         
+        // Use the StudentScoreService for accurate calculations
+        $scoreService = new \App\Services\StudentScoreService();
+        
         // Get daily analytics for last 30 days
         $dailyStats = StudentAnalytic::where('student_id', $studentId)
             ->where('date', '>=', now()->subDays(30))
@@ -469,24 +521,17 @@ class StudentController extends Controller
         // Get skill levels
         $skills = $this->calculateSkillLevels($studentId);
         
-        // Get total stats
-        $totalProgress = StudentGameProgress::where('student_id', $studentId)->get();
-        // avg_score per game, then average across all games the student has played
-        $allAvgScores = $totalProgress->map(fn($p) => $p->avg_score)->filter(fn($s) => $s > 0);
-        $totalScore = $allAvgScores->isNotEmpty() ? round($allAvgScores->average(), 1) : 0;
-        $levelsCompleted = $totalProgress->sum('current_level');
-        $gamesPlayed = $totalProgress->count();
+        // Get best scores and stars from new service
+        $bestScores = $scoreService->getBestScoresPerGame($studentId);
+        $stars = $scoreService->getStarsPerGame($studentId);
         
-        // Calculate stars (3 stars per level completed)
-        $totalStars = 0;
-        foreach ($totalProgress as $progress) {
-            $levelScores = $progress->level_scores ?? [];
-            foreach ($levelScores as $score) {
-                if ($score >= 80) $totalStars += 3;
-                elseif ($score >= 60) $totalStars += 2;
-                elseif ($score > 0) $totalStars += 1;
-            }
-        }
+        // Calculate total score as sum of best scores (not average of averages)
+        $totalScore = $bestScores->sum('best_score');
+        $levelsCompleted = $bestScores->sum('current_level');
+        $gamesPlayed = $bestScores->count();
+        
+        // Calculate total stars from new star system
+        $totalStars = $stars->sum('stars');
         
         return [
             'streak' => $streak,
@@ -496,7 +541,7 @@ class StudentController extends Controller
             'levelsCompleted' => $levelsCompleted,
             'gamesPlayed' => $gamesPlayed,
             'totalStars' => $totalStars,
-            'averageStars' => $levelsCompleted > 0 ? round($totalStars / $levelsCompleted, 1) : 0,
+            'averageStars' => $gamesPlayed > 0 ? round($totalStars / $gamesPlayed, 1) : 0,
         ];
     }
 
@@ -670,30 +715,27 @@ class StudentController extends Controller
             return null; // Not in a classroom
         }
         
-        // Get all student scores in the classroom
+        $scoreService = new \App\Services\StudentScoreService();
+        
+        // Get all students in the classroom
         $studentScores = DB::table('users')
             ->join('classroom_student', 'users.id', '=', 'classroom_student.student_id')
-            ->leftJoin('student_game_progress', 'users.id', '=', 'student_game_progress.student_id')
             ->where('classroom_student.classroom_id', $classroom->id)
             ->where('users.role', 'student')
-            ->select('users.id', DB::raw('COALESCE(SUM(student_game_progress.high_score), 0) as total_score'))
-            ->groupBy('users.id')
+            ->select('users.id')
             ->get();
         
-        // Compute avg_score per student: average of their per-level best scores across all games.
-        // This is fairer than SUM(high_score) which rewards students who have simply played more levels.
-        $allProgress = StudentGameProgress::whereIn('student_id', $studentScores->pluck('id'))->get();
-
-        $studentScores = $studentScores->map(function ($row) use ($allProgress) {
-            $records = $allProgress->where('student_id', $row->id);
-            $perGameAvgs = $records->map(fn($p) => $p->avg_score)->filter(fn($s) => $s > 0);
-            $row->total_score = $perGameAvgs->isNotEmpty() ? round($perGameAvgs->average(), 1) : 0;
-            return $row;
-        });
+        // Calculate sum of best scores for each student
+        $scores = collect();
+        foreach ($studentScores as $row) {
+            $bestScores = $scoreService->getBestScoresPerGame($row->id);
+            $totalScore = $bestScores->sum('best_score');
+            $scores->push($totalScore);
+        }
         
         // Sort scores descending
-        $scores = $studentScores->pluck('total_score')->sort()->reverse()->values();
-        $studentScore = $studentScores->firstWhere('id', $student->id)->total_score ?? 0;
+        $scores = $scores->sort()->reverse()->values();
+        $studentScore = $scoreService->getBestScoresPerGame($student->id)->sum('best_score');
         
         // Find student's rank
         $rank = $scores->search($studentScore);
@@ -710,7 +752,7 @@ class StudentController extends Controller
             'topScore' => $scores->first() ?? 0,
             'secondScore' => $scores->get(1) ?? 0,
             'thirdScore' => $scores->get(2) ?? 0,
-            'classAverage' => round($scores->average()),
+            'classAverage' => round($scores->average()), // Keep as average - naturally an average metric
             'yourScore' => $studentScore,
             'yourRank' => $rank,
             'totalStudents' => $totalStudents,
@@ -1006,10 +1048,10 @@ class StudentController extends Controller
         }
         $analytic->games_played = $gamesPlayed;
         
-        // Update cumulative snapshots
-        $totalProgress = StudentGameProgress::where('student_id', $studentId)->get();
-        $allAvgScores = $totalProgress->map(fn($p) => $p->avg_score)->filter(fn($s) => $s > 0);
-        $analytic->total_score = $allAvgScores->isNotEmpty() ? (int) round($allAvgScores->average()) : 0;
+        // Update cumulative snapshots - use sum of best scores instead of average
+        $scoreService = new \App\Services\StudentScoreService();
+        $bestScores = $scoreService->getBestScoresPerGame($studentId);
+        $analytic->total_score = (int) round($bestScores->sum('best_score'));
         
         // Calculate current streak
         $streak = $this->calculateStreak($studentId);
@@ -1059,12 +1101,14 @@ class StudentController extends Controller
     }
 
     /**
-     * Calculate the student's overall average score from their game progress.
+     * Calculate the student's overall score (sum of best scores).
      */
     private function calculateTotalScore($progress): float
     {
-        $allAvgs = $progress->map(fn($p) => $p->avg_score)->filter(fn($s) => $s > 0);
-        return $allAvgs->isNotEmpty() ? round($allAvgs->average(), 1) : 0;
+        $scoreService = new \App\Services\StudentScoreService();
+        $studentId = auth()->id();
+        $bestScores = $scoreService->getBestScoresPerGame($studentId);
+        return round($bestScores->sum('best_score'), 1);
     }
 
     /**

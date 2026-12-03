@@ -158,6 +158,23 @@ class RegisterController extends Controller
         $user = User::create($userData);
 
         if ($role === 'teacher') {
+            // FOR DEVELOPMENT: Skip email verification if mail is not configured properly
+            $skipEmailVerification = env('APP_ENV') === 'local' && env('SKIP_EMAIL_VERIFICATION', false);
+            
+            if ($skipEmailVerification) {
+                \Log::info('Skipping email verification (development mode)', ['email' => $user->email]);
+                
+                // Auto-verify email
+                $user->email_verified_at = now();
+                $user->save();
+                
+                // Log the user in
+                Auth::login($user);
+                
+                return redirect()->route('teacher.dashboard')
+                    ->with('success', 'Registration successful! Your account is pending admin approval.');
+            }
+            
             $otp = str_pad(random_int(0, 999999), 6, '0', STR_PAD_LEFT);
             DB::table('password_reset_tokens')->updateOrInsert(
                 ['email' => $user->email],

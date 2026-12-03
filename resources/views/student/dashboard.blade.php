@@ -671,10 +671,15 @@ h1,h2,h3,.font-display{font-family:'Bungee',sans-serif;}
         </div>
       </div>
       @php
-        $totalScore   = $progress->map(fn($p) => $p->avg_score)->filter(fn($s) => $s > 0)->avg() ?? 0;
-        $totalScore   = round($totalScore, 1);
-        $totalLevels  = $progress->sum('current_level') - $progress->count();
-        $maxedGames   = $progress->where('current_level', 15)->count();
+        use App\Services\StudentScoreService;
+        $scoreService = new StudentScoreService();
+        $bestScores = $scoreService->getBestScoresPerGame(auth()->id());
+        $stars = $scoreService->getStarsPerGame(auth()->id());
+        
+        $totalScore = $bestScores->sum('best_score');
+        $totalStars = $stars->sum('stars');
+        $totalLevels = $progress->sum('current_level') - $progress->count();
+        $maxedGames = $progress->where('current_level', 15)->count();
       @endphp
       <div class="hero-stats d-flex gap-3 flex-wrap">
         <div class="stat-chip"><div class="v" id="sc-score">0</div><div class="l">Score</div></div>
@@ -748,7 +753,14 @@ h1,h2,h3,.font-display{font-family:'Bungee',sans-serif;}
           $col     = $isSnake ? '#0D9488' : ($isWars ? '#C2185B' : '#B026FF');
           $bi      = $isSnake ? 'bi-card-text' : ($isWars ? 'bi-shield-shaded' : 'bi-joystick');
           $total   = $p->game->total_levels ?? 15;
-          $pct     = $p->avg_score > 0 ? round(($p->current_level / $total) * 100) : 0;
+          
+          // Get best score and stars for this game
+          $bestScoreData = $bestScores->get($p->game_id);
+          $starData = $stars->get($p->game_id);
+          $bestScore = $bestScoreData['best_score'] ?? 0;
+          $gameStars = $starData['stars'] ?? 0;
+          
+          $pct     = $bestScore > 0 ? round(($p->current_level / $total) * 100) : 0;
           $offset  = round(283 - (283 * $pct / 100));
         @endphp
         <div class="col-sm-6">
@@ -770,9 +782,14 @@ h1,h2,h3,.font-display{font-family:'Bungee',sans-serif;}
                   <p class="fw-bold mb-0" style="font-size:clamp(.9rem,2vw,1.05rem);color:var(--text2);overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">{{ $p->game->display_name }}</p>
                 </div>
                 <p style="font-size:clamp(.78rem,1.7vw,.9rem);color:var(--muted);margin-bottom:8px;"><i class="bi bi-layers me-1"></i>Level {{ $p->current_level }} / {{ $total }}</p>
-                <p class="score-val fw-bold mb-2" style="font-size:clamp(1.15rem,2.6vw,1.45rem);color:{{ $col }};">
-                  {{ number_format($p->avg_score, 1) }} <span style="font-size:.78rem;color:var(--muted);font-weight:400;">avg pts</span>
-                </p>
+                <div class="d-flex align-items-center gap-2 mb-2">
+                  <p class="score-val fw-bold mb-0" style="font-size:clamp(1.15rem,2.6vw,1.45rem);color:{{ $col }};">
+                    {{ number_format($bestScore, 1) }} <span style="font-size:.78rem;color:var(--muted);font-weight:400;">best</span>
+                  </p>
+                  @if($gameStars > 0)
+                  <span style="font-size:1rem;color:var(--yellow);">{{ str_repeat('⭐', $gameStars) }}</span>
+                  @endif
+                </div>
                 <a href="{{ route('student.map', $p->game->name) }}" class="btn btn-sm fw-bold text-white" style="border-radius:8px;background:{{ $col }};font-size:clamp(.82rem,1.8vw,.9rem);padding:8px 20px;min-height:40px;">
                   <i class="bi bi-play-fill me-1"></i>Continue
                 </a>

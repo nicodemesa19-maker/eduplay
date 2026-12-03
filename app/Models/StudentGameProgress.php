@@ -3,6 +3,7 @@
 namespace App\Models;
 
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Support\Facades\DB;
 
 /**
  * @property int $id
@@ -56,5 +57,81 @@ class StudentGameProgress extends Model
         }
         
         return round(array_sum($scores) / count($scores), 1);
+    }
+    
+    /**
+     * Merge duplicate progress records for a student+game pair.
+     * 
+     * Strategy:
+     * - Union all level_scores keys across duplicates
+     * - For each level, take the highest score
+     * - Take the highest current_level
+     * - Keep the oldest record (smallest ID)
+     * - Delete all duplicates
+     * 
+     * @param int $studentId
+     * @param int $gameId
+     * @return StudentGameProgress The merged record
+     */
+    public static function mergeDuplicates(int $studentId, int $gameId): StudentGameProgress
+    {
+        return DB::transaction(function() use ($studentId, $gameId) {
+            // Lock and fetch all duplicate records
+            $records = self::where('student_id', $studentId)
+                ->where('game_id', $gameId)
+                ->lockForUpdate()
+                ->orderBy('id')
+                ->get();
+            
+            if ($records->count() <= 1) {
+                return $records->first();
+            }
+            
+            // Merge level_scores: take highest score per level
+            $mergedScores = [];
+            
+            foreach ($records as $record) {
+                $scores = is_array($record->level_scores) 
+                    ? $record->level_scores 
+                    : (json_decode($record->level_scores, true) ?? []);
+                
+                foreach ($scores as $level => $score) {
+                    $levelKey = (string)$level; // Ensure string key
+                    $mergedScores[$levelKey] = max($mergedScores[$levelKey] ?? 0, (int)$score);
+                }
+            }
+            
+            // Take highest current_level across all records
+            $maxLevel = $records->max('current_level');
+            
+            // Keep the oldest record (first by ID)
+            $keep = $records->first();
+            
+            // Update with merged data
+            $keep->level_scores = $mergedScores;
+            $keep->current_level = $maxLevel;
+            $keep->high_score = !empty($mergedScores) ? max($mergedScores) : 0;
+            $keep->save();
+            
+            // Delete all duplicates
+            if ($records->count() > 1) {
+                self::where('student_id', $studentId)
+                    ->where('game_id', $gameId)
+                    ->where('id', '!=', $keep->id)
+                    ->delete();
+            }
+            
+            return $keep->fresh();
+        });
+    }
+    
+    /**
+     * Check if duplicates exist for a student+game pair.
+     */
+    public static function hasDuplicates(int $studentId, int $gameId): bool
+    {
+        return self::where('student_id', $studentId)
+            ->where('game_id', $gameId)
+            ->count() > 1;
     }
 }

@@ -42,11 +42,11 @@ class TeacherController extends Controller
             })
             ->with('classrooms')
             ->get()
-            ->map(fn(User $student) => [
+            ->map(fn($student) => [
                 'id'          => $student->id,
                 'name'        => $student->name,
                 'grade_level' => $student->grade_level,
-                'classrooms'  => $student->classrooms->map(fn(Classroom $c) => [
+                'classrooms'  => $student->classrooms->map(fn($c) => [
                     'id'   => $c->id,
                     'name' => $c->name,
                 ])->values()->toArray(),
@@ -61,26 +61,55 @@ class TeacherController extends Controller
     {
         $progressData = [];
         foreach ($students as $student) {
-            $progressData[$student['id']] = StudentGameProgress::where('student_id', $student['id'])
+            $studentId = $student['id'];
+            
+            // Get all metrics for this student once
+            $scoreService = new \App\Services\StudentScoreService();
+            $bestScores = $scoreService->getBestScoresPerGame($studentId);
+            $stars = $scoreService->getStarsPerGame($studentId);
+            $attempts = $scoreService->getAttemptsCountPerGame($studentId);
+            
+            $progressData[$studentId] = StudentGameProgress::where('student_id', $studentId)
                 ->with('game')
                 ->get()
-                ->map(fn(StudentGameProgress $progress) => [
-                    'id'            => $progress->id,
-                    'student_id'    => $progress->student_id,
-                    'game_id'       => $progress->game_id,
-                    'current_level' => $progress->current_level,
-                    'high_score'    => $progress->high_score,
-                    'avg_score'     => $progress->avg_score,
-                    'level_scores'  => $progress->level_scores,
-                    'game'          => [
-                        'id'           => $progress->game->id,
-                        'name'         => $progress->game->name,
-                        'display_name' => $progress->game->display_name,
-                        'total_levels' => $progress->game->total_levels,
-                    ],
-                    'last_played'   => $progress->updated_at?->toDateTimeString(),
-                    'updated_at'    => $progress->updated_at?->toDateTimeString(),
-                ])->toArray();
+                ->map(function($progress) use ($bestScores, $stars, $attempts) {
+                    $gameId = $progress->game_id;
+                    
+                    // Extract data for this specific game
+                    $bestScoreData = $bestScores->get($gameId);
+                    $starData = $stars->get($gameId);
+                    $attemptData = $attempts->get($gameId);
+                    
+                    // Calculate accuracy from level_scores (fallback)
+                    $levelScores = is_array($progress->level_scores) 
+                        ? $progress->level_scores 
+                        : (json_decode($progress->level_scores, true) ?? []);
+                    $accuracy = !empty($levelScores) 
+                        ? round(array_sum($levelScores) / count($levelScores), 1) 
+                        : null;
+                    
+                    return [
+                        'id'            => $progress->id,
+                        'student_id'    => $progress->student_id,
+                        'game_id'       => $gameId,
+                        'current_level' => $progress->current_level,
+                        'high_score'    => $progress->high_score,
+                        'best_score'    => $bestScoreData['best_score'] ?? 0,
+                        'stars'         => $starData['stars'] ?? 0,
+                        'accuracy'      => $accuracy,
+                        'attempts'      => $attemptData->total_attempts ?? 0,
+                        'passed'        => $attemptData->passed_attempts ?? 0,
+                        'level_scores'  => $progress->level_scores,
+                        'game'          => [
+                            'id'           => $progress->game->id,
+                            'name'         => $progress->game->name,
+                            'display_name' => $progress->game->display_name,
+                            'total_levels' => $progress->game->total_levels,
+                        ],
+                        'last_played'   => $progress->updated_at?->toDateTimeString(),
+                        'updated_at'    => $progress->updated_at?->toDateTimeString(),
+                    ];
+                })->toArray();
         }
         return $progressData;
     }
@@ -100,7 +129,7 @@ class TeacherController extends Controller
             ->get(['student_id', 'date', 'levels_completed', 'minutes_played', 'games_played'])
             ->groupBy('student_id');
 
-        return $grouped->map(fn(\Illuminate\Support\Collection $rows) => $rows->map(fn(StudentAnalytic $r) => [
+        return $grouped->map(fn($rows) => $rows->map(fn($r) => [
             'date'             => \Carbon\Carbon::parse($r->date)->toDateString(),
             'levels_completed' => (int) $r->levels_completed,
             'minutes_played'   => (int) $r->minutes_played,
@@ -234,35 +263,79 @@ class TeacherController extends Controller
      */
     public function exportProgress(Request $request)
     {
-        $students = User::whereHas('classrooms', function($q) {
-            $q->whereIn('classroom_id', Classroom::where('teacher_id', auth()->id())->pluck('id'));
-        })->with('gameProgress')->get();
-
-        $fileName = 'student_progress_' . date('Y-m-d') . '.csv';
-        $headers = [
-            'Content-Type' => 'text/csv',
-            'Content-Disposition' => "attachment; filename=$fileName",
-        ];
-
-        $callback = function() use ($students) {
-            $file = fopen('php://output', 'w');
-            fputcsv($file, ['Student Name', 'Email', 'Game', 'Current Level', 'Avg Score']);
+        try {
+            // Validate inputs
+            $validated = $request->validate([
+                'start_date' => 'nullable|date|before_or_equal:end_date',
+                'end_date' => 'nullable|date|after_or_equal:start_date',
+                'classroom_id' => 'nullable|integer|exists:classrooms,id',
+            ]);
             
-            foreach ($students as $student) {
-                foreach ($student->gameProgress as $progress) {
-                    fputcsv($file, [
-                        $student->name,
-                        $student->email,
-                        $progress->game->name ?? 'Unknown',
-                        $progress->current_level,
-                        $progress->avg_score,
-                    ]);
+            // Set defaults
+            $defaultDays = config('export_progress.default_days', 7);
+            $endDate = $validated['end_date'] ?? now();
+            $startDate = $validated['start_date'] ?? now()->subDays($defaultDays - 1);
+            $classroomId = $validated['classroom_id'] ?? null;
+            
+            // Convert to Carbon if strings
+            $startDate = $startDate instanceof \Carbon\Carbon ? $startDate : \Carbon\Carbon::parse($startDate);
+            $endDate = $endDate instanceof \Carbon\Carbon ? $endDate : \Carbon\Carbon::parse($endDate);
+            
+            // Authorize: If classroom_id specified, verify teacher owns it
+            if ($classroomId) {
+                $classroom = Classroom::findOrFail($classroomId);
+                if ($classroom->teacher_id !== auth()->id()) {
+                    abort(403, 'You do not have access to this classroom.');
                 }
             }
-            fclose($file);
-        };
-
-        return response()->stream($callback, 200, $headers);
+            
+            // Call service to get data
+            $service = new \App\Services\ExportProgressService();
+            $data = $service->getData(
+                auth()->id(),
+                $startDate,
+                $endDate,
+                $classroomId
+            );
+            
+            // Generate filename
+            $filename = 'student_progress_' . now()->format('Y-m-d_H-i') . '.xlsx';
+            
+            // Return Excel download
+            return \Maatwebsite\Excel\Facades\Excel::download(
+                new \App\Exports\StudentProgressExport($data),
+                $filename
+            );
+            
+        } catch (\Illuminate\Validation\ValidationException $e) {
+            // Return validation errors
+            return back()->withErrors($e->errors())->withInput();
+            
+        } catch (\Illuminate\Database\QueryException $e) {
+            // Log and return user-friendly error
+            \Log::error('Export query error', [
+                'teacher_id' => auth()->id(),
+                'error' => $e->getMessage()
+            ]);
+            
+            return response()->json([
+                'error' => 'Export timeout. Please narrow the date range or contact support.',
+                'message' => 'The export took too long to complete. Try reducing the date range or filtering to a specific classroom.'
+            ], 500);
+            
+        } catch (\Exception $e) {
+            // Log and return generic error
+            \Log::error('Export failed', [
+                'teacher_id' => auth()->id(),
+                'error' => $e->getMessage(),
+                'trace' => $e->getTraceAsString()
+            ]);
+            
+            return response()->json([
+                'error' => 'Export failed',
+                'message' => 'An unexpected error occurred. Please try again or contact support.'
+            ], 500);
+        }
     }
 
     /**
@@ -579,12 +652,33 @@ class TeacherController extends Controller
                     'level'         => 0,
                     'total_levels'  => 0,
                     'high_score'    => 0,
-                    'avg_score'     => 0,
+                    'best_score'    => 0,
+                    'stars'         => 0,
+                    'accuracy'      => null,
                     'level_scores'  => [],
                     'last_played'   => null,
                 ];
             } else {
+                // Get all metrics for this student once
+                $scoreService = new \App\Services\StudentScoreService();
+                $bestScores = $scoreService->getBestScoresPerGame($student->id);
+                $stars = $scoreService->getStarsPerGame($student->id);
+                
                 foreach ($student->gameProgress as $prog) {
+                    $gameId = $prog->game_id;
+                    
+                    // Extract data for this specific game
+                    $bestScoreData = $bestScores->get($gameId);
+                    $starData = $stars->get($gameId);
+                    
+                    // Calculate accuracy from level_scores (fallback)
+                    $levelScores = is_array($prog->level_scores) 
+                        ? $prog->level_scores 
+                        : (json_decode($prog->level_scores, true) ?? []);
+                    $accuracy = !empty($levelScores) 
+                        ? round(array_sum($levelScores) / count($levelScores), 1) 
+                        : null;
+                    
                     $rows[] = [
                         'student_name'  => $student->name,
                         'student_init'  => strtoupper(substr($student->name, 0, 1)),
@@ -594,7 +688,9 @@ class TeacherController extends Controller
                         'level'         => $prog->current_level,
                         'total_levels'  => $prog->game->total_levels ?? 15,
                         'high_score'    => $prog->high_score,
-                        'avg_score'     => $prog->avg_score,
+                        'best_score'    => $bestScoreData['best_score'] ?? 0,
+                        'stars'         => $starData['stars'] ?? 0,
+                        'accuracy'      => $accuracy,
                         'level_scores'  => $prog->level_scores ?? [],
                         'last_played'   => $prog->updated_at?->diffForHumans(),
                     ];
@@ -608,4 +704,99 @@ class TeacherController extends Controller
         ]);
     }
 
+    /**
+     * API endpoint: Get server-computed student metrics.
+     * Returns consistent calculations used by both dashboard and exports.
+     */
+    public function getStudentMetrics(Request $request)
+    {
+        $classrooms = Classroom::where('teacher_id', auth()->id())->get();
+        $students = $this->getDashboardStudents($classrooms);
+        
+        // Apply filters
+        if ($request->filled('grade')) {
+            $students = $students->filter(fn($s) => (string)($s['grade_level'] ?? '') === $request->grade);
+        }
+        
+        if ($request->filled('section')) {
+            $students = $students->filter(fn($s) => 
+                collect($s['classrooms'])->contains('id', (int)$request->section)
+            );
+        }
+        
+        if ($request->filled('search')) {
+            $search = strtolower($request->search);
+            $students = $students->filter(fn($s) => 
+                str_contains(strtolower($s['name']), $search)
+            );
+        }
+        
+        // Get metrics service
+        $metricsService = app(\App\Services\AnalyticsMetricsService::class);
+        $referenceDate = now()->setTimezone(config('analytics.school_timezone'));
+        
+        // Compute metrics for each student
+        $data = $students->map(function($studentData) use ($metricsService, $referenceDate) {
+            $student = User::find($studentData['id']);
+            
+            if (!$student) {
+                return null;
+            }
+            
+            $metrics = $metricsService->computeStudentMetrics($student, $referenceDate);
+            
+            return [
+                'id' => $student->id,
+                'name' => $student->name,
+                'grade_level' => $student->grade_level,
+                'classrooms' => $studentData['classrooms'],
+                'metrics' => $metrics,
+            ];
+        })->filter()->values();
+        
+        return response()->json([
+            'students' => $data,
+            'reference_date' => $referenceDate->toDateString(),
+            'config' => config('analytics.thresholds'),
+        ]);
+    }
+
+    /**
+     * Test endpoint: Get metrics for a single student.
+     * Easier to test than full API endpoint.
+     */
+    public function testSingleStudentMetrics(int $studentId)
+    {
+        $student = User::find($studentId);
+        
+        if (!$student) {
+            return response()->json(['error' => 'Student not found'], 404);
+        }
+        
+        // Verify student belongs to teacher
+        $hasAccess = $student->created_by_teacher_id === auth()->id() 
+            || $student->classrooms()->whereHas('classroom', fn($q) => 
+                $q->where('teacher_id', auth()->id())
+            )->exists();
+        
+        if (!$hasAccess) {
+            return response()->json(['error' => 'Access denied'], 403);
+        }
+        
+        $metricsService = app(\App\Services\AnalyticsMetricsService::class);
+        $referenceDate = now()->setTimezone(config('analytics.school_timezone'));
+        
+        $metrics = $metricsService->computeStudentMetrics($student, $referenceDate);
+        
+        return response()->json([
+            'student' => [
+                'id' => $student->id,
+                'name' => $student->name,
+                'grade_level' => $student->grade_level,
+            ],
+            'metrics' => $metrics,
+            'reference_date' => $referenceDate->toDateString(),
+            'config' => config('analytics.thresholds'),
+        ]);
+    }
 }

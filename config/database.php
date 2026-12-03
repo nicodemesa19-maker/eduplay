@@ -107,6 +107,10 @@ return [
             'prefix_indexes' => true,
             'search_path' => env('SUPABASE_SCHEMA', 'public'),   // optionally use 'eduplay' schema
             'sslmode' => 'prefer',
+            // Disable schema dumping in tests (psql not available on Windows)
+            'dump' => [
+                'skip' => env('APP_ENV') === 'testing',
+            ],
         ],
 
         'sqlsrv' => [

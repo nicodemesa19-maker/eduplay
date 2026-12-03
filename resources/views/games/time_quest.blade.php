@@ -2682,6 +2682,10 @@ function endGame(isTimeout = false){
       game_id: {{ $game->id }},
       level: levelToSave,
       score: pct,
+      passed: isWin ? 1 : 0,
+      correct_count: correctCount,
+      total_questions: TOTAL_ROUNDS,
+      time_seconds: 300 - state.timeRemaining,
       _token: '{{ csrf_token() }}'
   });
 

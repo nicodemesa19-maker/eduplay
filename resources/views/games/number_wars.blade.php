@@ -1537,11 +1537,22 @@ function endGame(won) {
     if (won) {
         const nextLvl = Math.min(currentLevel + 1, MAX_LEVEL);
         const score = correctCount * 10 + Math.max(0, lives) * 5;
+        const totalAttempts = correctCount + (START_LIVES - lives); // correct + incorrect
+        
         try {
+            const params = {
+                game_id: gameId,
+                level: nextLvl,
+                score: score,
+                passed: 1,
+                correct_count: correctCount,
+                total_questions: totalAttempts,
+                _token: CSRF_TOKEN
+            };
             fetch('/student/update-progress', {
                 method: 'POST',
                 headers: { 'Content-Type': 'application/x-www-form-urlencoded', 'X-CSRF-TOKEN': CSRF_TOKEN },
-                body: new URLSearchParams({ game_id: gameId, level: nextLvl, score: score, _token: CSRF_TOKEN })
+                body: new URLSearchParams(params)
             }).catch(()=>{});
         } catch(e) {}
 
@@ -1551,6 +1562,26 @@ function endGame(won) {
         btn.textContent = currentLevel >= MAX_LEVEL ? '🔄 Play Again' : '▶️ Next Level';
         btn.dataset.nextLevel = currentLevel >= MAX_LEVEL ? '1' : String(currentLevel + 1);
     } else {
+        const totalAttempts = correctCount + (START_LIVES - lives);
+        const score = correctCount * 10;
+        
+        try {
+            const params = {
+                game_id: gameId,
+                level: currentLevel,
+                score: score,
+                passed: 0,
+                correct_count: correctCount,
+                total_questions: totalAttempts,
+                _token: CSRF_TOKEN
+            };
+            fetch('/student/update-progress', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/x-www-form-urlencoded', 'X-CSRF-TOKEN': CSRF_TOKEN },
+                body: new URLSearchParams(params)
+            }).catch(()=>{});
+        } catch(e) {}
+        
         icon.textContent = '💥';
         title.textContent = 'Mission Failed';
         msg.textContent = 'You got ' + correctCount + ' correct before running out of lives.';

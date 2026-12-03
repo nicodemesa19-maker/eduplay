@@ -223,6 +223,22 @@ class User extends Authenticatable
         return $this->badges()->count();
     }
 
+    /**
+     * Get student's analytics records.
+     */
+    public function analytics()
+    {
+        return $this->hasMany(StudentAnalytic::class, 'student_id');
+    }
+
+    /**
+     * Get student's daily activity records.
+     */
+    public function dailyActivity()
+    {
+        return $this->hasMany(StudentDailyActivity::class, 'student_id');
+    }
+
     // ========== HELPER METHODS ==========
 
     /**

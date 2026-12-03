@@ -3,6 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="csrf-token" content="{{ csrf_token() }}">
     <title>EduPlay - Math Learning Platform</title>
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
     <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" rel="stylesheet">
@@ -1016,7 +1017,13 @@
                 return;
             }
             
-            fetch('{{ route("notifications.unread") }}')
+            fetch('{{ route("notifications.unread") }}', {
+                headers: {
+                    'Accept': 'application/json',
+                    'X-Requested-With': 'XMLHttpRequest',
+                    'X-CSRF-TOKEN': document.querySelector('meta[name="csrf-token"]')?.getAttribute('content') || ''
+                }
+            })
                 .then(response => {
                     if (!response.ok) {
                         throw new Error('HTTP error ' + response.status);
@@ -1026,7 +1033,7 @@
                 .then(data => {
                     notificationsLoaded = true;
                     
-                    if (data.notifications.length === 0) {
+                    if (!data.notifications || data.notifications.length === 0) {
                         content.innerHTML = `
                             <div class="text-center py-5" style="color:#8b9bb8;">
                                 <i class="bi bi-bell-slash" style="font-size:48px;opacity:0.4;color:#4a5f7f;"></i>
@@ -1146,7 +1153,13 @@
 
         function updateNotificationBadge() {
             const badge = document.getElementById('notifBadgeCount');
-            fetch('{{ route("notifications.unread") }}')
+            fetch('{{ route("notifications.unread") }}', {
+                headers: {
+                    'Accept': 'application/json',
+                    'X-Requested-With': 'XMLHttpRequest',
+                    'X-CSRF-TOKEN': document.querySelector('meta[name="csrf-token"]')?.getAttribute('content') || ''
+                }
+            })
                 .then(response => response.json())
                 .then(data => {
                     if (data.count > 0) {
@@ -1186,6 +1199,18 @@
             return date.toLocaleDateString();
         }
     }
+    
+    /**
+     * Confirmation dialog helper function
+     * Returns a Promise that resolves to true if confirmed, false if cancelled
+     */
+    window.confirmAction = function(message, title = 'Confirm Action') {
+        return new Promise((resolve) => {
+            // Use native confirm as fallback (you can replace with a custom modal later)
+            const result = confirm(title + '\n\n' + message);
+            resolve(result);
+        });
+    };
     </script>
     @stack('scripts')
 </body>

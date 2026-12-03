@@ -2572,7 +2572,27 @@ document.addEventListener('DOMContentLoaded', function() {
   }
 
   function saveProgress(nextLevel,score){
-    fetch('/student/update-progress',{method:'POST',headers:{'Content-Type':'application/json','X-CSRF-TOKEN':CSRF},body:JSON.stringify({game_id:GAME_ID,level:Math.min(nextLevel,15),score})}).catch(console.error);
+    const totalQuestions = S.questions.length;
+    const correctCount = S.correct;
+    const timeElapsed = 300 - S.timeLeft; // 300 initial - remaining = elapsed
+    const passed = S.correct >= 4; // Need at least 4 correct to pass (40%)
+    
+    const params = {
+      game_id: GAME_ID,
+      level: Math.min(nextLevel, 15),
+      score: score,
+      passed: passed ? 1 : 0,
+      correct_count: correctCount,
+      total_questions: totalQuestions,
+      time_seconds: timeElapsed,
+      _token: CSRF
+    };
+    
+    fetch('/student/update-progress',{
+      method:'POST',
+      headers:{'Content-Type':'application/json','X-CSRF-TOKEN':CSRF},
+      body:JSON.stringify(params)
+    }).catch(console.error);
   }
 
   function fireConfetti(n){

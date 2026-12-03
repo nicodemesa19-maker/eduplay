@@ -633,111 +633,192 @@ window.addEventListener('load', function () {
   })();
 
   // ------------------------------------------------------------------
-  // Per-student metrics (logic unchanged)
+  // Per-student metrics - NOW USING API ENDPOINT
   // ------------------------------------------------------------------
-  function computeStudent(s) {
-    const prog = (DATA.progress[s.id] || []).filter(p => p.game);
-    const games = {};
-    let lastPlayedFromProgress = null;
-
-    prog.forEach(p => {
-      const total = num(p.game.total_levels);
-      const level = num(p.current_level);
-      const pct = total > 0 ? clamp(Math.round(((level - 1) / total) * 100), 0, 100) : 0;
-      const scores = levelScores(p);
-      const played = scores.filter(x => x.score > 0);
-      const mastery = played.length ? Math.round(played.reduce((a, x) => a + x.score, 0) / played.length) : null;
-      const weak = played.filter(x => x.score < T.support).map(x => x.level);
-      games[gameKey(p.game)] = { name: gameName(p.game), total, level, pct, mastery, weak, scores };
-      const lp = parseDate(p.last_played || p.updated_at);
-      if (lp && (!lastPlayedFromProgress || lp > lastPlayedFromProgress)) lastPlayedFromProgress = lp;
-    });
-
-    const playedKeys = Object.keys(games);
-    const denom = playedKeys.length || 1;
-    const completion = Math.round(playedKeys.reduce((a, k) => a + games[k].pct, 0) / denom);
-    const masteries = Object.keys(games).map(k => games[k].mastery).filter(v => v != null);
-    const mastery = avg(masteries);
-    const weakCount = Object.keys(games).reduce((a, k) => a + games[k].weak.length, 0);
-
-    const acts = (DATA.activity[s.id] || []).map(a => ({
-      date: parseDate(a.date),
-      levels: num(a.levels_completed),
-      minutes: num(a.minutes_played),
-      played: num(a.games_played)
-    })).filter(a => a.date);
-    const now = new Date();
-    const didPlay = a => a.levels > 0 || a.minutes > 0 || a.played > 0;
-    const within = (a, fromDays, toDays) => { const age = (now - a.date) / DAY; return age >= fromDays && age < toDays; };
-    let lastActive = lastPlayedFromProgress;
-    acts.filter(didPlay).forEach(a => { if (!lastActive || a.date > lastActive) lastActive = a.date; });
-    const daysSince = lastActive ? Math.floor((now - lastActive) / DAY) : null;
-    const week = acts.filter(a => within(a, 0, 7));
-    const prevWeek = acts.filter(a => within(a, 7, 14));
-    const activeDays7 = week.filter(didPlay).length;
-    const minutes7 = week.reduce((a, x) => a + x.minutes, 0);
-    const levelsThis = week.reduce((a, x) => a + x.levels, 0);
-    const levelsPrev = prevWeek.reduce((a, x) => a + x.levels, 0);
-    const hasActivity = acts.length > 0;
-    const activeThisWeek = hasActivity ? activeDays7 > 0 : (daysSince !== null && daysSince < 7);
-
-    let weakest = null;
-    Object.keys(games).forEach(k => {
-      const g = games[k];
-      if (g.mastery != null && (!weakest || g.mastery < weakest.mastery)) weakest = g;
-    });
-
-    const avgBand = bandOf(mastery);
-    let overallRemark = BAND[avgBand].label;
-    if (prog.length === 0) overallRemark = 'Not started';
-    else if (daysSince !== null && daysSince >= T.inactiveDays) overallRemark = 'Inactive';
-
-    const lowGames = Object.keys(games).filter(k => games[k].mastery !== null && games[k].mastery < T.support).map(k => games[k]);
-    const lowGamesCount = lowGames.length;
-
-    // STATUS LOGIC - Determine student's current status
-    let status, reason;
-    
-    // Priority 1: Never started (no games played at all)
-    if (prog.length === 0) {
-      status = 'not_started';
-      reason = 'Has not played any game yet';
-      console.log('Student', s.name, '→ NOT_STARTED (prog.length=0)');
-    }
-    // Priority 2: Inactive (hasn't played in a while)
-    else if (daysSince !== null && daysSince >= T.inactiveDays) {
-      status = 'inactive';
-      reason = 'No play for ' + daysSince + ' days';
-      console.log('Student', s.name, '→ INACTIVE (daysSince=' + daysSince + ')');
-    }
-    // Priority 3: Needs support (low average score)
-    else if (mastery !== null && mastery < T.support) {
-      status = 'needs_support';
-      reason = 'Low average: ' + mastery + '% (needs encouragement)';
-      console.log('Student', s.name, '→ NEEDS_SUPPORT (mastery=' + mastery + ')');
-    }
-    // Priority 4: Slowing down (significant drop in activity)
-    else if (hasActivity && levelsPrev >= 2 && levelsThis < levelsPrev * T.slowdownRatio) {
-      status = 'slowing';
-      reason = levelsThis + ' levels this week, ' + levelsPrev + ' last week';
-      console.log('Student', s.name, '→ SLOWING (levelsThis=' + levelsThis + ', levelsPrev=' + levelsPrev + ')');
-    }
-    // Default: On track
-    else {
-      status = 'on_track';
-      if (lowGamesCount > 0) {
-        reason = mastery + '% avg · ' + lowGamesCount + ' game' + (lowGamesCount > 1 ? 's' : '') + ' need encouragement';
-      } else {
-        reason = overallRemark + ' · ' + mastery + '% average';
+  let model = [];
+  let metricsLoading = true;
+  
+  // Fetch metrics from server API (AnalyticsMetricsService)
+  async function loadMetricsFromAPI() {
+    try {
+      const response = await fetch('/teacher/api/student-metrics', {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+          'X-CSRF-TOKEN': document.querySelector('meta[name="csrf-token"]').getAttribute('content')
+        },
+        body: JSON.stringify({
+          student_ids: DATA.students.map(s => s.id)
+        })
+      });
+      
+      if (!response.ok) {
+        throw new Error('API request failed: ' + response.status);
       }
-      console.log('Student', s.name, '→ ON_TRACK (mastery=' + mastery + ', prog.length=' + prog.length + ')');
+      
+      const apiResponse = await response.json();
+      console.log('✓ Loaded metrics from API for', apiResponse.students.length, 'students');
+      
+      // Transform API response into the format expected by the UI
+      model = DATA.students.map(s => {
+        // Find this student's metrics in the API response
+        const studentData = apiResponse.students.find(sd => sd.id === s.id);
+        
+        if (!studentData || !studentData.metrics) {
+          // Student has no metrics - treat as not started
+          return {
+            s: s,
+            m: {
+              games: {},
+              completion: 0,
+              mastery: null,
+              weakCount: 0,
+              weakest: null,
+              lowGames: [],
+              lowGamesCount: 0,
+              overallRemark: 'Not started',
+              avgBand: 'none',
+              daysSince: null,
+              activeDays7: 0,
+              minutes7: 0,
+              levelsThis: 0,
+              levelsPrev: 0,
+              hasActivity: false,
+              activeThisWeek: false,
+              acts: [],
+              status: 'not_started',
+              reason: 'Has not played any game yet',
+              lastActive: null
+            }
+          };
+        }
+        
+        const m = studentData.metrics;
+        
+        // Build games object from per_game_completion and per_game_mastery
+        const games = {};
+        if (m.per_game_completion) {
+          Object.keys(m.per_game_completion).forEach(gameId => {
+            const completion = m.per_game_completion[gameId];
+            const masteryData = m.per_game_mastery ? m.per_game_mastery[gameId] : null;
+            
+            // Build scores array from level_scores in mastery data
+            let scores = [];
+            if (masteryData && masteryData.level_scores) {
+              // level_scores is an object like {1: 85, 2: 90, 3: 75}
+              scores = Object.entries(masteryData.level_scores).map(([level, score]) => ({
+                level: parseInt(level),
+                score: parseInt(score)
+              })).sort((a, b) => a.level - b.level);
+            }
+            
+            games[gameId] = {
+              name: completion.game_name,
+              total: completion.total,
+              level: masteryData ? masteryData.levels_played : completion.completed,
+              pct: Math.round(completion.percentage),
+              mastery: masteryData ? Math.round(masteryData.mastery) : null,
+              weak: [], // weak_levels_detail provides this
+              scores: scores
+            };
+          });
+        }
+        
+        // Extract weak levels
+        const weakLevels = m.weak_levels_detail || [];
+        weakLevels.forEach(weak => {
+          if (games[weak.game_id]) {
+            games[weak.game_id].weak = weak.levels || [];
+          }
+        });
+        
+        // Find weakest game
+        let weakest = null;
+        Object.keys(games).forEach(gid => {
+          const g = games[gid];
+          if (g.mastery != null && (!weakest || g.mastery < weakest.mastery)) {
+            weakest = g;
+          }
+        });
+        
+        // Low mastery games (needs encouragement)
+        const lowGames = Object.keys(games).filter(gid => {
+          const g = games[gid];
+          return g.mastery !== null && g.mastery < T.support;
+        }).map(gid => games[gid]);
+        
+        // Determine overall remark
+        const avgBand = bandOf(m.overall_mastery);
+        let overallRemark = BAND[avgBand].label;
+        if (m.never_played) overallRemark = 'Not started';
+        else if (m.status === 'inactive') overallRemark = 'Inactive';
+        
+        // Map API status to UI status
+        let uiStatus = m.status;
+        if (m.never_played) {
+          uiStatus = 'not_started';
+        } else {
+          // Map API statuses to UI statuses
+          const statusMap = {
+            'never_started': 'not_started',
+            'not_enough_data': 'not_started',
+            'inactive': 'inactive',
+            'needs_encouragement': 'needs_support',
+            'low_mastery': 'needs_support',
+            'slowing_down': 'slowing',
+            'on_track': 'on_track',
+            'low_activity': 'on_track', // Treat low_activity as on_track (not flagged)
+          };
+          uiStatus = statusMap[m.status] || 'on_track';
+        }
+        
+        // Parse last active date
+        const lastActive = m.last_active_date ? parseDate(m.last_active_date) : null;
+        
+        // Build activity array for compatibility with weekly trend chart
+        const acts = (DATA.activity[s.id] || []).map(a => ({
+          date: parseDate(a.date),
+          levels: num(a.levels_completed),
+          minutes: num(a.minutes_played),
+          played: num(a.games_played)
+        })).filter(a => a.date);
+        
+        return {
+          s: s,
+          m: {
+            games: games,
+            completion: Math.round(m.completion_percentage || 0),
+            mastery: m.overall_mastery ? Math.round(m.overall_mastery) : null,
+            weakCount: m.weak_levels_count || 0,
+            weakest: weakest,
+            lowGames: lowGames,
+            lowGamesCount: lowGames.length,
+            overallRemark: overallRemark,
+            avgBand: avgBand,
+            daysSince: m.days_inactive,
+            activeDays7: m.active_days_this_week || 0,
+            minutes7: m.minutes_this_week || 0,
+            levelsThis: m.levels_this_week || 0,
+            levelsPrev: m.levels_prev_week || 0,
+            hasActivity: acts.length > 0,
+            activeThisWeek: (m.active_days_this_week || 0) > 0,
+            acts: acts,
+            status: uiStatus,
+            reason: m.status_reason || 'On track',
+            lastActive: lastActive
+          }
+        };
+      });
+      
+      metricsLoading = false;
+      return true;
+      
+    } catch (error) {
+      console.error('Failed to load metrics from API:', error);
+      metricsLoading = false;
+      return false;
     }
-
-    return { games, completion, mastery, weakCount, weakest, lowGames, lowGamesCount, overallRemark, avgBand, daysSince, activeDays7, minutes7, levelsThis, levelsPrev,
-             hasActivity, activeThisWeek, acts, status, reason, lastActive };
   }
-
-  const model = DATA.students.map(s => ({ s, m: computeStudent(s) }));
 
   // ------------------------------------------------------------------
   // Scope
@@ -1171,7 +1252,22 @@ window.addEventListener('load', function () {
 
   new MutationObserver(renderAll).observe(document.documentElement, { attributes: true, attributeFilter: ['data-bs-theme'] });
 
-  renderAll();
+  // Initialize: Load metrics from API, then render
+  (async function init() {
+    console.log('📊 Loading student metrics from API...');
+    const success = await loadMetricsFromAPI();
+    
+    if (success) {
+      console.log('✅ Metrics loaded successfully, rendering dashboard...');
+      renderAll();
+    } else {
+      console.error('❌ Failed to load metrics from API');
+      document.getElementById('kpiRow').innerHTML = 
+        '<div class="metric" style="grid-column:1/-1;">' +
+        '<div class="nodata"><i class="bi bi-exclamation-triangle"></i>' +
+        'Could not load student metrics. Please refresh the page.</div></div>';
+    }
+  })();
 
   // ==================================================================
   // EXPORTS
@@ -1307,11 +1403,12 @@ window.addEventListener('load', function () {
       return { name: 'Group comparison', rows, title: 'Compare groups', chart: 'compareChart' };
     },
     live() {
-      const rows = [['Student', 'Classroom', 'Game', 'Level', 'Total levels', 'Progress (%)', 'Average score', 'Last played']];
+      const rows = [['Student', 'Classroom', 'Game', 'Level', 'Total levels', 'Progress (%)', 'Best score', 'Stars', 'Accuracy (%)', 'Last played']];
       (window.TD_LIVE_ROWS || []).forEach(r => {
         const pct = r.total_levels > 0 ? clamp(Math.round(((r.level - 1) / r.total_levels) * 100), 0, 100) : 0;
+        const acc = r.accuracy != null ? r.accuracy.toFixed(1) : '—';
         rows.push([r.student_name, r.classroom, r.game || 'Not started', r.game ? r.level : '', r.game ? r.total_levels : '',
-                   r.game ? pct : '', r.game ? Number(r.avg_score || 0) : '', r.last_played || '']);
+                   r.game ? pct : '', r.game ? Number(r.best_score || 0).toFixed(1) : '', r.game ? (r.stars || 0) : '', r.game ? acc : '', r.last_played || '']);
       });
       return { name: 'Progress log', rows, title: 'Progress log' };
     },
@@ -1532,12 +1629,14 @@ window.addEventListener('load', function () {
       }
       const icon = gameIcons[r.game_slug] || '🎮';
       const pct = r.total_levels > 0 ? Math.min(100, Math.max(0, Math.round(((r.level - 1) / r.total_levels) * 100))) : 0;
+      const scoreDisplay = r.best_score > 0 ? Number(r.best_score).toFixed(1) : (r.accuracy != null ? r.accuracy.toFixed(1) + '% acc' : '—');
+      const starsDisplay = r.stars > 0 ? '⭐'.repeat(r.stars) : '';
       html += '<tr>' + who +
         '<td><span class="gtag"><span class="gi">' + icon + '</span>' + esc(r.game) + '</span></td>' +
         '<td><div style="display:flex;align-items:center;gap:9px;"><span class="lvl">Lvl ' + esc(r.level) + ' / ' + esc(r.total_levels) + '</span>' +
         '<span class="bar"><i style="width:' + pct + '%;"></i></span>' +
         '<span class="n" style="color:var(--ink-3);min-width:34px;text-align:right;">' + pct + '%</span></div></td>' +
-        '<td class="n" style="font-weight:600;">' + Number(r.avg_score || 0).toFixed(1) + '</td>' +
+        '<td class="n" style="font-weight:600;">' + scoreDisplay + ' ' + starsDisplay + '</td>' +
         '<td class="n" style="color:var(--ink-3);">' + (r.last_played ? esc(r.last_played) : '—') + '</td></tr>';
     });
 

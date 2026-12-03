@@ -1572,14 +1572,22 @@ document.addEventListener('DOMContentLoaded', function() {
 
     document.getElementById('winnerOverlay').classList.add('active');
 
-    // Only update progress if passed
-    if (passed) {
-      fetch('/student/update-progress', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/x-www-form-urlencoded', 'X-CSRF-TOKEN': CSRF_TOKEN },
-        body: new URLSearchParams({ game_id: GAME_ID, level: nextLevel, score: player.score, _token: CSRF_TOKEN })
-      }).catch(function(){});
-    }
+    // Update progress with detailed metrics
+    const params = {
+      game_id: GAME_ID,
+      level: nextLevel,
+      score: player.score,
+      passed: passed ? 1 : 0,
+      correct_count: questionsCorrect,
+      total_questions: questionsAnswered,
+      _token: CSRF_TOKEN
+    };
+    
+    fetch('/student/update-progress', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/x-www-form-urlencoded', 'X-CSRF-TOKEN': CSRF_TOKEN },
+      body: new URLSearchParams(params)
+    }).catch(function(){});
 
     var btn = document.getElementById('playAgainBtn');
     if (btn) btn.addEventListener('click', function(){ window.location.reload(); });

@@ -3487,6 +3487,10 @@ if (typeof window.showGameFeedback === 'undefined') {
   }
 
   function saveProgressToBackend(nextLevelNum, score) {
+    const passed = state.correctCount >= QUESTIONS_PER_LEVEL * 0.6; // 60% to pass
+    const totalTime = QUESTIONS_PER_LEVEL * TIME_PER_Q; // Total available time
+    const timeUsed = totalTime - (state.timeLeft * (QUESTIONS_PER_LEVEL - state.currentQ));
+    
     fetch('/student/update-progress', {
       method: 'POST',
       headers: {
@@ -3496,7 +3500,11 @@ if (typeof window.showGameFeedback === 'undefined') {
       body: JSON.stringify({
         game_id: GAME_ID,
         level: nextLevelNum,
-        score: score
+        score: score,
+        passed: passed ? 1 : 0,
+        correct_count: state.correctCount,
+        total_questions: QUESTIONS_PER_LEVEL,
+        time_seconds: Math.floor(timeUsed)
       })
     }).then(res => res.json()).catch(err => console.error(err));
   }

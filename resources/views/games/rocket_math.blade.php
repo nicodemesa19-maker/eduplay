@@ -1870,10 +1870,17 @@ window.rmDemoReset = function () {
                 document.getElementById('levelText').textContent = currentLevel;
 
                 const scoreVal = GameState.score * 10;
+                const passed = GameState.score >= WIN_SCORE;
+                
+                // Send progress with detailed metrics
                 $.post('/student/update-progress', {
                     game_id: GAME_ID,
                     level: currentLevel,
                     score: scoreVal,
+                    passed: passed ? 1 : 0,
+                    correct_count: GameState.score,
+                    total_questions: MAX_SCORE, // Each level has MAX_SCORE opportunities
+                    time_seconds: SESSION_SECS - GameState.sessionTimer,
                     _token: '{{ csrf_token() }}'
                 });
 
@@ -1887,6 +1894,18 @@ window.rmDemoReset = function () {
                 document.getElementById('modalBtn').innerHTML = '<i class="bi bi-arrow-clockwise"></i> Play Next Level';
                 document.getElementById('mapBtn').style.display = 'inline-block';
             } else {
+                // Failed - save attempt anyway
+                $.post('/student/update-progress', {
+                    game_id: GAME_ID,
+                    level: currentLevel,
+                    score: GameState.score * 10,
+                    passed: 0,
+                    correct_count: GameState.score,
+                    total_questions: MAX_SCORE,
+                    time_seconds: SESSION_SECS,
+                    _token: '{{ csrf_token() }}'
+                });
+                
                 document.getElementById('modalEmoji').textContent = '⏰';
                 document.getElementById('modalTitleText').textContent = "Time's Up!";
                 document.getElementById('modalDesc').textContent =

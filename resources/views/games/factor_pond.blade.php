@@ -1962,11 +1962,24 @@ function endGame(won){
 }
 
 function saveProgress(lvl){
+    const passed = score >= WIN_POINTS; // Need 10 catches to win
     if (score > highScore){ highScore = score; hsValEl.textContent = highScore; }
+    
+    const params = {
+        game_id: GAME_ID,
+        level: lvl,
+        score: score * 10,
+        passed: passed ? 1 : 0,
+        // No question-level tracking in this game
+        correct_count: score, // Each catch counts as a correct answer
+        total_questions: score + (MAX_LIVES - lives), // Attempts = catches + missed
+        _token: CSRF
+    };
+    
     fetch('/student/update-progress', {
         method: 'POST',
         headers: { 'Content-Type': 'application/x-www-form-urlencoded', 'X-CSRF-TOKEN': CSRF },
-        body: new URLSearchParams({ game_id: GAME_ID, level: lvl, score: score * 10, _token: CSRF })
+        body: new URLSearchParams(params)
     });
 }
 

@@ -32,17 +32,40 @@ class NotificationController extends Controller
      */
     public function getUnread()
     {
-        $user = Auth::user();
-        $notifications = $user->notifications()
-            ->unread()
-            ->orderBy('created_at', 'desc')
-            ->limit(3)
-            ->get();
+        try {
+            $user = Auth::user();
+            
+            if (!$user) {
+                return response()->json([
+                    'success' => false,
+                    'message' => 'User not authenticated',
+                    'notifications' => [],
+                    'count' => 0
+                ], 401);
+            }
 
-        return response()->json([
-            'notifications' => $notifications,
-            'count' => $user->unreadNotificationsCount(),
-        ]);
+            $notifications = $user->notifications()
+                ->unread()
+                ->orderBy('created_at', 'desc')
+                ->limit(3)
+                ->get();
+
+            return response()->json([
+                'success' => true,
+                'notifications' => $notifications,
+                'count' => $user->unreadNotificationsCount(),
+            ]);
+        } catch (\Exception $e) {
+            \Log::error('Error getting unread notifications: ' . $e->getMessage());
+            
+            return response()->json([
+                'success' => false,
+                'message' => 'Error loading notifications',
+                'error' => config('app.debug') ? $e->getMessage() : 'Server error',
+                'notifications' => [],
+                'count' => 0
+            ], 500);
+        }
     }
 
     /**

@@ -34,10 +34,10 @@ class WelcomeController extends Controller
         // Get current streak
         $streak = $this->calculateStreak($user->id);
         
-        // Get avg score across all games (fair metric — not inflated by number of levels played)
-        $allProgress = $user->gameProgress()->get();
-        $allAvgs = $allProgress->map(fn($p) => $p->avg_score)->filter(fn($s) => $s > 0);
-        $totalScore = $allAvgs->isNotEmpty() ? round($allAvgs->average(), 1) : 0;
+        // Get total score (sum of best scores, not average)
+        $scoreService = new \App\Services\StudentScoreService();
+        $bestScores = $scoreService->getBestScoresPerGame($user->id);
+        $totalScore = round($bestScores->sum('best_score'), 1);
         
         // Get total levels completed across all games (current_level - 1 per game, since level starts at 1)
         $totalLevels = max(0, $user->gameProgress()->sum('current_level') - $user->gameProgress()->count());

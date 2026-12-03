@@ -1738,11 +1738,25 @@ function endGame(won){
 
 function saveProgress(lvl, starScore){
     const scoreToSave = starScore ?? score;
+    const passed = matchedCount >= WIN_PAIRS; // Completed all pairs successfully
     if(scoreToSave > highScore){ highScore = scoreToSave; hsValEl.textContent = highScore; }
+    
+    // Track progress with detailed metrics
+    const params = {
+        game_id: GAME_ID,
+        level: lvl,
+        score: scoreToSave,
+        passed: passed ? 1 : 0,
+        correct_count: matchedCount,
+        total_questions: WIN_PAIRS,
+        time_seconds: seconds,
+        _token: CSRF
+    };
+    
     fetch('/student/update-progress',{
         method:'POST',
         headers:{'Content-Type':'application/x-www-form-urlencoded','X-CSRF-TOKEN':CSRF},
-        body:new URLSearchParams({game_id:GAME_ID, level:lvl, score:scoreToSave, _token:CSRF})
+        body:new URLSearchParams(params)
     });
 }
 

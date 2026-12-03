@@ -18,19 +18,31 @@
         </include>
     </source>
     <php>
+        <!-- ⚠️ CRITICAL SAFETY CONFIGURATION ⚠️ -->
+        <!-- Tests use SQLite in-memory database to protect production data -->
+        <!-- DO NOT change DB_CONNECTION to "supabase" - it will delete all your data! -->
+        
         <env name="APP_ENV" value="testing"/>
-        <env name="APP_MAINTENANCE_DRIVER" value="file"/>
-        <env name="BCRYPT_ROUNDS" value="4"/>
-        <env name="BROADCAST_CONNECTION" value="null"/>
-        <env name="CACHE_STORE" value="array"/>
+        
+        <!-- Safe test database (in-memory, destroyed after tests) -->
         <env name="DB_CONNECTION" value="sqlite"/>
         <env name="DB_DATABASE" value=":memory:"/>
-        <env name="DB_URL" value=""/>
+        
+        <!-- PRODUCTION SUPABASE - NEVER USE FOR TESTS! -->
+        <!-- These are commented out to prevent accidental data loss -->
+        <!-- <env name="DB_CONNECTION" value="supabase"/> -->
+        <!-- <env name="SUPABASE_HOST" value="aws-1-ap-northeast-1.pooler.supabase.com"/> -->
+        <!-- <env name="SUPABASE_PORT" value="5432"/> -->
+        <!-- <env name="SUPABASE_DATABASE" value="postgres"/> -->
+        <!-- <env name="SUPABASE_USERNAME" value="postgres.jekrvaznstmyflfdybuf"/> -->
+        <!-- <env name="SUPABASE_PASSWORD" value="3rd2HUxRSll047JU"/> -->
+        <!-- <env name="SUPABASE_SCHEMA" value="public"/> -->
+        
+        <env name="BCRYPT_ROUNDS" value="4"/>
+        <env name="CACHE_STORE" value="array"/>
         <env name="MAIL_MAILER" value="array"/>
         <env name="QUEUE_CONNECTION" value="sync"/>
         <env name="SESSION_DRIVER" value="array"/>
-        <env name="PULSE_ENABLED" value="false"/>
-        <env name="TELESCOPE_ENABLED" value="false"/>
-        <env name="NIGHTWATCH_ENABLED" value="false"/>
+        <env name="SKIP_TEST_MIGRATIONS" value="false"/>
     </php>
 </phpunit>

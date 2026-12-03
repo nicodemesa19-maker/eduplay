@@ -1,5 +1,12 @@
 @extends('layouts.app')
 @section('content')
+@php
+  use App\Services\StudentScoreService;
+  $scoreService = new StudentScoreService();
+  $bestScores = $scoreService->getBestScoresPerGame(auth()->id());
+  $stars = $scoreService->getStarsPerGame(auth()->id());
+  $attempts = $scoreService->getAttemptsCountPerGame(auth()->id());
+@endphp
 <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
 <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" rel="stylesheet">
 <style>
@@ -194,8 +201,18 @@ body{background:#0a0c18;font-family:'Inter',sans-serif;color:#e2e8f0;overflow-x:
       $igCls  =$isSnake?'ig-green':($isWars?'ig-red':'ig-ind');
       $biIcon =$isSnake?'bi-card-text':($isWars?'bi-shield-shaded':'bi-joystick');
       $total  =$p->game->total_levels??15;
-      // If no score earned yet, show 0% instead of calculating from level 1
-      $pct    =$p->avg_score > 0 ? round(($p->current_level/$total)*100) : 0;
+      
+      // Get metrics for this game
+      $bestScoreData = $bestScores->get($p->game_id);
+      $starData = $stars->get($p->game_id);
+      $attemptData = $attempts->get($p->game_id);
+      
+      $bestScore = $bestScoreData['best_score'] ?? 0;
+      $gameStars = $starData['stars'] ?? 0;
+      $totalAttempts = $attemptData->total_attempts ?? 0;
+      $passedAttempts = $attemptData->passed_attempts ?? 0;
+      
+      $pct = $bestScore > 0 ? round(($p->current_level/$total)*100) : 0;
       $lvlScores=is_array($p->level_scores)?$p->level_scores:(json_decode($p->level_scores??'{}',true)??[]);
     @endphp
     <div class="col-md-6">
@@ -215,11 +232,24 @@ body{background:#0a0c18;font-family:'Inter',sans-serif;color:#e2e8f0;overflow-x:
             <div class="text-end">
               <p class="fw-black mb-0" style="font-size:1.4rem;color:{{ $col }};
                  text-shadow:0 0 10px {{ $col }}66;animation:score-pulse 3s ease-in-out infinite;">
-                {{ number_format($p->avg_score, 1) }}
+                @if($bestScore > 0)
+                  {{ number_format($bestScore, 1) }}
+                @else
+                  <span style="font-size:1rem;color:#475569;">Not played</span>
+                @endif
               </p>
-              <p style="font-size:.6rem;color:#475569;margin:0;">Avg Score</p>
+              <p style="font-size:.6rem;color:#475569;margin:0;">Best Score</p>
+              @if($gameStars > 0)
+              <p style="color:#fbbf24;font-size:.9rem;margin:4px 0 0;">{{ str_repeat('⭐', $gameStars) }}</p>
+              @endif
             </div>
           </div>
+
+          @if($totalAttempts > 0)
+          <div class="mb-2" style="font-size:.75rem;color:#64748b;">
+            <i class="bi bi-controller me-1"></i>{{ $passedAttempts }} / {{ $totalAttempts }} attempts passed
+          </div>
+          @endif
 
           <!-- Progress bar -->
           <div class="mb-3">

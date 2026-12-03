@@ -163,6 +163,12 @@ Route::prefix('admin')->middleware(['auth', 'admin'])->name('admin.')->group(fun
 // Teacher Routes
 Route::prefix('teacher')->middleware(['auth', 'teacher'])->name('teacher.')->group(function () {
     Route::get('/dashboard', [TeacherController::class, 'dashboard'])->name('dashboard');
+    
+    // API endpoint for server-computed metrics
+    Route::post('/api/student-metrics', [TeacherController::class, 'getStudentMetrics'])->name('api.student-metrics');
+    
+    // Test endpoint - single student metrics
+    Route::get('/test-metrics/{studentId}', [TeacherController::class, 'testSingleStudentMetrics'])->name('test.metrics');
     Route::get('/classrooms', [TeacherController::class, 'classrooms'])->name('classrooms');
     Route::get('/students', [TeacherController::class, 'students'])->name('students');
     Route::post('/create-classroom', [TeacherController::class, 'createClassroom'])->name('create-classroom');

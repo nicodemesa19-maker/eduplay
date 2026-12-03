@@ -17,14 +17,14 @@ class SupabaseStorageService
         $this->supabaseKey = env('SUPABASE_SERVICE_KEY');
         $this->bucket = env('SUPABASE_STORAGE_BUCKET', 'avatars');
         
-        // Debug logging (remove after fixing)
-        \Log::info('SupabaseStorageService initialized', [
-            'url_set' => !empty($this->supabaseUrl),
-            'key_set' => !empty($this->supabaseKey),
-            'key_length' => strlen($this->supabaseKey ?? ''),
-            'key_starts_with' => substr($this->supabaseKey ?? '', 0, 20) . '...',
-            'bucket' => $this->bucket,
-        ]);
+        // Log only if configuration is missing (error condition)
+        if (empty($this->supabaseUrl) || empty($this->supabaseKey)) {
+            \Log::error('SupabaseStorageService missing required configuration', [
+                'url_configured' => !empty($this->supabaseUrl),
+                'key_configured' => !empty($this->supabaseKey),
+                'bucket' => $this->bucket,
+            ]);
+        }
     }
 
     /**
