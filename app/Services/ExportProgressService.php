@@ -272,6 +272,13 @@ class ExportProgressService
         // Calculate class averages per game
         $classAverages = $this->calculateClassAverages($gameProgress, $games);
         
+        // Pre-fetch stars for all students to avoid N+1 queries
+        $scoreService = new \App\Services\StudentScoreService();
+        $starsCache = [];
+        foreach ($students as $student) {
+            $starsCache[$student->id] = $scoreService->getStarsPerGame($student->id);
+        }
+        
         foreach ($gameProgress as $progress) {
             $student = $students->get($progress->student_id);
             $game = $games->get($progress->game_id);
@@ -292,9 +299,8 @@ class ExportProgressService
             $completionPercent = $totalLevels > 0 ? round(($levelsCompleted / $totalLevels) * 100, 1) : 0;
             $accuracyPercent = $avgScore; // Assuming scores are already 0-100
             
-            // Calculate stars based on best score
-            $scoreService = new \App\Services\StudentScoreService();
-            $stars = $scoreService->getStarsForGame($student->id, $game->id);
+            // Get stars from cache
+            $stars = $starsCache[$student->id]->get($game->id, 0);
             
             // Calculate play minutes for this game (from analytics)
             $studentAnalytics = $analyticsByStudent->get($progress->student_id, collect());
