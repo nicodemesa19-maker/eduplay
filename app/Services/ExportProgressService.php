@@ -301,9 +301,9 @@ class ExportProgressService
             
             // Get stars from cache (ensure it's an integer)
             $starsCollection = $starsCache[$student->id] ?? collect();
-            $stars = is_numeric($starsCollection->get($game->id, 0)) 
-                ? (int) $starsCollection->get($game->id, 0) 
-                : 0;
+            $starsData = $starsCollection->get($game->id, ['stars' => 0]);
+            $stars = is_array($starsData) ? ($starsData['stars'] ?? 0) : 0;
+            $stars = (int) $stars;
             
             // Calculate play minutes for this game (from analytics)
             $studentAnalytics = $analyticsByStudent->get($progress->student_id, collect());
