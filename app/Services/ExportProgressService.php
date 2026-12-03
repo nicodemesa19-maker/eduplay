@@ -537,9 +537,9 @@ class ExportProgressService
             $curr = Carbon::parse($dates[$i]);
             
             // Check if dates are consecutive (exactly 1 day apart)
-            $daysDiff = $prev->diffInDays($curr, false);
+            $daysDiff = abs($prev->diffInDays($curr));
             
-            if ($daysDiff === 1) {
+            if ($daysDiff == 1) {
                 $current++;
                 $longest = max($longest, $current);
             } else {
