@@ -80,6 +80,11 @@ class ClassSummarySheet implements FromArray, WithTitle, WithHeadings, WithColum
         // Auto-filter
         $sheet->setAutoFilter('A1:F1');
         
+        // Auto-size all columns
+        foreach (range('A', 'F') as $col) {
+            $sheet->getColumnDimension($col)->setAutoSize(true);
+        }
+        
         return [];
     }
 }

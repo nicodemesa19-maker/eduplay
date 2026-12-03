@@ -106,6 +106,11 @@ class StudentsSheet implements FromArray, WithTitle, WithHeadings, WithColumnFor
         // Auto-filter
         $sheet->setAutoFilter('A1:P1');
         
+        // Auto-size all columns
+        foreach (range('A', 'P') as $col) {
+            $sheet->getColumnDimension($col)->setAutoSize(true);
+        }
+        
         return [];
     }
 }

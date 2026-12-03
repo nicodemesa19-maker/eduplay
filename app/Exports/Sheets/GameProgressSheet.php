@@ -37,6 +37,10 @@ class GameProgressSheet implements FromArray, WithTitle, WithHeadings, WithColum
     
     public function map($row): array
     {
+        // Convert stars to visual representation
+        $stars = $row['stars'] ?? 0;
+        $starDisplay = str_repeat('★', $stars) . str_repeat('☆', max(0, 3 - $stars));
+        
         return [
             $row['student_id'],
             $row['game_key'],
@@ -46,7 +50,7 @@ class GameProgressSheet implements FromArray, WithTitle, WithHeadings, WithColum
             $row['completion_percent'],
             $row['highest_level_reached'],
             $row['best_score'],
-            $row['stars'] ?? 0,
+            $starDisplay,
             $row['avg_score'],
             $row['accuracy_percent'],
             $row['attempts'],
@@ -87,7 +91,7 @@ class GameProgressSheet implements FromArray, WithTitle, WithHeadings, WithColum
             'F' => NumberFormat::FORMAT_NUMBER_00,
             'G' => NumberFormat::FORMAT_NUMBER,
             'H' => NumberFormat::FORMAT_NUMBER,
-            'I' => NumberFormat::FORMAT_NUMBER,
+            'I' => NumberFormat::FORMAT_TEXT, // Stars as text
             'J' => NumberFormat::FORMAT_NUMBER_00,
             'K' => NumberFormat::FORMAT_NUMBER_00,
             'L' => NumberFormat::FORMAT_NUMBER,
@@ -108,6 +112,14 @@ class GameProgressSheet implements FromArray, WithTitle, WithHeadings, WithColum
         
         // Auto-filter
         $sheet->setAutoFilter('A1:P1');
+        
+        // Auto-size all columns
+        foreach (range('A', 'P') as $col) {
+            $sheet->getColumnDimension($col)->setAutoSize(true);
+        }
+        
+        // Center align stars column
+        $sheet->getStyle('I:I')->getAlignment()->setHorizontal(\PhpOffice\PhpSpreadsheet\Style\Alignment::HORIZONTAL_CENTER);
         
         return [];
     }
