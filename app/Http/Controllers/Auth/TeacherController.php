@@ -264,6 +264,18 @@ class TeacherController extends Controller
     public function exportProgress(Request $request)
     {
         try {
+            // Check if Excel package is available
+            if (!class_exists('\Maatwebsite\Excel\Facades\Excel')) {
+                \Log::error('Export failed: Excel package not available', [
+                    'teacher_id' => auth()->id(),
+                ]);
+                
+                return response()->json([
+                    'error' => 'Export feature unavailable',
+                    'message' => 'The export functionality is currently unavailable. Please contact support.'
+                ], 503);
+            }
+            
             // Validate inputs
             $validated = $request->validate([
                 'start_date' => 'nullable|date|before_or_equal:end_date',
@@ -328,12 +340,15 @@ class TeacherController extends Controller
             \Log::error('Export failed', [
                 'teacher_id' => auth()->id(),
                 'error' => $e->getMessage(),
-                'trace' => $e->getTraceAsString()
+                'trace' => $e->getTraceAsString(),
+                'file' => $e->getFile(),
+                'line' => $e->getLine()
             ]);
             
             return response()->json([
                 'error' => 'Export failed',
-                'message' => 'An unexpected error occurred. Please try again or contact support.'
+                'message' => 'An unexpected error occurred. Please try again or contact support.',
+                'details' => config('app.debug') ? $e->getMessage() : null
             ], 500);
         }
     }
