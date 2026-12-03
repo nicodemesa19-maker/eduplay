@@ -299,8 +299,11 @@ class ExportProgressService
             $completionPercent = $totalLevels > 0 ? round(($levelsCompleted / $totalLevels) * 100, 1) : 0;
             $accuracyPercent = $avgScore; // Assuming scores are already 0-100
             
-            // Get stars from cache
-            $stars = $starsCache[$student->id]->get($game->id, 0);
+            // Get stars from cache (ensure it's an integer)
+            $starsCollection = $starsCache[$student->id] ?? collect();
+            $stars = is_numeric($starsCollection->get($game->id, 0)) 
+                ? (int) $starsCollection->get($game->id, 0) 
+                : 0;
             
             // Calculate play minutes for this game (from analytics)
             $studentAnalytics = $analyticsByStudent->get($progress->student_id, collect());

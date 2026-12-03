@@ -39,6 +39,13 @@ class GameProgressSheet implements FromArray, WithTitle, WithHeadings, WithColum
     {
         // Convert stars to visual representation
         $stars = $row['stars'] ?? 0;
+        
+        // Ensure stars is an integer (handle Collection or array cases)
+        if (is_object($stars) || is_array($stars)) {
+            $stars = 0;
+        }
+        $stars = (int) $stars;
+        
         $starDisplay = str_repeat('★', $stars) . str_repeat('☆', max(0, 3 - $stars));
         
         return [
