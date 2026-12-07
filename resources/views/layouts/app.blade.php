@@ -644,22 +644,22 @@
         </div>
     </main>
 
-    <!-- ── Global Confirmation Modal ── Updated: 2026-12-07 -->
-    <div id="confirmModal" style="display:none;position:fixed;inset:0;z-index:9999;align-items:center;justify-content:center;">
-      <div id="confirmBackdrop" style="position:absolute;inset:0;background:rgba(4,2,10,.75);backdrop-filter:blur(6px);" onclick="closeConfirmModal()"></div>
-      <div style="position:relative;background:linear-gradient(145deg,#0f0c24,#1a1035);border:1px solid rgba(255,255,255,.12);border-radius:20px;padding:36px 32px;max-width:420px;width:90%;text-align:center;box-shadow:0 24px 60px rgba(0,0,0,.6);animation:confirmSlideIn 0.3s cubic-bezier(0.34,1.56,0.64,1);">
-        <div id="confirmIconWrap" style="width:64px;height:64px;border-radius:50%;background:rgba(59,130,246,.15);border:1.5px solid rgba(59,130,246,.35);display:flex;align-items:center;justify-content:center;margin:0 auto 20px;animation:confirmIconPop 0.4s cubic-bezier(0.34,1.56,0.64,1) 0.1s both;">
-          <i id="confirmIcon" class="bi bi-question-circle-fill" style="font-size:1.8rem;color:#60a5fa;"></i>
+    <!-- ── Global Confirmation Modal ── Responsive v2.1 -->
+    <div id="confirmModal" class="confirm-modal-overlay">
+      <div id="confirmBackdrop" class="confirm-modal-backdrop" onclick="closeConfirmModal()"></div>
+      <div class="confirm-modal-content">
+        <div id="confirmIconWrap" class="confirm-modal-icon-wrap">
+          <i id="confirmIcon" class="bi bi-question-circle-fill confirm-modal-icon"></i>
         </div>
-        <h5 id="confirmTitle" style="font-family:'Inter',sans-serif;font-weight:800;color:#fff;margin-bottom:10px;font-size:1.15rem;line-height:1.3;">Confirm Action</h5>
-        <p id="confirmMessage" style="color:rgba(255,255,255,.7);font-size:.9rem;margin-bottom:28px;line-height:1.6;padding:0 10px;">Are you sure you want to proceed?</p>
-        <div style="display:flex;gap:12px;justify-content:center;">
-          <button onclick="closeConfirmModal()" style="flex:1;max-width:150px;padding:11px 0;border-radius:12px;border:1px solid rgba(255,255,255,.15);background:rgba(255,255,255,.08);color:rgba(255,255,255,.75);font-size:.88rem;font-weight:700;cursor:pointer;transition:all .2s;font-family:'Inter',sans-serif;"
+        <h5 id="confirmTitle" class="confirm-modal-title">Confirm Action</h5>
+        <p id="confirmMessage" class="confirm-modal-message">Are you sure you want to proceed?</p>
+        <div class="confirm-modal-actions">
+          <button onclick="closeConfirmModal()" class="confirm-modal-btn confirm-modal-btn-cancel"
             onmouseover="this.style.background='rgba(255,255,255,.15)';this.style.borderColor='rgba(255,255,255,.25)';this.style.color='#fff'" 
             onmouseout="this.style.background='rgba(255,255,255,.08)';this.style.borderColor='rgba(255,255,255,.15)';this.style.color='rgba(255,255,255,.75)'">
             <i class="bi bi-x-lg me-1" style="font-size:.8rem;"></i>Cancel
           </button>
-          <button id="confirmButton" onclick="confirmModalAction()" style="flex:1;max-width:150px;padding:11px 0;border-radius:12px;border:1px solid rgba(59,130,246,.4);background:rgba(59,130,246,.2);color:#60a5fa;font-size:.88rem;font-weight:700;cursor:pointer;transition:all .2s;font-family:'Inter',sans-serif;"
+          <button id="confirmButton" onclick="confirmModalAction()" class="confirm-modal-btn confirm-modal-btn-confirm"
             onmouseover="this.style.background='rgba(59,130,246,.35)';this.style.borderColor='rgba(59,130,246,.55)';this.style.color='#93c5fd'" 
             onmouseout="this.style.background='rgba(59,130,246,.2)';this.style.borderColor='rgba(59,130,246,.4)';this.style.color='#60a5fa'">
             <i id="confirmButtonIcon" class="bi bi-check-circle-fill me-1"></i><span id="confirmButtonText">Confirm</span>
@@ -669,6 +669,224 @@
     </div>
     
     <style>
+      /* Confirmation Modal - Responsive Styles */
+      .confirm-modal-overlay {
+        display: none;
+        position: fixed;
+        inset: 0;
+        z-index: 9999;
+        align-items: center;
+        justify-content: center;
+        padding: 16px;
+      }
+      
+      .confirm-modal-backdrop {
+        position: absolute;
+        inset: 0;
+        background: rgba(4, 2, 10, 0.75);
+        backdrop-filter: blur(6px);
+        -webkit-backdrop-filter: blur(6px);
+      }
+      
+      .confirm-modal-content {
+        position: relative;
+        background: linear-gradient(145deg, #0f0c24, #1a1035);
+        border: 1px solid rgba(255, 255, 255, 0.12);
+        border-radius: 20px;
+        padding: 36px 24px;
+        max-width: 420px;
+        width: 100%;
+        text-align: center;
+        box-shadow: 0 24px 60px rgba(0, 0, 0, 0.6);
+        animation: confirmSlideIn 0.3s cubic-bezier(0.34, 1.56, 0.64, 1);
+      }
+      
+      .confirm-modal-icon-wrap {
+        width: 64px;
+        height: 64px;
+        border-radius: 50%;
+        background: rgba(59, 130, 246, 0.15);
+        border: 1.5px solid rgba(59, 130, 246, 0.35);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        margin: 0 auto 20px;
+        animation: confirmIconPop 0.4s cubic-bezier(0.34, 1.56, 0.64, 1) 0.1s both;
+      }
+      
+      .confirm-modal-icon {
+        font-size: 1.8rem;
+        color: #60a5fa;
+      }
+      
+      .confirm-modal-title {
+        font-family: 'Inter', sans-serif;
+        font-weight: 800;
+        color: #fff;
+        margin-bottom: 10px;
+        font-size: 1.15rem;
+        line-height: 1.3;
+      }
+      
+      .confirm-modal-message {
+        color: rgba(255, 255, 255, 0.7);
+        font-size: 0.9rem;
+        margin-bottom: 28px;
+        line-height: 1.6;
+        padding: 0 10px;
+      }
+      
+      .confirm-modal-actions {
+        display: flex;
+        gap: 12px;
+        justify-content: center;
+        flex-wrap: wrap;
+      }
+      
+      .confirm-modal-btn {
+        flex: 1;
+        min-width: 120px;
+        max-width: 150px;
+        padding: 11px 16px;
+        border-radius: 12px;
+        font-size: 0.88rem;
+        font-weight: 700;
+        cursor: pointer;
+        transition: all 0.2s;
+        font-family: 'Inter', sans-serif;
+        border: none;
+        outline: none;
+      }
+      
+      .confirm-modal-btn-cancel {
+        border: 1px solid rgba(255, 255, 255, 0.15);
+        background: rgba(255, 255, 255, 0.08);
+        color: rgba(255, 255, 255, 0.75);
+      }
+      
+      .confirm-modal-btn-confirm {
+        border: 1px solid rgba(59, 130, 246, 0.4);
+        background: rgba(59, 130, 246, 0.2);
+        color: #60a5fa;
+      }
+      
+      /* Mobile Responsive Styles */
+      @media (max-width: 576px) {
+        .confirm-modal-overlay {
+          padding: 12px;
+          align-items: flex-end;
+        }
+        
+        .confirm-modal-content {
+          padding: 28px 20px;
+          border-radius: 20px 20px 0 0;
+          max-width: 100%;
+          animation: confirmSlideUp 0.3s cubic-bezier(0.34, 1.56, 0.64, 1);
+        }
+        
+        .confirm-modal-icon-wrap {
+          width: 56px;
+          height: 56px;
+          margin-bottom: 16px;
+        }
+        
+        .confirm-modal-icon {
+          font-size: 1.5rem;
+        }
+        
+        .confirm-modal-title {
+          font-size: 1.05rem;
+          margin-bottom: 8px;
+        }
+        
+        .confirm-modal-message {
+          font-size: 0.85rem;
+          margin-bottom: 24px;
+          padding: 0 5px;
+        }
+        
+        .confirm-modal-actions {
+          gap: 10px;
+          flex-direction: column-reverse;
+        }
+        
+        .confirm-modal-btn {
+          flex: none;
+          width: 100%;
+          max-width: 100%;
+          padding: 13px 16px;
+          font-size: 0.9rem;
+        }
+      }
+      
+      /* Extra small devices */
+      @media (max-width: 375px) {
+        .confirm-modal-content {
+          padding: 24px 16px;
+        }
+        
+        .confirm-modal-icon-wrap {
+          width: 52px;
+          height: 52px;
+        }
+        
+        .confirm-modal-icon {
+          font-size: 1.4rem;
+        }
+        
+        .confirm-modal-title {
+          font-size: 1rem;
+        }
+        
+        .confirm-modal-message {
+          font-size: 0.82rem;
+        }
+      }
+      
+      /* Landscape mobile */
+      @media (max-height: 500px) and (orientation: landscape) {
+        .confirm-modal-overlay {
+          align-items: center;
+        }
+        
+        .confirm-modal-content {
+          border-radius: 16px;
+          padding: 20px 24px;
+          max-height: 90vh;
+          overflow-y: auto;
+        }
+        
+        .confirm-modal-icon-wrap {
+          width: 48px;
+          height: 48px;
+          margin-bottom: 12px;
+        }
+        
+        .confirm-modal-icon {
+          font-size: 1.3rem;
+        }
+        
+        .confirm-modal-title {
+          font-size: 0.95rem;
+          margin-bottom: 6px;
+        }
+        
+        .confirm-modal-message {
+          font-size: 0.8rem;
+          margin-bottom: 16px;
+        }
+        
+        .confirm-modal-actions {
+          flex-direction: row;
+          gap: 8px;
+        }
+        
+        .confirm-modal-btn {
+          padding: 9px 12px;
+          font-size: 0.82rem;
+        }
+      }
+      
       @keyframes confirmSlideIn {
         from {
           opacity: 0;
@@ -677,6 +895,17 @@
         to {
           opacity: 1;
           transform: translateY(0) scale(1);
+        }
+      }
+      
+      @keyframes confirmSlideUp {
+        from {
+          opacity: 0;
+          transform: translateY(100%);
+        }
+        to {
+          opacity: 1;
+          transform: translateY(0);
         }
       }
       
