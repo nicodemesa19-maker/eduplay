@@ -644,20 +644,53 @@
     <!-- ── Global Confirmation Modal ── -->
     <div id="confirmModal" style="display:none;position:fixed;inset:0;z-index:9999;align-items:center;justify-content:center;">
       <div id="confirmBackdrop" style="position:absolute;inset:0;background:rgba(4,2,10,.75);backdrop-filter:blur(6px);" onclick="closeConfirmModal()"></div>
-      <div style="position:relative;background:linear-gradient(145deg,#0f0c24,#1a1035);border:1px solid rgba(255,255,255,.12);border-radius:20px;padding:36px 32px;max-width:420px;width:90%;text-align:center;box-shadow:0 24px 60px rgba(0,0,0,.6);">
-        <div style="width:60px;height:60px;border-radius:50%;background:rgba(251,191,36,.15);border:1.5px solid rgba(251,191,36,.35);display:flex;align-items:center;justify-content:center;margin:0 auto 18px;">
-          <i class="bi bi-exclamation-triangle-fill" style="font-size:1.6rem;color:#fbbf24;"></i>
+      <div style="position:relative;background:linear-gradient(145deg,#0f0c24,#1a1035);border:1px solid rgba(255,255,255,.12);border-radius:20px;padding:36px 32px;max-width:420px;width:90%;text-align:center;box-shadow:0 24px 60px rgba(0,0,0,.6);animation:confirmSlideIn 0.3s cubic-bezier(0.34,1.56,0.64,1);">
+        <div id="confirmIconWrap" style="width:64px;height:64px;border-radius:50%;background:rgba(59,130,246,.15);border:1.5px solid rgba(59,130,246,.35);display:flex;align-items:center;justify-content:center;margin:0 auto 20px;animation:confirmIconPop 0.4s cubic-bezier(0.34,1.56,0.64,1) 0.1s both;">
+          <i id="confirmIcon" class="bi bi-question-circle-fill" style="font-size:1.8rem;color:#60a5fa;"></i>
         </div>
-        <h5 id="confirmTitle" style="font-family:'Inter',sans-serif;font-weight:800;color:#fff;margin-bottom:8px;font-size:1.1rem;">Confirm Action</h5>
-        <p id="confirmMessage" style="color:rgba(255,255,255,.65);font-size:.9rem;margin-bottom:26px;line-height:1.55;">Are you sure you want to proceed?</p>
-        <div style="display:flex;gap:10px;justify-content:center;">
-          <button onclick="closeConfirmModal()" style="flex:1;max-width:140px;padding:10px 0;border-radius:12px;border:1px solid rgba(255,255,255,.12);background:rgba(255,255,255,.06);color:rgba(255,255,255,.6);font-size:.85rem;font-weight:700;cursor:pointer;transition:background .15s;"
-            onmouseover="this.style.background='rgba(255,255,255,.12)'" onmouseout="this.style.background='rgba(255,255,255,.06)'">Cancel</button>
-          <button id="confirmButton" onclick="confirmModalAction()" style="flex:1;max-width:140px;padding:10px 0;border-radius:12px;border:1px solid rgba(239,68,68,.35);background:rgba(239,68,68,.18);color:#fca5a5;font-size:.85rem;font-weight:700;cursor:pointer;transition:background .15s;"
-            onmouseover="this.style.background='rgba(239,68,68,.32)'" onmouseout="this.style.background='rgba(239,68,68,.18)'"><i class="bi bi-check-circle-fill me-1"></i>Confirm</button>
+        <h5 id="confirmTitle" style="font-family:'Inter',sans-serif;font-weight:800;color:#fff;margin-bottom:10px;font-size:1.15rem;line-height:1.3;">Confirm Action</h5>
+        <p id="confirmMessage" style="color:rgba(255,255,255,.7);font-size:.9rem;margin-bottom:28px;line-height:1.6;padding:0 10px;">Are you sure you want to proceed?</p>
+        <div style="display:flex;gap:12px;justify-content:center;">
+          <button onclick="closeConfirmModal()" style="flex:1;max-width:150px;padding:11px 0;border-radius:12px;border:1px solid rgba(255,255,255,.15);background:rgba(255,255,255,.08);color:rgba(255,255,255,.75);font-size:.88rem;font-weight:700;cursor:pointer;transition:all .2s;font-family:'Inter',sans-serif;"
+            onmouseover="this.style.background='rgba(255,255,255,.15)';this.style.borderColor='rgba(255,255,255,.25)';this.style.color='#fff'" 
+            onmouseout="this.style.background='rgba(255,255,255,.08)';this.style.borderColor='rgba(255,255,255,.15)';this.style.color='rgba(255,255,255,.75)'">
+            <i class="bi bi-x-lg me-1" style="font-size:.8rem;"></i>Cancel
+          </button>
+          <button id="confirmButton" onclick="confirmModalAction()" style="flex:1;max-width:150px;padding:11px 0;border-radius:12px;border:1px solid rgba(59,130,246,.4);background:rgba(59,130,246,.2);color:#60a5fa;font-size:.88rem;font-weight:700;cursor:pointer;transition:all .2s;font-family:'Inter',sans-serif;"
+            onmouseover="this.style.background='rgba(59,130,246,.35)';this.style.borderColor='rgba(59,130,246,.55)';this.style.color='#93c5fd'" 
+            onmouseout="this.style.background='rgba(59,130,246,.2)';this.style.borderColor='rgba(59,130,246,.4)';this.style.color='#60a5fa'">
+            <i id="confirmButtonIcon" class="bi bi-check-circle-fill me-1"></i><span id="confirmButtonText">Confirm</span>
+          </button>
         </div>
       </div>
     </div>
+    
+    <style>
+      @keyframes confirmSlideIn {
+        from {
+          opacity: 0;
+          transform: translateY(-20px) scale(0.95);
+        }
+        to {
+          opacity: 1;
+          transform: translateY(0) scale(1);
+        }
+      }
+      
+      @keyframes confirmIconPop {
+        0% {
+          transform: scale(0);
+          opacity: 0;
+        }
+        50% {
+          transform: scale(1.1);
+        }
+        100% {
+          transform: scale(1);
+          opacity: 1;
+        }
+      }
+    </style>
 
     <!-- ── Logout confirmation modal ── -->
     <div id="logoutModal" style="display:none;position:fixed;inset:0;z-index:9999;align-items:center;justify-content:center;">
@@ -763,10 +796,130 @@
     // Global confirmation modal
     let confirmModalCallback = null;
     
-    function showConfirmModal(message, title = 'Confirm Action') {
+    function showConfirmModal(message, title = 'Confirm Action', options = {}) {
         return new Promise((resolve) => {
+            // Determine modal type (default, danger, warning, success, info)
+            const type = options.type || 'default';
+            
+            // Icon configurations for different types
+            const typeConfig = {
+                'danger': {
+                    icon: 'bi-exclamation-octagon-fill',
+                    iconColor: '#f87171',
+                    bgColor: 'rgba(239,68,68,.15)',
+                    borderColor: 'rgba(239,68,68,.35)',
+                    btnBg: 'rgba(239,68,68,.2)',
+                    btnBorder: 'rgba(239,68,68,.4)',
+                    btnColor: '#fca5a5',
+                    btnHoverBg: 'rgba(239,68,68,.35)',
+                    btnHoverBorder: 'rgba(239,68,68,.55)',
+                    btnHoverColor: '#fecaca',
+                    btnText: 'Confirm',
+                    btnIcon: 'bi-trash-fill'
+                },
+                'warning': {
+                    icon: 'bi-exclamation-triangle-fill',
+                    iconColor: '#fbbf24',
+                    bgColor: 'rgba(251,191,36,.15)',
+                    borderColor: 'rgba(251,191,36,.35)',
+                    btnBg: 'rgba(251,191,36,.2)',
+                    btnBorder: 'rgba(251,191,36,.4)',
+                    btnColor: '#fbbf24',
+                    btnHoverBg: 'rgba(251,191,36,.35)',
+                    btnHoverBorder: 'rgba(251,191,36,.55)',
+                    btnHoverColor: '#fcd34d',
+                    btnText: 'Proceed',
+                    btnIcon: 'bi-exclamation-triangle-fill'
+                },
+                'success': {
+                    icon: 'bi-check-circle-fill',
+                    iconColor: '#4ade80',
+                    bgColor: 'rgba(34,197,94,.15)',
+                    borderColor: 'rgba(34,197,94,.35)',
+                    btnBg: 'rgba(34,197,94,.2)',
+                    btnBorder: 'rgba(34,197,94,.4)',
+                    btnColor: '#4ade80',
+                    btnHoverBg: 'rgba(34,197,94,.35)',
+                    btnHoverBorder: 'rgba(34,197,94,.55)',
+                    btnHoverColor: '#86efac',
+                    btnText: 'Confirm',
+                    btnIcon: 'bi-check-circle-fill'
+                },
+                'info': {
+                    icon: 'bi-info-circle-fill',
+                    iconColor: '#60a5fa',
+                    bgColor: 'rgba(59,130,246,.15)',
+                    borderColor: 'rgba(59,130,246,.35)',
+                    btnBg: 'rgba(59,130,246,.2)',
+                    btnBorder: 'rgba(59,130,246,.4)',
+                    btnColor: '#60a5fa',
+                    btnHoverBg: 'rgba(59,130,246,.35)',
+                    btnHoverBorder: 'rgba(59,130,246,.55)',
+                    btnHoverColor: '#93c5fd',
+                    btnText: 'Confirm',
+                    btnIcon: 'bi-info-circle-fill'
+                },
+                'default': {
+                    icon: 'bi-question-circle-fill',
+                    iconColor: '#60a5fa',
+                    bgColor: 'rgba(59,130,246,.15)',
+                    borderColor: 'rgba(59,130,246,.35)',
+                    btnBg: 'rgba(59,130,246,.2)',
+                    btnBorder: 'rgba(59,130,246,.4)',
+                    btnColor: '#60a5fa',
+                    btnHoverBg: 'rgba(59,130,246,.35)',
+                    btnHoverBorder: 'rgba(59,130,246,.55)',
+                    btnHoverColor: '#93c5fd',
+                    btnText: 'Confirm',
+                    btnIcon: 'bi-check-circle-fill'
+                }
+            };
+            
+            const config = typeConfig[type] || typeConfig['default'];
+            
+            // Update modal content
             document.getElementById('confirmTitle').textContent = title;
             document.getElementById('confirmMessage').textContent = message;
+            
+            // Update icon
+            const iconWrap = document.getElementById('confirmIconWrap');
+            const icon = document.getElementById('confirmIcon');
+            iconWrap.style.background = config.bgColor;
+            iconWrap.style.borderColor = config.borderColor;
+            icon.className = `bi ${config.icon}`;
+            icon.style.color = config.iconColor;
+            
+            // Update button
+            const btn = document.getElementById('confirmButton');
+            const btnIcon = document.getElementById('confirmButtonIcon');
+            const btnText = document.getElementById('confirmButtonText');
+            
+            btn.style.background = config.btnBg;
+            btn.style.borderColor = config.btnBorder;
+            btn.style.color = config.btnColor;
+            btn.setAttribute('data-hover-bg', config.btnHoverBg);
+            btn.setAttribute('data-hover-border', config.btnHoverBorder);
+            btn.setAttribute('data-hover-color', config.btnHoverColor);
+            btn.setAttribute('data-normal-bg', config.btnBg);
+            btn.setAttribute('data-normal-border', config.btnBorder);
+            btn.setAttribute('data-normal-color', config.btnColor);
+            
+            btnIcon.className = `bi ${config.btnIcon} me-1`;
+            btnText.textContent = options.confirmText || config.btnText;
+            
+            // Update hover handlers
+            btn.onmouseover = function() {
+                this.style.background = this.getAttribute('data-hover-bg');
+                this.style.borderColor = this.getAttribute('data-hover-border');
+                this.style.color = this.getAttribute('data-hover-color');
+            };
+            btn.onmouseout = function() {
+                this.style.background = this.getAttribute('data-normal-bg');
+                this.style.borderColor = this.getAttribute('data-normal-border');
+                this.style.color = this.getAttribute('data-normal-color');
+            };
+            
+            // Show modal
             document.getElementById('confirmModal').style.display = 'flex';
             
             // Store the callback
@@ -791,8 +944,8 @@
     }
     
     // Override native confirm for forms with onsubmit
-    window.confirmAction = function(message, title) {
-        return showConfirmModal(message, title || 'Confirm Action');
+    window.confirmAction = function(message, title, options) {
+        return showConfirmModal(message, title || 'Confirm Action', options || {});
     };
 
     // ── Universal In-Game Navigation Exit Confirmation Coordinator ──

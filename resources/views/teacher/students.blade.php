@@ -519,7 +519,8 @@ if (filterNameInput) {
 async function confirmResetPassword(name, id) {
   const result = await confirmAction(
     `Reset password for ${name} back to their ID number?`, 
-    'Reset Password'
+    'Reset Password',
+    { type: 'warning', confirmText: 'Reset' }
   );
   if (result) {
     document.getElementById('reset-' + id).submit();
@@ -532,7 +533,14 @@ async function confirmDeactivateStudent(name, id, isActive) {
     ? `Deactivate ${name}'s account? They won't be able to log in until reactivated.`
     : `Activate ${name}'s account? They will be able to log in again.`;
   
-  const result = await confirmAction(message, action + ' Student');
+  const result = await confirmAction(
+    message, 
+    action + ' Student',
+    { 
+      type: isActive === 'true' ? 'warning' : 'success',
+      confirmText: action
+    }
+  );
   if (result) {
     document.getElementById('deactivate-' + id).submit();
   }
@@ -541,7 +549,8 @@ async function confirmDeactivateStudent(name, id, isActive) {
 async function confirmArchiveStudent(name, id) {
   const result = await confirmAction(
     `Archive ${name}'s account? They will be moved to archived students and can be restored later.`, 
-    'Archive Student'
+    'Archive Student',
+    { type: 'danger', confirmText: 'Archive' }
   );
   if (result) {
     document.getElementById('archive-' + id).submit();
