@@ -200,187 +200,278 @@
             border-color: #1a4d5c;
         }
         
-        /* Responsive Notification Dropdown */
-        .notif-dropdown-responsive {
-            width: 380px;
-            max-height: 500px;
+        /* Active page state for notification bell */
+        .notif-bell.active-page {
+            opacity: 0.6;
+            cursor: not-allowed;
+            pointer-events: none;
+            background: rgba(0, 229, 255, 0.15);
+            border-color: rgba(0, 229, 255, 0.3);
+        }
+        
+        .notif-bell.active-page:hover {
+            transform: none;
+            background: rgba(0, 229, 255, 0.15);
+        }
+        
+        /* Desktop/Mobile notification bell toggle */
+        .notif-bell-mobile {
+            display: none;
+        }
+        
+        .notif-bell-desktop {
+            display: flex;
+        }
+        
+        @media (max-width: 576px) {
+            .notif-bell-mobile {
+                display: flex;
+                align-items: center;
+                justify-content: center;
+                text-decoration: none;
+            }
+            
+            .notif-bell-desktop {
+                display: none;
+            }
+            
+            /* Hide dropdown on mobile since we're using direct link */
+            .notif-dropdown-responsive {
+                display: none !important;
+            }
+        }
+        
+        /* Dropdown parent positioning */
+        .dropdown {
+            position: relative;
+        }
+        
+        /* Override Bootstrap dropdown positioning */
+        .dropdown-menu.dropdown-menu-end.notif-dropdown-responsive,
+        #notificationDropdownMenu.notif-dropdown-responsive {
+            right: 0 !important;
+            left: auto !important;
+            transform: none !important;
+            inset: auto !important;
+        }
+        
+        /* Professional Notification Dropdown - Teachers & Admins (Default: Dark Mode) */
+        .notif-dropdown-responsive,
+        #notificationDropdownMenu {
+            width: 400px;
+            max-height: 520px;
             overflow: hidden;
-            border-radius: 16px;
-            border: 2px solid #1a4d5c;
-            box-shadow: 0 12px 48px rgba(0,0,0,0.5), 0 0 30px rgba(0,229,255,0.15);
+            border-radius: 12px;
+            border: 1px solid rgba(148, 163, 184, 0.1);
+            box-shadow: 0 10px 40px rgba(0, 0, 0, 0.5), 
+                        0 2px 8px rgba(0, 0, 0, 0.3);
             padding: 0;
             display: none;
-            background: #0a1628;
+            background: #1e293b;
             flex-direction: column;
-            position: absolute;
-            right: 0;
-            top: 100%;
-            margin-top: 8px;
+            position: absolute !important;
+            right: 0 !important;
+            left: auto !important;
+            top: calc(100% + 8px) !important;
+            margin: 0 !important;
+            transform: translateX(0) !important;
             z-index: 1000;
         }
         
+        /* Light mode override */
+        [data-bs-theme="light"] .notif-dropdown-responsive,
+        [data-bs-theme="light"] #notificationDropdownMenu {
+            background: #ffffff;
+            border-color: rgba(99, 102, 241, 0.15);
+            box-shadow: 0 10px 40px rgba(0, 0, 0, 0.15), 
+                        0 2px 8px rgba(0, 0, 0, 0.1);
+        }
+        
+        /* Remove decorative arrow */
+        .notif-dropdown-responsive::before {
+            display: none;
+        }
+        
         .notif-dropdown-header {
-            padding: 16px 20px;
-            border-bottom: 2px solid #1a4d5c;
-            background: linear-gradient(135deg, #0d2838, #1a1f3a);
+            padding: 16px 20px !important;
+            border-bottom: 1px solid rgba(51, 65, 85, 1) !important;
+            background: #0f172a !important;
             flex-shrink: 0;
+            position: relative;
+        }
+        
+        [data-bs-theme="light"] .notif-dropdown-header {
+            background: #f8fafc !important;
+            border-bottom-color: rgba(226, 232, 240, 1) !important;
+        }
+        
+        .notif-dropdown-header::after {
+            display: none;
         }
         
         .notif-dropdown-title {
-            color: #ffffff;
-            font-size: 15px;
+            color: #f1f5f9 !important;
+            font-size: 15px !important;
+            font-weight: 600 !important;
+            letter-spacing: -0.01em;
+        }
+        
+        [data-bs-theme="light"] .notif-dropdown-title {
+            color: #0f172a !important;
+        }
+        
+        .notif-dropdown-title i {
+            color: #818cf8 !important;
+            font-size: 16px;
+        }
+        
+        [data-bs-theme="light"] .notif-dropdown-title i {
+            color: #6366f1 !important;
         }
         
         .notif-view-all-btn {
-            background: linear-gradient(135deg, #00E5FF, #B026FF);
-            color: #ffffff;
-            border: none;
-            padding: 5px 14px;
-            border-radius: 8px;
-            font-size: 12px;
-            font-weight: 700;
-            text-decoration: none;
-            box-shadow: 0 2px 8px rgba(0,229,255,0.4);
-            transition: all 0.2s;
+            background: #6366f1 !important;
+            color: #ffffff !important;
+            border: none !important;
+            padding: 6px 14px !important;
+            border-radius: 8px !important;
+            font-size: 12px !important;
+            font-weight: 600 !important;
+            text-decoration: none !important;
+            box-shadow: 0 1px 3px rgba(99, 102, 241, 0.3) !important;
+            transition: all 0.2s ease !important;
+            position: relative;
+            overflow: hidden;
+        }
+        
+        .notif-view-all-btn::before {
+            display: none;
         }
         
         .notif-view-all-btn:hover {
-            transform: translateY(-2px);
-            box-shadow: 0 4px 12px rgba(0,229,255,0.6);
-            color: #ffffff;
+            background: #4f46e5 !important;
+            transform: translateY(-1px);
+            box-shadow: 0 4px 12px rgba(99, 102, 241, 0.4) !important;
+            color: #ffffff !important;
+        }
+        
+        .notif-view-all-btn:active {
+            transform: translateY(0);
         }
         
         .notif-dropdown-body {
             flex: 1;
             overflow-y: auto;
-            background: #0a1628;
+            background: #1e293b !important;
             min-height: 0;
+            padding: 4px 0;
+        }
+        
+        [data-bs-theme="light"] .notif-dropdown-body {
+            background: #ffffff !important;
+        }
+        
+        /* Professional scrollbar (Dark mode) */
+        .notif-dropdown-body::-webkit-scrollbar {
+            width: 6px;
+        }
+        
+        .notif-dropdown-body::-webkit-scrollbar-track {
+            background: rgba(51, 65, 85, 0.5);
+            border-radius: 10px;
+            margin: 4px 0;
+        }
+        
+        [data-bs-theme="light"] .notif-dropdown-body::-webkit-scrollbar-track {
+            background: rgba(226, 232, 240, 0.5);
+        }
+        
+        .notif-dropdown-body::-webkit-scrollbar-thumb {
+            background: #475569;
+            border-radius: 10px;
+            transition: background 0.3s;
+        }
+        
+        [data-bs-theme="light"] .notif-dropdown-body::-webkit-scrollbar-thumb {
+            background: #cbd5e1;
+        }
+        
+        .notif-dropdown-body::-webkit-scrollbar-thumb:hover {
+            background: #64748b;
+        }
+        
+        [data-bs-theme="light"] .notif-dropdown-body::-webkit-scrollbar-thumb:hover {
+            background: #94a3b8;
         }
         
         .notif-dropdown-footer {
-            padding: 12px 20px;
-            border-top: 2px solid #1a4d5c;
-            background: #0d1d2e;
+            padding: 12px 20px !important;
+            border-top: 1px solid rgba(51, 65, 85, 1) !important;
+            background: #0f172a !important;
             text-align: center;
             flex-shrink: 0;
         }
         
+        [data-bs-theme="light"] .notif-dropdown-footer {
+            background: #f8fafc !important;
+            border-top-color: rgba(226, 232, 240, 1) !important;
+        }
+        
         .notif-mark-read-btn {
-            background: #0d2838;
-            border: 2px solid #00E5FF;
-            color: #00E5FF;
-            padding: 8px 12px;
-            border-radius: 8px;
-            font-size: 12px;
-            font-weight: 700;
-            transition: all 0.2s;
+            background: #334155 !important;
+            border: 1px solid #475569 !important;
+            color: #cbd5e1 !important;
+            padding: 8px 16px !important;
+            border-radius: 8px !important;
+            font-size: 13px !important;
+            font-weight: 500 !important;
+            transition: all 0.2s ease;
+            position: relative;
+            overflow: visible;
+        }
+        
+        [data-bs-theme="light"] .notif-mark-read-btn {
+            background: #ffffff !important;
+            border-color: #e2e8f0 !important;
+            color: #475569 !important;
+        }
+        
+        .notif-mark-read-btn::before {
+            display: none;
         }
         
         .notif-mark-read-btn:hover {
-            background: linear-gradient(135deg, #00E5FF, #0a7a8f);
-            color: #ffffff;
-            border-color: #00E5FF;
+            background: #475569 !important;
+            border-color: #64748b !important;
+            color: #f1f5f9 !important;
+            transform: translateY(-1px);
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.3) !important;
         }
         
-        /* Mobile Responsive - Notification Dropdown */
-        @media (max-width: 576px) {
-            .notif-dropdown-responsive {
-                position: fixed;
-                right: 8px;
-                left: 8px;
-                top: auto;
-                bottom: 0;
-                width: auto;
-                max-width: 100%;
-                max-height: 70vh;
-                margin-top: 0;
-                border-radius: 20px 20px 0 0;
-                animation: notifSlideUp 0.3s cubic-bezier(0.34, 1.56, 0.64, 1);
-            }
-            
-            .notif-dropdown-header {
-                padding: 14px 16px;
-            }
-            
-            .notif-dropdown-title {
-                font-size: 14px;
-            }
-            
-            .notif-view-all-btn {
-                padding: 4px 12px;
-                font-size: 11px;
-            }
-            
-            .notif-dropdown-body {
-                max-height: calc(70vh - 120px);
-            }
-            
-            .notif-dropdown-footer {
-                padding: 10px 16px;
-            }
-            
-            .notif-mark-read-btn {
-                padding: 10px 12px;
-                font-size: 13px;
-            }
+        [data-bs-theme="light"] .notif-mark-read-btn:hover {
+            background: #f1f5f9 !important;
+            border-color: #cbd5e1 !important;
+            color: #1e293b !important;
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1) !important;
         }
         
-        /* Extra small mobile devices */
-        @media (max-width: 375px) {
-            .notif-dropdown-responsive {
-                right: 4px;
-                left: 4px;
-                max-height: 75vh;
-            }
-            
-            .notif-dropdown-header {
-                padding: 12px 14px;
-            }
-            
-            .notif-dropdown-title {
-                font-size: 13px;
-            }
-            
-            .notif-view-all-btn {
-                padding: 3px 10px;
-                font-size: 10px;
-            }
+        .notif-mark-read-btn:active {
+            transform: translateY(0);
         }
         
-        /* Landscape mobile */
-        @media (max-height: 500px) and (orientation: landscape) {
-            .notif-dropdown-responsive {
-                max-height: 85vh;
-                top: 50%;
-                bottom: auto;
-                transform: translateY(-50%);
-                border-radius: 16px;
-            }
-            
-            .notif-dropdown-header {
-                padding: 10px 16px;
-            }
-            
-            .notif-dropdown-title {
-                font-size: 13px;
-            }
-            
-            .notif-dropdown-body {
-                max-height: calc(85vh - 100px);
-            }
-            
-            .notif-dropdown-footer {
-                padding: 8px 16px;
-            }
+        .notif-mark-read-btn i {
+            position: relative;
+            z-index: 1;
+            color: inherit !important;
+            margin-right: 6px;
         }
         
-        /* Tablet - Adjust positioning */
-        @media (min-width: 577px) and (max-width: 768px) {
-            .notif-dropdown-responsive {
-                width: 340px;
-                max-height: 450px;
-            }
+        .notif-mark-read-btn span {
+            position: relative;
+            z-index: 1;
+            color: inherit !important;
         }
+        
         
         @keyframes notifSlideUp {
             from {
@@ -391,6 +482,55 @@
                 opacity: 1;
                 transform: translateY(0);
             }
+        }
+        
+        /* Student-specific playful theme override */
+        body.student-view .notif-dropdown-responsive,
+        body.student-view #notificationDropdownMenu {
+            border-radius: 20px;
+            border-color: rgba(0, 229, 255, 0.2);
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.6), 
+                        0 0 40px rgba(0, 229, 255, 0.1);
+            background: linear-gradient(145deg, #0a1628 0%, #0d1d2e 100%) !important;
+        }
+        
+        body.student-view .notif-dropdown-header {
+            background: linear-gradient(135deg, #0d2838 0%, #1a1f3a 100%) !important;
+            border-bottom-color: rgba(0, 229, 255, 0.15) !important;
+        }
+        
+        body.student-view .notif-dropdown-title {
+            color: #ffffff !important;
+            font-weight: 700 !important;
+        }
+        
+        body.student-view .notif-dropdown-title i {
+            color: #00E5FF !important;
+        }
+        
+        body.student-view .notif-view-all-btn {
+            background: linear-gradient(135deg, #00E5FF 0%, #00a8cc 100%) !important;
+            box-shadow: 0 4px 12px rgba(0, 229, 255, 0.3) !important;
+        }
+        
+        body.student-view .notif-dropdown-body {
+            background: #0a1628 !important;
+        }
+        
+        body.student-view .notif-dropdown-footer {
+            background: linear-gradient(135deg, #0d1d2e 0%, #0a1628 100%) !important;
+            border-top-color: rgba(0, 229, 255, 0.15) !important;
+        }
+        
+        body.student-view .notif-mark-read-btn {
+            background: rgba(0, 229, 255, 0.1) !important;
+            border-color: rgba(0, 229, 255, 0.3) !important;
+            color: #00E5FF !important;
+        }
+        
+        body.student-view .notif-mark-read-btn:hover {
+            background: rgba(0, 229, 255, 0.2) !important;
+            border-color: rgba(0, 229, 255, 0.5) !important;
         }
         
         .notif-item.unread {
@@ -728,7 +868,7 @@
     </style>
     @stack('styles')
 </head>
-<body>
+<body class="@if(Auth::check() && Auth::user()->role === 'student') student-view @elseif(Auth::check() && Auth::user()->role === 'teacher') teacher-view @elseif(Auth::check() && Auth::user()->role === 'admin') admin-view @endif">
 
     @php
         $hideNav = View::hasSection('hide-nav') || request()->routeIs('student.play') || request()->is('student/play*') || request()->is('games/*');
@@ -753,14 +893,42 @@
                     <span id="globalThemeText" class="d-none d-sm-inline">Dark</span>
                 </button>
 
-                <!-- Notification Bell Dropdown -->
+                <!-- Notification Bell - Link on Mobile, Dropdown on Desktop -->
                 <div class="dropdown">
-                    <button class="notif-bell" id="notificationDropdown" type="button" title="Notifications">
+                    @php
+                        $isNotificationPage = request()->routeIs('notifications.index');
+                    @endphp
+                    
+                    <!-- Desktop: Button with dropdown -->
+                    <button class="notif-bell notif-bell-desktop {{ $isNotificationPage ? 'active-page' : '' }}" 
+                            id="notificationDropdown" 
+                            type="button" 
+                            title="Notifications"
+                            @if($isNotificationPage) disabled @endif>
                         <i class="bi bi-bell-fill"></i>
                         @if(Auth::user()->unreadNotificationsCount() > 0)
                             <span class="notif-badge" id="notifBadgeCount">{{ Auth::user()->unreadNotificationsCount() }}</span>
                         @endif
                     </button>
+                    
+                    <!-- Mobile: Direct link to notifications page -->
+                    @if($isNotificationPage)
+                        <span class="notif-bell notif-bell-mobile active-page" title="Notifications">
+                            <i class="bi bi-bell-fill"></i>
+                            @if(Auth::user()->unreadNotificationsCount() > 0)
+                                <span class="notif-badge">{{ Auth::user()->unreadNotificationsCount() }}</span>
+                            @endif
+                        </span>
+                    @else
+                        <a href="{{ route('notifications.index') }}" class="notif-bell notif-bell-mobile" title="Notifications">
+                            <i class="bi bi-bell-fill"></i>
+                            @if(Auth::user()->unreadNotificationsCount() > 0)
+                                <span class="notif-badge">{{ Auth::user()->unreadNotificationsCount() }}</span>
+                            @endif
+                        </a>
+                    @endif
+                    
+                    <!-- Dropdown menu (desktop only) -->
                     <div class="dropdown-menu dropdown-menu-end notif-dropdown-responsive" id="notificationDropdownMenu" aria-labelledby="notificationDropdown">
                         <div class="notif-dropdown-header">
                             <div class="d-flex align-items-center justify-content-between">
