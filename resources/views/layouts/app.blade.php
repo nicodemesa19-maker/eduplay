@@ -199,6 +199,200 @@
             background: #0a1628;
             border-color: #1a4d5c;
         }
+        
+        /* Responsive Notification Dropdown */
+        .notif-dropdown-responsive {
+            width: 380px;
+            max-height: 500px;
+            overflow: hidden;
+            border-radius: 16px;
+            border: 2px solid #1a4d5c;
+            box-shadow: 0 12px 48px rgba(0,0,0,0.5), 0 0 30px rgba(0,229,255,0.15);
+            padding: 0;
+            display: none;
+            background: #0a1628;
+            flex-direction: column;
+            position: absolute;
+            right: 0;
+            top: 100%;
+            margin-top: 8px;
+            z-index: 1000;
+        }
+        
+        .notif-dropdown-header {
+            padding: 16px 20px;
+            border-bottom: 2px solid #1a4d5c;
+            background: linear-gradient(135deg, #0d2838, #1a1f3a);
+            flex-shrink: 0;
+        }
+        
+        .notif-dropdown-title {
+            color: #ffffff;
+            font-size: 15px;
+        }
+        
+        .notif-view-all-btn {
+            background: linear-gradient(135deg, #00E5FF, #B026FF);
+            color: #ffffff;
+            border: none;
+            padding: 5px 14px;
+            border-radius: 8px;
+            font-size: 12px;
+            font-weight: 700;
+            text-decoration: none;
+            box-shadow: 0 2px 8px rgba(0,229,255,0.4);
+            transition: all 0.2s;
+        }
+        
+        .notif-view-all-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 4px 12px rgba(0,229,255,0.6);
+            color: #ffffff;
+        }
+        
+        .notif-dropdown-body {
+            flex: 1;
+            overflow-y: auto;
+            background: #0a1628;
+            min-height: 0;
+        }
+        
+        .notif-dropdown-footer {
+            padding: 12px 20px;
+            border-top: 2px solid #1a4d5c;
+            background: #0d1d2e;
+            text-align: center;
+            flex-shrink: 0;
+        }
+        
+        .notif-mark-read-btn {
+            background: #0d2838;
+            border: 2px solid #00E5FF;
+            color: #00E5FF;
+            padding: 8px 12px;
+            border-radius: 8px;
+            font-size: 12px;
+            font-weight: 700;
+            transition: all 0.2s;
+        }
+        
+        .notif-mark-read-btn:hover {
+            background: linear-gradient(135deg, #00E5FF, #0a7a8f);
+            color: #ffffff;
+            border-color: #00E5FF;
+        }
+        
+        /* Mobile Responsive - Notification Dropdown */
+        @media (max-width: 576px) {
+            .notif-dropdown-responsive {
+                position: fixed;
+                right: 8px;
+                left: 8px;
+                top: auto;
+                bottom: 0;
+                width: auto;
+                max-width: 100%;
+                max-height: 70vh;
+                margin-top: 0;
+                border-radius: 20px 20px 0 0;
+                animation: notifSlideUp 0.3s cubic-bezier(0.34, 1.56, 0.64, 1);
+            }
+            
+            .notif-dropdown-header {
+                padding: 14px 16px;
+            }
+            
+            .notif-dropdown-title {
+                font-size: 14px;
+            }
+            
+            .notif-view-all-btn {
+                padding: 4px 12px;
+                font-size: 11px;
+            }
+            
+            .notif-dropdown-body {
+                max-height: calc(70vh - 120px);
+            }
+            
+            .notif-dropdown-footer {
+                padding: 10px 16px;
+            }
+            
+            .notif-mark-read-btn {
+                padding: 10px 12px;
+                font-size: 13px;
+            }
+        }
+        
+        /* Extra small mobile devices */
+        @media (max-width: 375px) {
+            .notif-dropdown-responsive {
+                right: 4px;
+                left: 4px;
+                max-height: 75vh;
+            }
+            
+            .notif-dropdown-header {
+                padding: 12px 14px;
+            }
+            
+            .notif-dropdown-title {
+                font-size: 13px;
+            }
+            
+            .notif-view-all-btn {
+                padding: 3px 10px;
+                font-size: 10px;
+            }
+        }
+        
+        /* Landscape mobile */
+        @media (max-height: 500px) and (orientation: landscape) {
+            .notif-dropdown-responsive {
+                max-height: 85vh;
+                top: 50%;
+                bottom: auto;
+                transform: translateY(-50%);
+                border-radius: 16px;
+            }
+            
+            .notif-dropdown-header {
+                padding: 10px 16px;
+            }
+            
+            .notif-dropdown-title {
+                font-size: 13px;
+            }
+            
+            .notif-dropdown-body {
+                max-height: calc(85vh - 100px);
+            }
+            
+            .notif-dropdown-footer {
+                padding: 8px 16px;
+            }
+        }
+        
+        /* Tablet - Adjust positioning */
+        @media (min-width: 577px) and (max-width: 768px) {
+            .notif-dropdown-responsive {
+                width: 340px;
+                max-height: 450px;
+            }
+        }
+        
+        @keyframes notifSlideUp {
+            from {
+                opacity: 0;
+                transform: translateY(100%);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+        
         .notif-item.unread {
             background: linear-gradient(135deg, #0d2f3f, #1a2545);
             border-left: 3px solid #00E5FF;
@@ -567,18 +761,18 @@
                             <span class="notif-badge" id="notifBadgeCount">{{ Auth::user()->unreadNotificationsCount() }}</span>
                         @endif
                     </button>
-                    <div class="dropdown-menu dropdown-menu-end" id="notificationDropdownMenu" aria-labelledby="notificationDropdown" style="width:380px;max-height:500px;overflow:hidden;border-radius:16px;border:2px solid #1a4d5c;box-shadow:0 12px 48px rgba(0,0,0,0.5), 0 0 30px rgba(0,229,255,0.15);padding:0;display:none;background:#0a1628;flex-direction:column;">
-                        <div style="padding:16px 20px;border-bottom:2px solid #1a4d5c;background:linear-gradient(135deg, #0d2838, #1a1f3a);flex-shrink:0;">
+                    <div class="dropdown-menu dropdown-menu-end notif-dropdown-responsive" id="notificationDropdownMenu" aria-labelledby="notificationDropdown">
+                        <div class="notif-dropdown-header">
                             <div class="d-flex align-items-center justify-content-between">
-                                <h6 class="mb-0 fw-bold" style="color:#ffffff;font-size:15px;">
+                                <h6 class="mb-0 fw-bold notif-dropdown-title">
                                     <i class="bi bi-bell-fill me-2" style="color:#00E5FF;"></i>Notifications
                                 </h6>
-                                <a href="{{ route('notifications.index') }}" class="btn btn-sm" style="background:linear-gradient(135deg, #00E5FF, #B026FF);color:#ffffff;border:none;padding:5px 14px;border-radius:8px;font-size:12px;font-weight:700;text-decoration:none;box-shadow:0 2px 8px rgba(0,229,255,0.4);">
+                                <a href="{{ route('notifications.index') }}" class="btn btn-sm notif-view-all-btn">
                                     View All
                                 </a>
                             </div>
                         </div>
-                        <div id="notificationDropdownContent" style="flex:1;overflow-y:auto;background:#0a1628;min-height:0;">
+                        <div id="notificationDropdownContent" class="notif-dropdown-body">
                             <div class="text-center py-4" style="color:#8b9bb8;">
                                 <div class="spinner-border spinner-border-sm" role="status" style="color:#00E5FF;">
                                     <span class="visually-hidden">Loading...</span>
@@ -586,8 +780,8 @@
                                 <p class="mb-0 mt-2" style="font-size:13px;color:#8b9bb8;">Loading notifications...</p>
                             </div>
                         </div>
-                        <div style="padding:12px 20px;border-top:2px solid #1a4d5c;background:#0d1d2e;text-align:center;flex-shrink:0;">
-                            <button onclick="markAllNotificationsRead()" class="btn btn-sm w-100" style="background:#0d2838;border:2px solid #00E5FF;color:#00E5FF;padding:8px 12px;border-radius:8px;font-size:12px;font-weight:700;transition:all 0.2s;" onmouseover="this.style.background='linear-gradient(135deg, #00E5FF, #0a7a8f)';this.style.color='#ffffff';this.style.borderColor='#00E5FF'" onmouseout="this.style.background='#0d2838';this.style.color='#00E5FF';this.style.borderColor='#00E5FF'">
+                        <div class="notif-dropdown-footer">
+                            <button onclick="markAllNotificationsRead()" class="btn btn-sm w-100 notif-mark-read-btn">
                                 <i class="bi bi-check-all me-1"></i>Mark All as Read
                             </button>
                         </div>
