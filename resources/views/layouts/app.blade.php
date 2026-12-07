@@ -1358,17 +1358,6 @@
         }
     }
     
-    /**
-     * Confirmation dialog helper function
-     * Returns a Promise that resolves to true if confirmed, false if cancelled
-     */
-    window.confirmAction = function(message, title = 'Confirm Action') {
-        return new Promise((resolve) => {
-            // Use native confirm as fallback (you can replace with a custom modal later)
-            const result = confirm(title + '\n\n' + message);
-            resolve(result);
-        });
-    };
     </script>
     @stack('scripts')
 </body>
