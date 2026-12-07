@@ -333,16 +333,16 @@ select.inp { padding-right: 26px; background-image: linear-gradient(45deg, trans
               </td>
               <td class="text-end">
                 <div class="d-inline-flex gap-2">
-                  <button class="btn-action" style="background:var(--accent-wash);border:1px solid rgba(91,124,250,.2);color:var(--accent);" onclick="openUpdateModal({{ $st->id }}, '{{ $st->first_name }}', '{{ $st->middle_name }}', '{{ $st->last_name }}', '{{ $st->username }}', '{{ $st->student_id_number }}', {{ $st->grade_level }}, {{ $st->classrooms->first()->id ?? 'null' }})">
+                  <button class="btn-action" style="background:var(--accent-wash);border:1px solid rgba(91,124,250,.2);color:var(--accent);" onclick="openUpdateModal({{ $st->id }}, '{{ addslashes($st->first_name) }}', '{{ addslashes($st->middle_name ?? '') }}', '{{ addslashes($st->last_name) }}', '{{ addslashes($st->username) }}', '{{ addslashes($st->student_id_number) }}', {{ $st->grade_level }})">
                     <i class="bi bi-pencil-fill"></i> Edit
                   </button>
-                  <button type="button" class="btn-action" style="background:rgba(217,154,61,.12);border:1px solid rgba(217,154,61,.28);color:#d99a3d;" onclick="confirmResetPassword('{{ $st->name }}', {{ $st->id }})">
+                  <button type="button" class="btn-action" style="background:rgba(217,154,61,.12);border:1px solid rgba(217,154,61,.28);color:#d99a3d;" onclick="confirmResetPassword('{{ addslashes($st->name) }}', {{ $st->id }})">
                     <i class="bi bi-arrow-counterclockwise"></i> Reset PW
                   </button>
-                  <button type="button" class="btn-action" style="background:rgba(234,179,8,.12);border:1px solid rgba(234,179,8,.28);color:#eab308;" onclick="confirmDeactivateStudent('{{ $st->name }}', {{ $st->id }}, {{ $st->is_active ? 'true' : 'false' }})">
+                  <button type="button" class="btn-action" style="background:rgba(234,179,8,.12);border:1px solid rgba(234,179,8,.28);color:#eab308;" onclick="confirmDeactivateStudent('{{ addslashes($st->name) }}', {{ $st->id }}, '{{ $st->is_active ? 'true' : 'false' }}')">
                     <i class="bi bi-{{ $st->is_active ? 'slash-circle' : 'check-circle' }}-fill"></i> {{ $st->is_active ? 'Deactivate' : 'Activate' }}
                   </button>
-                  <button class="btn-action" style="background:rgba(147,112,219,.12);border:1px solid rgba(147,112,219,.28);color:#9370db;" onclick="confirmArchiveStudent('{{ $st->name }}', {{ $st->id }})">
+                  <button class="btn-action" style="background:rgba(147,112,219,.12);border:1px solid rgba(147,112,219,.28);color:#9370db;" onclick="confirmArchiveStudent('{{ addslashes($st->name) }}', {{ $st->id }})">
                     <i class="bi bi-archive-fill"></i> Archive
                   </button>
                   <form id="reset-{{ $st->id }}" action="{{ route('teacher.reset-student-password', $st->id) }}" method="POST" style="display:none;">
@@ -438,7 +438,7 @@ select.inp { padding-right: 26px; background-image: linear-gradient(45deg, trans
 function openUpdateModal(studentId, firstName, middleName, lastName, username, studentIdNumber, gradeLevel) {
     // Set the form action URL
     const form = document.getElementById('updateStudentForm');
-    form.action = '{{ route("teacher.update-student", ":id") }}'.replace(':id', studentId);
+    form.action = '/teacher/students/' + studentId;
     
     // Populate the form fields
     document.getElementById('update_first_name').value = firstName || '';
@@ -446,7 +446,7 @@ function openUpdateModal(studentId, firstName, middleName, lastName, username, s
     document.getElementById('update_last_name').value = lastName || '';
     document.getElementById('update_username').value = username || '';
     document.getElementById('update_student_id_number').value = studentIdNumber || '';
-    document.getElementById('update_grade_level').value = gradeLevel || 1;
+    document.getElementById('update_grade_level').value = gradeLevel || 4;
     
     // Show the modal
     const modal = new bootstrap.Modal(document.getElementById('updateStudentModal'));
@@ -511,28 +511,24 @@ if (filterNameInput) {
 }
 </script>
 
-{{-- Confirmation Modal - Use functions from layouts/app.blade.php --}}
+{{-- Confirmation Scripts --}}
 <script>
 // Action handlers for student management
-// Note: confirmAction, showConfirmModal, closeConfirmModal are defined in layouts/app.blade.php
-
-async function confirmDeleteStudent(name, id) {
-  const result = await confirmAction(`Delete student account for ${name}?`, 'Delete Student');
-  if (result) {
-    document.getElementById('delete-' + id).submit();
-  }
-}
+// Note: confirmAction is defined in layouts/app.blade.php
 
 async function confirmResetPassword(name, id) {
-  const result = await confirmAction(`Reset password for ${name} back to their ID number?`, 'Reset Password');
+  const result = await confirmAction(
+    `Reset password for ${name} back to their ID number?`, 
+    'Reset Password'
+  );
   if (result) {
     document.getElementById('reset-' + id).submit();
   }
 }
 
 async function confirmDeactivateStudent(name, id, isActive) {
-  const action = isActive ? 'Deactivate' : 'Activate';
-  const message = isActive 
+  const action = isActive === 'true' ? 'Deactivate' : 'Activate';
+  const message = isActive === 'true'
     ? `Deactivate ${name}'s account? They won't be able to log in until reactivated.`
     : `Activate ${name}'s account? They will be able to log in again.`;
   
@@ -543,7 +539,10 @@ async function confirmDeactivateStudent(name, id, isActive) {
 }
 
 async function confirmArchiveStudent(name, id) {
-  const result = await confirmAction(`Archive ${name}'s account? They will be moved to archived students and can be restored later.`, 'Archive Student');
+  const result = await confirmAction(
+    `Archive ${name}'s account? They will be moved to archived students and can be restored later.`, 
+    'Archive Student'
+  );
   if (result) {
     document.getElementById('archive-' + id).submit();
   }
