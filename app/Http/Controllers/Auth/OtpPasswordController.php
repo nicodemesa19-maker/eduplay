@@ -32,31 +32,59 @@ class OtpPasswordController extends Controller
             ['token' => Hash::make($otp), 'created_at' => Carbon::now()]
         );
 
-        // Send email
-        Mail::send([], [], function ($m) use ($email, $otp) {
-            $m->to($email)
-              ->subject('Your EduPlay Password Reset OTP')
-              ->html("
-                <div style='font-family:Inter,sans-serif;background:#07081a;padding:40px 20px;'>
-                  <div style='max-width:420px;margin:0 auto;background:rgba(255,255,255,0.05);
-                       border:1px solid rgba(99,102,241,0.3);border-radius:20px;padding:36px;'>
-                    <h2 style='color:#a78bfa;font-size:1.4rem;margin:0 0 8px;'>EduPlay</h2>
-                    <p style='color:rgba(255,255,255,0.6);font-size:.9rem;margin:0 0 28px;'>Password Reset OTP</p>
-                    <p style='color:rgba(255,255,255,0.8);font-size:.9rem;margin:0 0 20px;'>
-                      Use the code below to reset your password. It expires in <strong>10 minutes</strong>.
-                    </p>
-                    <div style='background:rgba(99,102,241,0.15);border:2px solid rgba(99,102,241,0.5);
-                         border-radius:14px;padding:20px;text-align:center;margin:0 0 24px;'>
-                      <span style='font-family:monospace;font-size:2.6rem;font-weight:900;
-                           color:#a78bfa;letter-spacing:10px;'>{$otp}</span>
+        // Send email with comprehensive error handling
+        try {
+            Mail::send([], [], function ($m) use ($email, $otp) {
+                $m->to($email)
+                  ->subject('Your EduPlay Password Reset OTP')
+                  ->html("
+                    <div style='font-family:Inter,sans-serif;background:#07081a;padding:40px 20px;'>
+                      <div style='max-width:420px;margin:0 auto;background:rgba(255,255,255,0.05);
+                           border:1px solid rgba(99,102,241,0.3);border-radius:20px;padding:36px;'>
+                        <h2 style='color:#a78bfa;font-size:1.4rem;margin:0 0 8px;'>EduPlay</h2>
+                        <p style='color:rgba(255,255,255,0.6);font-size:.9rem;margin:0 0 28px;'>Password Reset OTP</p>
+                        <p style='color:rgba(255,255,255,0.8);font-size:.9rem;margin:0 0 20px;'>
+                          Use the code below to reset your password. It expires in <strong>10 minutes</strong>.
+                        </p>
+                        <div style='background:rgba(99,102,241,0.15);border:2px solid rgba(99,102,241,0.5);
+                             border-radius:14px;padding:20px;text-align:center;margin:0 0 24px;'>
+                          <span style='font-family:monospace;font-size:2.6rem;font-weight:900;
+                               color:#a78bfa;letter-spacing:10px;'>{$otp}</span>
+                        </div>
+                        <p style='color:rgba(255,255,255,0.35);font-size:.78rem;margin:0;'>
+                          If you didn't request this, ignore this email.
+                        </p>
+                      </div>
                     </div>
-                    <p style='color:rgba(255,255,255,0.35);font-size:.78rem;margin:0;'>
-                      If you didn't request this, ignore this email.
-                    </p>
-                  </div>
-                </div>
-              ");
-        });
+                  ");
+            });
+        } catch (\Symfony\Component\Mailer\Exception\HttpTransportException $e) {
+            // Specific handling for Brevo/HTTP transport errors
+            \Log::error('OTP Email Failed (HTTP Transport): ' . $e->getMessage());
+            
+            DB::table('password_reset_tokens')->where('email', $email)->delete();
+            
+            // Check if it's an IP restriction issue
+            if (str_contains($e->getMessage(), 'unrecognised IP address') || str_contains($e->getMessage(), 'authorised_ips')) {
+                return back()->withErrors([
+                    'email' => 'Email service configuration issue. Please contact the administrator to whitelist the server IP address.'
+                ])->withInput();
+            }
+            
+            return back()->withErrors([
+                'email' => 'Unable to send OTP email due to a network error. Please try again later.'
+            ])->withInput();
+            
+        } catch (\Throwable $e) {
+            // Catch any other type of error
+            \Log::error('OTP Email Failed (General): ' . $e->getMessage());
+            
+            DB::table('password_reset_tokens')->where('email', $email)->delete();
+            
+            return back()->withErrors([
+                'email' => 'Unable to send OTP email at this time. Please contact support or try again later.'
+            ])->withInput();
+        }
 
         // Store email in session for next step
         session(['otp_email' => $email]);
