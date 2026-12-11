@@ -237,6 +237,7 @@ Route::prefix('student')->middleware(['auth', 'student'])->name('student.')->gro
     Route::get('/profile', [\App\Http\Controllers\StudentProfileController::class, 'show'])->name('profile.show');
     Route::get('/profile/edit', [\App\Http\Controllers\StudentProfileController::class, 'edit'])->name('profile.edit');
     Route::post('/profile/update', [\App\Http\Controllers\StudentProfileController::class, 'update'])->name('profile.update');
+    Route::post('/profile/update-display-name', [\App\Http\Controllers\StudentProfileController::class, 'updateDisplayName'])->name('profile.update-display-name');
     Route::post('/profile/update-username', [\App\Http\Controllers\StudentProfileController::class, 'updateUsername'])->name('profile.update-username');
     Route::post('/profile/update-password', [\App\Http\Controllers\StudentProfileController::class, 'updatePassword'])->name('profile.update-password');
     Route::post('/profile/update-avatar', [\App\Http\Controllers\StudentProfileController::class, 'updateAvatar'])->name('profile.update-avatar');

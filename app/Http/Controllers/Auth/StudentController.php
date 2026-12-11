@@ -460,9 +460,21 @@ class StudentController extends Controller
             ];
         }
         
-        // Summary stats
+        // Summary stats - count only actually earned badges shown in UI
         $totalBadges = count($streakBadgeDefinitions) + count($scoreBadgeDefinitions) + count($achievementBadgeDefinitions);
-        $earnedCount = $earnedBadges->count();
+        
+        // Count badges that are actually earned and displayed
+        $earnedCount = 0;
+        foreach ($streakBadges as $badge) {
+            if ($badge['earned']) $earnedCount++;
+        }
+        foreach ($scoreBadges as $badge) {
+            if ($badge['earned']) $earnedCount++;
+        }
+        foreach ($achievementBadges as $badge) {
+            if ($badge['earned']) $earnedCount++;
+        }
+        
         $completionPercent = $totalBadges > 0 ? round(($earnedCount / $totalBadges) * 100) : 0;
         
         // Get most recent badge

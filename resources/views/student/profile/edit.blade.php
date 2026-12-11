@@ -532,37 +532,46 @@ h1,h2,h3,.font-display{font-family:'Bungee',sans-serif;}
     </div>
   </div>
 
-  <!-- Username Card -->
+  <!-- Username Card (Read-Only) -->
   <div class="profile-card">
-    <h3>🎮 Username</h3>
+    <h3>🎮 Username (Login)</h3>
     <p style="color:var(--muted);margin-bottom:20px;">
-      Change your display name (spaces allowed). You can change it 
-      <strong>{{ $user->getRemainingUsernameChanges() }} more time(s) today</strong>.
+      This is your login username and cannot be changed to keep your account secure.
     </p>
     
-    <form method="POST" action="{{ route('student.profile.update-username') }}">
+    <div class="mb-3">
+      <label class="form-label">Username (for login)</label>
+      <input type="text" class="form-control" value="{{ $user->username }}" readonly style="background:rgba(176,38,255,.08);border-color:rgba(176,38,255,.3);cursor:not-allowed;">
+      <small class="text-muted">🔒 This username is used to log in and cannot be changed</small>
+    </div>
+  </div>
+
+  <!-- Display Name Card -->
+  <div class="profile-card">
+    <h3>✨ Display Name</h3>
+    <p style="color:var(--muted);margin-bottom:20px;">
+      This is the name that will be shown to others. You can change it anytime!
+    </p>
+    
+    <form method="POST" action="{{ route('student.profile.update-display-name') }}">
       @csrf
       <div class="mb-3">
-        <label class="form-label">Current Username</label>
-        <input type="text" class="form-control" value="{{ $user->username }}" readonly>
+        <label class="form-label">Current Display Name</label>
+        <input type="text" class="form-control" value="{{ $user->display_name ?? $user->first_name . ' ' . $user->last_name }}" readonly>
       </div>
       
-      @if($user->canChangeUsername())
       <div class="mb-3">
-        <label class="form-label">New Username</label>
-        <input type="text" name="username" class="form-control" 
-               placeholder="e.g. Juan Dela Cruz or jdelacruz" 
-               maxlength="255" required>
-        <small class="text-muted">Can contain spaces, letters, and numbers. Must be kid-friendly!</small>
+        <label class="form-label">New Display Name</label>
+        <input type="text" name="display_name" class="form-control" 
+               placeholder="e.g. Juan the Math Wizard" 
+               maxlength="100" 
+               value="{{ old('display_name', $user->display_name) }}"
+               required>
+        <small class="text-muted">Can contain spaces, letters, and numbers. Must be kid-friendly! (Max 100 characters)</small>
       </div>
       <button type="submit" class="btn btn-neon-pink">
-        <i class="bi bi-pencil-fill me-2"></i>Update Username
+        <i class="bi bi-pencil-fill me-2"></i>Update Display Name
       </button>
-      @else
-      <div class="alert alert-warning">
-        <i class="bi bi-clock-fill me-2"></i>You've used all 3 username changes for today. Try again tomorrow!
-      </div>
-      @endif
     </form>
   </div>
 

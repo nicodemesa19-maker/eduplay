@@ -1102,7 +1102,7 @@
           <span class="face">{{ $user->getCharacterEmoji() }}</span>
         </div>
         <div class="who">
-          <div class="who-name" id="whoName">{{ $user->name }}</div>
+          <div class="who-name" id="whoName">{{ $user->display_name ?? $user->name }}</div>
           <div class="who-sub">
             <span class="live-dot" aria-hidden="true"></span>
             <span id="whoSub">Online · ready to play</span>
@@ -1292,7 +1292,7 @@
 (() => {
   'use strict';
 
-  const STUDENT_NAME = '{{ $user->name }}';
+  const STUDENT_NAME = '{{ $user->display_name ?? $user->name }}';
   const CURRENT_STREAK = {{ $streak }};
   const PASS_MARK = 2;
   const ICEBREAKER_DONE = {{ $icebreakerDone ? 'true' : 'false' }};

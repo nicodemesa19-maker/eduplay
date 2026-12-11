@@ -662,7 +662,7 @@ h1,h2,h3,.font-display{font-family:'Bungee',sans-serif;}
         {{-- Greeting Text --}}
         <div>
           <div class="hero-tag">● Player One Ready</div>
-          <h1 class="hero-name">Hi, <span>{{ Auth::user()->name }}</span></h1>
+          <h1 class="hero-name">Hi, <span>{{ Auth::user()->display_name ?? Auth::user()->name }}</span></h1>
           <p class="hero-greeting">
             Press start on today's math quest.
             @if(Auth::user()->grade_level) &nbsp;·&nbsp; Grade {{ Auth::user()->grade_level }} @endif

@@ -77,8 +77,73 @@ class StudentProfileController extends Controller
     {
         $user = Auth::user();
         
-        // Get student's earned badges
-        $earnedBadges = $user->badges()->orderBy('earned_at', 'desc')->get();
+        // Get student's earned badges that actually meet requirements
+        $allEarnedBadges = $user->badges()->orderBy('earned_at', 'desc')->get();
+        
+        // Calculate stats directly to validate badges
+        $scoreService = new \App\Services\StudentScoreService();
+        $bestScores = $scoreService->getBestScoresPerGame($user->id);
+        $stars = $scoreService->getStarsPerGame($user->id);
+        
+        $totalScore = $bestScores->sum('best_score');
+        $totalStars = $stars->sum('stars');
+        
+        // Get levels completed - count based on level_scores which is a JSON array
+        $progressRecords = \App\Models\StudentGameProgress::where('student_id', $user->id)->get();
+        $levelsCompleted = $progressRecords->sum(function($progress) {
+            return is_array($progress->level_scores) ? count($progress->level_scores) : 0;
+        });
+        
+        // Get games played (count of distinct game_id in progress)
+        $gamesPlayed = \App\Models\StudentGameProgress::where('student_id', $user->id)
+            ->distinct('game_id')
+            ->count('game_id');
+        
+        // Get current streak - simplified calculation
+        $recentActivities = \App\Models\StudentDailyActivity::where('student_id', $user->id)
+            ->where('activity_date', '>=', now()->subDays(30))
+            ->orderBy('activity_date', 'desc')
+            ->pluck('activity_date')
+            ->map(fn($date) => Carbon::parse($date))
+            ->toArray();
+        
+        $currentStreak = 0;
+        if (!empty($recentActivities)) {
+            $currentStreak = 1;
+            for ($i = 0; $i < count($recentActivities) - 1; $i++) {
+                if ($recentActivities[$i]->diffInDays($recentActivities[$i + 1]) === 1) {
+                    $currentStreak++;
+                } else {
+                    break;
+                }
+            }
+        }
+        
+        // Filter badges to only include ones that meet current requirements
+        $earnedBadges = $allEarnedBadges->filter(function($badge) use ($currentStreak, $totalScore, $levelsCompleted, $gamesPlayed, $totalStars) {
+            $name = $badge->badge_name;
+            
+            // Streak badges
+            if (str_contains($name, 'Fire Starter') && $currentStreak >= 3) return true;
+            if (str_contains($name, 'Week Warrior') && $currentStreak >= 7) return true;
+            if (str_contains($name, 'Fortnight Champion') && $currentStreak >= 14) return true;
+            if (str_contains($name, 'Monthly Master') && $currentStreak >= 30) return true;
+            
+            // Score badges
+            if (str_contains($name, 'Century Club') && $totalScore >= 100) return true;
+            if (str_contains($name, 'High Scorer') && $totalScore >= 500) return true;
+            if (str_contains($name, 'Thousand Master') && $totalScore >= 1000) return true;
+            if (str_contains($name, 'Elite Explorer') && $totalScore >= 2500) return true;
+            
+            // Achievement badges
+            if (str_contains($name, 'First Steps') && $levelsCompleted >= 1) return true;
+            if (str_contains($name, 'Game Explorer') && $gamesPlayed >= 4) return true;
+            if (str_contains($name, 'Star Collector') && $totalStars >= 50) return true;
+            if (str_contains($name, 'Level Master') && $levelsCompleted >= 25) return true;
+            
+            // If none of the above, don't show it
+            return false;
+        });
         
         return view('student.profile.edit', [
             'user' => $user,
@@ -156,7 +221,45 @@ class StudentProfileController extends Controller
     }
 
     /**
-     * Update username (rate-limited to 3 times per day)
+     * Update display name (unrestricted, no rate limit)
+     */
+    public function updateDisplayName(Request $request)
+    {
+        $user = Auth::user();
+        
+        $validated = $request->validate([
+            'display_name' => [
+                'required',
+                'string',
+                'max:100',
+                new ProfanityFilterRule(),
+            ],
+        ]);
+
+        $oldDisplayName = $user->display_name ?? ($user->first_name . ' ' . $user->last_name);
+        $newDisplayName = $validated['display_name'];
+
+        // Update display name
+        $user->display_name = $newDisplayName;
+        $user->save();
+
+        // Log the change
+        ProfileChangeLog::create([
+            'user_id' => $user->id,
+            'field_name' => 'display_name',
+            'old_value' => $oldDisplayName,
+            'new_value' => $newDisplayName,
+            'changed_by_role' => 'student',
+            'changed_by_user_id' => $user->id,
+        ]);
+
+        return redirect()->route('student.profile.edit')
+            ->with('success', '✨ Display name updated successfully!');
+    }
+
+    /**
+     * Update username (rate-limited to 3 times per day) - DEPRECATED
+     * Keeping for backwards compatibility but username changes are now disabled
      */
     public function updateUsername(Request $request)
     {

@@ -395,7 +395,7 @@ h1,h2,h3{font-family:'Bungee',sans-serif;}
       </div>
     @endif
 
-    <h2 class="profile-name">{{ $user->first_name }} {{ $user->middle_name }} {{ $user->last_name }}</h2>
+    <h2 class="profile-name">{{ $user->display_name ?? $user->first_name . ' ' . $user->last_name }}</h2>
     <p class="profile-username">{{ '@' . $user->username }}</p>
 
     @if($user->bio)
