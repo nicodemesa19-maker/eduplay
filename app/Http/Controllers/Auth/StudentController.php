@@ -514,37 +514,70 @@ class StudentController extends Controller
     {
         $student = Auth::user();
         $studentId = $student->id;
-        
-        // Use the StudentScoreService for accurate calculations
-        $scoreService = new \App\Services\StudentScoreService();
-        
-        // Get daily analytics for last 30 days
-        $dailyStats = StudentAnalytic::where('student_id', $studentId)
+
+        // 1. Fetch daily analytics once for last 30 days
+        $analytics = StudentAnalytic::where('student_id', $studentId)
             ->where('date', '>=', now()->subDays(30))
             ->orderBy('date')
             ->get();
-        
-        // Calculate streak
+
+        // 2. Calculate streak in a single query
         $streak = $this->calculateStreak($studentId);
-        
-        // Get behavioral patterns
-        $patterns = $this->analyzeBehaviorPatterns($studentId);
-        
-        // Get skill levels
-        $skills = $this->calculateSkillLevels($studentId);
-        
-        // Get best scores and stars from new service
-        $bestScores = $scoreService->getBestScoresPerGame($studentId);
-        $stars = $scoreService->getStarsPerGame($studentId);
-        
-        // Calculate total score as sum of best scores (not average of averages)
-        $totalScore = $bestScores->sum('best_score');
-        $levelsCompleted = $bestScores->sum('current_level');
-        $gamesPlayed = $bestScores->count();
-        
-        // Calculate total stars from new star system
-        $totalStars = $stars->sum('stars');
-        
+
+        // 3. Analyze behavior patterns from already-fetched analytics
+        $patterns = $this->analyzeBehaviorPatternsFromCollection($analytics);
+
+        // 4. Fetch game progress with game once and derive skills, bestScores, and stars
+        $progressRows = StudentGameProgress::where('student_id', $studentId)
+            ->with('game')
+            ->get();
+
+        $skills = [];
+        $totalScore = 0;
+        $levelsCompleted = 0;
+        $gamesPlayed = $progressRows->count();
+        $totalStars = 0;
+        $thresholds = config('scoring.stars');
+
+        foreach ($progressRows as $prog) {
+            $levelScores = is_array($prog->level_scores)
+                ? $prog->level_scores
+                : (json_decode($prog->level_scores, true) ?? []);
+            $bestScore = !empty($levelScores) ? max($levelScores) : 0;
+            $totalScore += $bestScore;
+            $levelsCompleted += (int) $prog->current_level;
+
+            if ($bestScore >= ($thresholds['three'] ?? 90)) {
+                $totalStars += 3;
+            } elseif ($bestScore >= ($thresholds['two'] ?? 70)) {
+                $totalStars += 2;
+            } elseif ($bestScore >= ($thresholds['one'] ?? 50)) {
+                $totalStars += 1;
+            }
+
+            if (!$prog->game) {
+                continue;
+            }
+
+            $completedLevels = count($levelScores);
+            $avgScore = $completedLevels > 0 ? array_sum($levelScores) / $completedLevels : 0;
+
+            $skillStars = 1;
+            if ($avgScore >= 90) $skillStars = 5;
+            elseif ($avgScore >= 75) $skillStars = 4;
+            elseif ($avgScore >= 60) $skillStars = 3;
+            elseif ($avgScore >= 40) $skillStars = 2;
+
+            $skills[] = [
+                'game' => $prog->game->name,
+                'gameTitle' => $prog->game->title ?? ucwords(str_replace('_', ' ', $prog->game->name)),
+                'stars' => $skillStars,
+                'avgScore' => round($avgScore),
+                'levelsCompleted' => $completedLevels,
+                'currentLevel' => $prog->current_level,
+            ];
+        }
+
         return [
             'streak' => $streak,
             'patterns' => $patterns,
@@ -562,44 +595,37 @@ class StudentController extends Controller
      */
     private function calculateStreak($studentId)
     {
-        // Use StudentDailyActivity table for accurate streak tracking
-        $today = \Carbon\Carbon::today();
-        $currentStreak = 0;
-        $checkDate = $today;
-
-        // Calculate current streak from icebreaker completions
-        while (true) {
-            $activity = \App\Models\StudentDailyActivity::where('student_id', $studentId)
-                ->where('activity_date', $checkDate)
-                ->where('completed_icebreaker', true)
-                ->first();
-
-            if ($activity) {
-                $currentStreak++;
-                $checkDate = $checkDate->copy()->subDay();
-            } else {
-                break;
-            }
-
-            // Safety limit
-            if ($currentStreak > 365) break;
-        }
-        
-        // Get longest streak from all activity records
-        $longestStreak = \App\Models\StudentDailyActivity::where('student_id', $studentId)
+        $activities = \App\Models\StudentDailyActivity::where('student_id', $studentId)
             ->where('completed_icebreaker', true)
-            ->max('current_streak') ?? $currentStreak;
-        
-        // Determine next milestone
+            ->orderByDesc('activity_date')
+            ->get(['activity_date', 'current_streak']);
+
+        $dateSet = [];
+        $longestStreak = 0;
+        foreach ($activities as $act) {
+            $d = \Carbon\Carbon::parse($act->activity_date)->toDateString();
+            $dateSet[$d] = true;
+            if ((int) $act->current_streak > $longestStreak) {
+                $longestStreak = (int) $act->current_streak;
+            }
+        }
+
+        $currentStreak = 0;
+        $checkDate = \Carbon\Carbon::today();
+        while (isset($dateSet[$checkDate->toDateString()]) && $currentStreak <= 365) {
+            $currentStreak++;
+            $checkDate = $checkDate->copy()->subDay();
+        }
+
         $milestones = [3, 5, 7, 14, 21, 30, 60, 100];
-        $nextMilestone = 7; // default
+        $nextMilestone = 7;
         foreach ($milestones as $milestone) {
             if ($currentStreak < $milestone) {
                 $nextMilestone = $milestone;
                 break;
             }
         }
-        
+
         return [
             'current' => $currentStreak,
             'longest' => max($currentStreak, $longestStreak),
@@ -609,14 +635,10 @@ class StudentController extends Controller
     }
 
     /**
-     * Analyze behavioral patterns (best day, best time).
+     * Analyze behavioral patterns from pre-fetched 30-day analytics.
      */
-    private function analyzeBehaviorPatterns($studentId)
+    private function analyzeBehaviorPatternsFromCollection($analytics)
     {
-        $analytics = StudentAnalytic::where('student_id', $studentId)
-            ->where('date', '>=', now()->subDays(30))
-            ->get();
-        
         if ($analytics->isEmpty()) {
             return [
                 'bestDay' => 'Not enough data yet',
@@ -626,37 +648,30 @@ class StudentController extends Controller
                 'sessionsThisWeek' => 0,
             ];
         }
-        
-        // Find best day of week
+
         $dayScores = [];
         foreach ($analytics as $record) {
-            $dayOfWeek = $record->day_of_week ?? $record->date->dayOfWeekIso; // 1=Mon, 7=Sun
-            if (!isset($dayScores[$dayOfWeek])) {
-                $dayScores[$dayOfWeek] = 0;
-            }
-            $dayScores[$dayOfWeek] += $record->points_earned;
+            $dayOfWeek = $record->day_of_week ?? $record->date->dayOfWeekIso;
+            $dayScores[$dayOfWeek] = ($dayScores[$dayOfWeek] ?? 0) + $record->points_earned;
         }
-        
+
         arsort($dayScores);
-        $bestDayNumber = array_key_first($dayScores) ?? 2; // Default Tuesday
+        $bestDayNumber = array_key_first($dayScores) ?? 2;
         $days = ['', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday', 'Sunday'];
         $bestDay = $days[$bestDayNumber] ?? 'Tuesday';
-        
-        // Find best time of day (most common hour)
+
         $hours = $analytics->pluck('hour_of_day')->filter()->toArray();
-        $bestHour = !empty($hours) ? $this->mostCommon($hours) : 14; // Default 2pm
-        
-        $bestTime = 'afternoon'; // default
+        $bestHour = !empty($hours) ? $this->mostCommon($hours) : 14;
+
+        $bestTime = 'afternoon';
         if ($bestHour >= 6 && $bestHour < 12) $bestTime = 'morning';
         elseif ($bestHour >= 12 && $bestHour < 17) $bestTime = 'afternoon';
         elseif ($bestHour >= 17 && $bestHour < 21) $bestTime = 'evening';
-        
-        // Calculate total minutes and sessions
+
         $totalMinutes = $analytics->sum('minutes_played');
-        $thisWeek = StudentAnalytic::where('student_id', $studentId)
-            ->where('date', '>=', now()->startOfWeek())
-            ->count();
-        
+        $weekStart = now()->startOfWeek()->toDateString();
+        $thisWeek = $analytics->filter(fn ($r) => \Carbon\Carbon::parse($r->date)->toDateString() >= $weekStart)->count();
+
         return [
             'bestDay' => $bestDay,
             'bestDayNumber' => $bestDayNumber,
