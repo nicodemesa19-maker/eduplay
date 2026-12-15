@@ -59,58 +59,81 @@ class TeacherController extends Controller
      */
     private function getDashboardProgress(\Illuminate\Support\Collection $students): array
     {
+        $studentIds = $students->pluck('id')->all();
+        if (empty($studentIds)) {
+            return [];
+        }
+
+        $thresholds = config('scoring.stars');
+
+        $progressByStudent = StudentGameProgress::whereIn('student_id', $studentIds)
+            ->with('game')
+            ->get()
+            ->groupBy('student_id');
+
+        $attemptsByStudent = \App\Models\StudentGameAttempt::whereIn('student_id', $studentIds)
+            ->select(
+                'student_id',
+                'game_id',
+                \Illuminate\Support\Facades\DB::raw('COUNT(*) as total_attempts'),
+                \Illuminate\Support\Facades\DB::raw('SUM(CASE WHEN passed THEN 1 ELSE 0 END) as passed_attempts')
+            )
+            ->groupBy('student_id', 'game_id')
+            ->get()
+            ->groupBy('student_id');
+
         $progressData = [];
         foreach ($students as $student) {
             $studentId = $student['id'];
-            
-            // Get all metrics for this student once
-            $scoreService = new \App\Services\StudentScoreService();
-            $bestScores = $scoreService->getBestScoresPerGame($studentId);
-            $stars = $scoreService->getStarsPerGame($studentId);
-            $attempts = $scoreService->getAttemptsCountPerGame($studentId);
-            
-            $progressData[$studentId] = StudentGameProgress::where('student_id', $studentId)
-                ->with('game')
-                ->get()
-                ->map(function($progress) use ($bestScores, $stars, $attempts) {
-                    $gameId = $progress->game_id;
-                    
-                    // Extract data for this specific game
-                    $bestScoreData = $bestScores->get($gameId);
-                    $starData = $stars->get($gameId);
-                    $attemptData = $attempts->get($gameId);
-                    
-                    // Calculate accuracy from level_scores (fallback)
-                    $levelScores = is_array($progress->level_scores) 
-                        ? $progress->level_scores 
-                        : (json_decode($progress->level_scores, true) ?? []);
-                    $accuracy = !empty($levelScores) 
-                        ? round(array_sum($levelScores) / count($levelScores), 1) 
-                        : null;
-                    
-                    return [
-                        'id'            => $progress->id,
-                        'student_id'    => $progress->student_id,
-                        'game_id'       => $gameId,
-                        'current_level' => $progress->current_level,
-                        'high_score'    => $progress->high_score,
-                        'best_score'    => $bestScoreData['best_score'] ?? 0,
-                        'stars'         => $starData['stars'] ?? 0,
-                        'accuracy'      => $accuracy,
-                        'attempts'      => $attemptData->total_attempts ?? 0,
-                        'passed'        => $attemptData->passed_attempts ?? 0,
-                        'level_scores'  => $progress->level_scores,
-                        'game'          => [
-                            'id'           => $progress->game->id,
-                            'name'         => $progress->game->name,
-                            'display_name' => $progress->game->display_name,
-                            'total_levels' => $progress->game->total_levels,
-                        ],
-                        'last_played'   => $progress->updated_at?->toDateTimeString(),
-                        'updated_at'    => $progress->updated_at?->toDateTimeString(),
-                    ];
-                })->toArray();
+            $studentProgress = $progressByStudent->get($studentId, collect());
+            $studentAttempts = $attemptsByStudent->get($studentId, collect())->keyBy('game_id');
+
+            $progressData[$studentId] = $studentProgress->map(function ($progress) use ($studentAttempts, $thresholds) {
+                $gameId = $progress->game_id;
+                $attemptData = $studentAttempts->get($gameId);
+
+                $levelScores = is_array($progress->level_scores)
+                    ? $progress->level_scores
+                    : (json_decode($progress->level_scores, true) ?? []);
+
+                $bestScore = !empty($levelScores) ? max($levelScores) : 0;
+                $stars = 0;
+                if ($bestScore >= ($thresholds['three'] ?? 90)) {
+                    $stars = 3;
+                } elseif ($bestScore >= ($thresholds['two'] ?? 70)) {
+                    $stars = 2;
+                } elseif ($bestScore >= ($thresholds['one'] ?? 50)) {
+                    $stars = 1;
+                }
+
+                $accuracy = !empty($levelScores)
+                    ? round(array_sum($levelScores) / count($levelScores), 1)
+                    : null;
+
+                return [
+                    'id'            => $progress->id,
+                    'student_id'    => $progress->student_id,
+                    'game_id'       => $gameId,
+                    'current_level' => $progress->current_level,
+                    'high_score'    => $progress->high_score,
+                    'best_score'    => $bestScore,
+                    'stars'         => $stars,
+                    'accuracy'      => $accuracy,
+                    'attempts'      => $attemptData->total_attempts ?? 0,
+                    'passed'        => $attemptData->passed_attempts ?? 0,
+                    'level_scores'  => $progress->level_scores,
+                    'game'          => [
+                        'id'           => $progress->game->id,
+                        'name'         => $progress->game->name,
+                        'display_name' => $progress->game->display_name,
+                        'total_levels' => $progress->game->total_levels,
+                    ],
+                    'last_played'   => $progress->updated_at?->toDateTimeString(),
+                    'updated_at'    => $progress->updated_at?->toDateTimeString(),
+                ];
+            })->toArray();
         }
+
         return $progressData;
     }
 

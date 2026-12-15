@@ -10,72 +10,68 @@ class AdminController extends Controller
 {
     public function dashboard()
     {
-        // User Statistics
-        $pendingTeachers = User::where('role', 'teacher')->where('is_approved', false)->count();
-        $totalTeachers = User::where('role', 'teacher')->where('is_approved', true)->count();
-        $totalStudents = User::where('role', 'student')->count();
-        $activeUsers = User::where('is_active', true)->whereIn('role', ['teacher', 'student'])->count();
-        $inactiveUsers = User::where('is_active', false)->whereIn('role', ['teacher', 'student'])->count();
-        
-        // Content Statistics
-        $totalClassrooms = \App\Models\Classroom::count();
-        $totalQuizzes = \App\Models\Quiz::count();
-        $totalGames = \App\Models\Game::count();
-        
-        // Recent Registrations (Last 7 days)
-        $recentTeachers = User::where('role', 'teacher')
-            ->where('created_at', '>=', now()->subDays(7))
-            ->count();
-        $recentStudents = User::where('role', 'student')
-            ->where('created_at', '>=', now()->subDays(7))
-            ->count();
-        
-        // User Growth Data (Last 6 months)
-        $userGrowth = [];
-        for ($i = 5; $i >= 0; $i--) {
-            $month = now()->subMonths($i);
-            $userGrowth[] = [
-                'month' => $month->format('M'),
-                'teachers' => User::where('role', 'teacher')
-                    ->whereYear('created_at', $month->year)
-                    ->whereMonth('created_at', $month->month)
-                    ->count(),
-                'students' => User::where('role', 'student')
-                    ->whereYear('created_at', $month->year)
-                    ->whereMonth('created_at', $month->month)
-                    ->count(),
+        $stats = \Illuminate\Support\Facades\Cache::remember('admin_dashboard_stats', 60, function () {
+            $sevenDaysAgo = now()->subDays(7);
+
+            $userCounts = \Illuminate\Support\Facades\DB::table('users')
+                ->selectRaw("
+                    SUM(CASE WHEN role = 'teacher' AND is_approved = false THEN 1 ELSE 0 END) as pending_teachers,
+                    SUM(CASE WHEN role = 'teacher' AND is_approved = true THEN 1 ELSE 0 END) as total_teachers,
+                    SUM(CASE WHEN role = 'student' THEN 1 ELSE 0 END) as total_students,
+                    SUM(CASE WHEN is_active = true AND role IN ('teacher', 'student') THEN 1 ELSE 0 END) as active_users,
+                    SUM(CASE WHEN is_active = false AND role IN ('teacher', 'student') THEN 1 ELSE 0 END) as inactive_users,
+                    SUM(CASE WHEN role = 'teacher' AND created_at >= ? THEN 1 ELSE 0 END) as recent_teachers,
+                    SUM(CASE WHEN role = 'student' AND created_at >= ? THEN 1 ELSE 0 END) as recent_students
+                ", [$sevenDaysAgo, $sevenDaysAgo])
+                ->first();
+
+            $growthRows = User::whereIn('role', ['teacher', 'student'])
+                ->where('created_at', '>=', now()->subMonths(5)->startOfMonth())
+                ->get(['role', 'created_at']);
+
+            $growthMap = [];
+            foreach ($growthRows as $u) {
+                $ym = $u->created_at->format('Y-m');
+                $growthMap[$ym][$u->role] = ($growthMap[$ym][$u->role] ?? 0) + 1;
+            }
+
+            $userGrowth = [];
+            for ($i = 5; $i >= 0; $i--) {
+                $month = now()->subMonths($i);
+                $ym = $month->format('Y-m');
+                $userGrowth[] = [
+                    'month' => $month->format('M'),
+                    'teachers' => $growthMap[$ym]['teacher'] ?? 0,
+                    'students' => $growthMap[$ym]['student'] ?? 0,
+                ];
+            }
+
+            return [
+                'pendingTeachers' => (int) ($userCounts->pending_teachers ?? 0),
+                'totalTeachers' => (int) ($userCounts->total_teachers ?? 0),
+                'totalStudents' => (int) ($userCounts->total_students ?? 0),
+                'activeUsers' => (int) ($userCounts->active_users ?? 0),
+                'inactiveUsers' => (int) ($userCounts->inactive_users ?? 0),
+                'totalClassrooms' => \App\Models\Classroom::count(),
+                'totalQuizzes' => \App\Models\Quiz::count(),
+                'totalGames' => \App\Models\Game::count(),
+                'recentTeachers' => (int) ($userCounts->recent_teachers ?? 0),
+                'recentStudents' => (int) ($userCounts->recent_students ?? 0),
+                'userGrowth' => $userGrowth,
+                'topTeachers' => User::where('role', 'teacher')
+                    ->where('is_approved', true)
+                    ->withCount('taughtClassrooms')
+                    ->orderBy('taught_classrooms_count', 'desc')
+                    ->limit(5)
+                    ->get(),
+                'recentUsers' => User::whereIn('role', ['teacher', 'student'])
+                    ->orderBy('created_at', 'desc')
+                    ->limit(5)
+                    ->get(),
             ];
-        }
-        
-        // Top Teachers by Classroom Count
-        $topTeachers = User::where('role', 'teacher')
-            ->where('is_approved', true)
-            ->withCount('taughtClassrooms')
-            ->orderBy('taught_classrooms_count', 'desc')
-            ->limit(5)
-            ->get();
-        
-        // Recent Users
-        $recentUsers = User::whereIn('role', ['teacher', 'student'])
-            ->orderBy('created_at', 'desc')
-            ->limit(5)
-            ->get();
-        
-        return view('admin.dashboard', compact(
-            'pendingTeachers',
-            'totalTeachers',
-            'totalStudents',
-            'activeUsers',
-            'inactiveUsers',
-            'totalClassrooms',
-            'totalQuizzes',
-            'totalGames',
-            'recentTeachers',
-            'recentStudents',
-            'userGrowth',
-            'topTeachers',
-            'recentUsers'
-        ));
+        });
+
+        return view('admin.dashboard', $stats);
     }
 
     public function pendingTeachers()

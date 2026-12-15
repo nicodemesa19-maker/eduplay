@@ -109,17 +109,13 @@ class ExportProgressService
      */
     private function fetchGameProgress(Collection $studentIds): Collection
     {
-        return DB::table('student_game_progress as sgp1')
-            ->select('sgp1.*')
-            ->whereIn('sgp1.student_id', $studentIds->toArray())
-            ->whereNotExists(function ($query) {
-                $query->select(DB::raw(1))
-                    ->from('student_game_progress as sgp2')
-                    ->whereColumn('sgp2.student_id', '=', 'sgp1.student_id')
-                    ->whereColumn('sgp2.game_id', '=', 'sgp1.game_id')
-                    ->whereColumn('sgp2.updated_at', '>', 'sgp1.updated_at');
-            })
-            ->get();
+        return DB::table('student_game_progress')
+            ->whereIn('student_id', $studentIds->toArray())
+            ->orderByDesc('updated_at')
+            ->orderByDesc('id')
+            ->get()
+            ->unique(fn ($row) => $row->student_id . ':' . $row->game_id)
+            ->values();
     }
     
     /**

@@ -726,28 +726,41 @@ class StudentController extends Controller
         if (!$classroom) {
             return null; // Not in a classroom
         }
-        
-        $scoreService = new \App\Services\StudentScoreService();
-        
-        // Get all students in the classroom
-        $studentScores = DB::table('users')
-            ->join('classroom_student', 'users.id', '=', 'classroom_student.student_id')
-            ->where('classroom_student.classroom_id', $classroom->id)
-            ->where('users.role', 'student')
-            ->select('users.id')
-            ->get();
-        
-        // Calculate sum of best scores for each student
-        $scores = collect();
-        foreach ($studentScores as $row) {
-            $bestScores = $scoreService->getBestScoresPerGame($row->id);
-            $totalScore = $bestScores->sum('best_score');
-            $scores->push($totalScore);
-        }
-        
-        // Sort scores descending
-        $scores = $scores->sort()->reverse()->values();
-        $studentScore = $scoreService->getBestScoresPerGame($student->id)->sum('best_score');
+
+        $scoreByStudent = \Illuminate\Support\Facades\Cache::remember(
+            "class_leaderboard_scores_{$classroom->id}",
+            60,
+            function () use ($classroom) {
+                $studentIds = DB::table('users')
+                    ->join('classroom_student', 'users.id', '=', 'classroom_student.student_id')
+                    ->where('classroom_student.classroom_id', $classroom->id)
+                    ->where('users.role', 'student')
+                    ->pluck('users.id');
+
+                $progressByStudent = StudentGameProgress::whereIn('student_id', $studentIds)
+                    ->get(['student_id', 'level_scores'])
+                    ->groupBy('student_id');
+
+                $map = [];
+                foreach ($studentIds as $id) {
+                    $rows = $progressByStudent->get($id, collect());
+                    $total = 0;
+                    foreach ($rows as $p) {
+                        $levelScores = is_array($p->level_scores)
+                            ? $p->level_scores
+                            : (json_decode($p->level_scores, true) ?? []);
+                        if (!empty($levelScores)) {
+                            $total += max($levelScores);
+                        }
+                    }
+                    $map[$id] = $total;
+                }
+                return $map;
+            }
+        );
+
+        $scores = collect(array_values($scoreByStudent))->sort()->reverse()->values();
+        $studentScore = $scoreByStudent[$student->id] ?? 0;
         
         // Find student's rank
         $rank = $scores->search($studentScore);
