@@ -182,13 +182,16 @@ class ExportProgressService
             $totalMinutes = $studentAnalytics->sum('minutes_played');
             $totalSessions = $studentAnalytics->count();
             $lastActive = $studentAnalytics->max('date');
+            if (!$lastActive && $studentProgress->isNotEmpty()) {
+                $lastActive = $studentProgress->max('updated_at');
+            }
             $avgSessionMinutes = $totalSessions > 0 ? round($totalMinutes / $totalSessions, 1) : null;
             
-            // Calculate days inactive
+            // Calculate days inactive (export date minus last active date)
             $daysInactive = null;
             if ($lastActive) {
-                $daysInactive = now()->diffInDays(Carbon::parse($lastActive), false);
-                $daysInactive = max(0, floor($daysInactive)); // Ensure non-negative integer
+                $daysInactive = Carbon::parse($lastActive)->startOfDay()->diffInDays(now()->startOfDay(), false);
+                $daysInactive = max(0, (int) $daysInactive);
             }
             
             // Calculate streaks
@@ -233,6 +236,7 @@ class ExportProgressService
                 'overall_accuracy' => $overallAccuracy,
                 'overall_completion' => $overallCompletion,
                 'total_sessions' => $totalSessions,
+                'has_game_progress' => $studentProgress->isNotEmpty(),
             ]);
             
             $data[] = [
@@ -444,7 +448,7 @@ class ExportProgressService
             'export_time' => now(),
             'period_start' => $this->startDate,
             'period_end' => $this->endDate,
-            'days_in_period' => $this->startDate->diffInDays($this->endDate) + 1,
+            'days_in_period' => (int) $this->startDate->copy()->startOfDay()->diffInDays($this->endDate->copy()->startOfDay()) + 1,
             'classroom_filter' => $classroomName,
             'number_of_students' => count($studentsData),
             'number_of_games' => $gameCount,
@@ -470,7 +474,7 @@ class ExportProgressService
                 'export_time' => now(),
                 'period_start' => $this->startDate,
                 'period_end' => $this->endDate,
-                'days_in_period' => $this->startDate->diffInDays($this->endDate) + 1,
+                'days_in_period' => (int) $this->startDate->copy()->startOfDay()->diffInDays($this->endDate->copy()->startOfDay()) + 1,
                 'classroom_filter' => 'No students found',
                 'number_of_students' => 0,
                 'number_of_games' => 0,
@@ -606,7 +610,7 @@ class ExportProgressService
         $config = config('export_progress.flags');
         
         // Never played
-        if ($metrics['last_active'] === null) {
+        if ($metrics['last_active'] === null && empty($metrics['has_game_progress'])) {
             $flags[] = 'Never played';
         }
         // Inactive 7+ days
