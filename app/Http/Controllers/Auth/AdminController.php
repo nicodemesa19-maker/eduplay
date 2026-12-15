@@ -10,68 +10,96 @@ class AdminController extends Controller
 {
     public function dashboard()
     {
-        $stats = \Illuminate\Support\Facades\Cache::remember('admin_dashboard_stats', 60, function () {
-            $sevenDaysAgo = now()->subDays(7);
+        $userGroups = User::whereIn('role', ['teacher', 'student'])
+            ->selectRaw('role, is_approved, is_active, COUNT(*) as cnt')
+            ->groupBy('role', 'is_approved', 'is_active')
+            ->get();
 
-            $userCounts = \Illuminate\Support\Facades\DB::table('users')
-                ->selectRaw("
-                    SUM(CASE WHEN role = 'teacher' AND is_approved = false THEN 1 ELSE 0 END) as pending_teachers,
-                    SUM(CASE WHEN role = 'teacher' AND is_approved = true THEN 1 ELSE 0 END) as total_teachers,
-                    SUM(CASE WHEN role = 'student' THEN 1 ELSE 0 END) as total_students,
-                    SUM(CASE WHEN is_active = true AND role IN ('teacher', 'student') THEN 1 ELSE 0 END) as active_users,
-                    SUM(CASE WHEN is_active = false AND role IN ('teacher', 'student') THEN 1 ELSE 0 END) as inactive_users,
-                    SUM(CASE WHEN role = 'teacher' AND created_at >= ? THEN 1 ELSE 0 END) as recent_teachers,
-                    SUM(CASE WHEN role = 'student' AND created_at >= ? THEN 1 ELSE 0 END) as recent_students
-                ", [$sevenDaysAgo, $sevenDaysAgo])
-                ->first();
+        $pendingTeachers = 0;
+        $totalTeachers = 0;
+        $totalStudents = 0;
+        $activeUsers = 0;
+        $inactiveUsers = 0;
 
-            $growthRows = User::whereIn('role', ['teacher', 'student'])
-                ->where('created_at', '>=', now()->subMonths(5)->startOfMonth())
-                ->get(['role', 'created_at']);
-
-            $growthMap = [];
-            foreach ($growthRows as $u) {
-                $ym = $u->created_at->format('Y-m');
-                $growthMap[$ym][$u->role] = ($growthMap[$ym][$u->role] ?? 0) + 1;
+        foreach ($userGroups as $g) {
+            $cnt = (int) $g->cnt;
+            if ($g->role === 'teacher') {
+                if ($g->is_approved) {
+                    $totalTeachers += $cnt;
+                } else {
+                    $pendingTeachers += $cnt;
+                }
+            } elseif ($g->role === 'student') {
+                $totalStudents += $cnt;
             }
-
-            $userGrowth = [];
-            for ($i = 5; $i >= 0; $i--) {
-                $month = now()->subMonths($i);
-                $ym = $month->format('Y-m');
-                $userGrowth[] = [
-                    'month' => $month->format('M'),
-                    'teachers' => $growthMap[$ym]['teacher'] ?? 0,
-                    'students' => $growthMap[$ym]['student'] ?? 0,
-                ];
+            if ($g->is_active) {
+                $activeUsers += $cnt;
+            } else {
+                $inactiveUsers += $cnt;
             }
+        }
 
-            return [
-                'pendingTeachers' => (int) ($userCounts->pending_teachers ?? 0),
-                'totalTeachers' => (int) ($userCounts->total_teachers ?? 0),
-                'totalStudents' => (int) ($userCounts->total_students ?? 0),
-                'activeUsers' => (int) ($userCounts->active_users ?? 0),
-                'inactiveUsers' => (int) ($userCounts->inactive_users ?? 0),
-                'totalClassrooms' => \App\Models\Classroom::count(),
-                'totalQuizzes' => \App\Models\Quiz::count(),
-                'totalGames' => \App\Models\Game::count(),
-                'recentTeachers' => (int) ($userCounts->recent_teachers ?? 0),
-                'recentStudents' => (int) ($userCounts->recent_students ?? 0),
-                'userGrowth' => $userGrowth,
-                'topTeachers' => User::where('role', 'teacher')
-                    ->where('is_approved', true)
-                    ->withCount('taughtClassrooms')
-                    ->orderBy('taught_classrooms_count', 'desc')
-                    ->limit(5)
-                    ->get(),
-                'recentUsers' => User::whereIn('role', ['teacher', 'student'])
-                    ->orderBy('created_at', 'desc')
-                    ->limit(5)
-                    ->get(),
+        $recentCounts = User::whereIn('role', ['teacher', 'student'])
+            ->where('created_at', '>=', now()->subDays(7))
+            ->selectRaw('role, COUNT(*) as cnt')
+            ->groupBy('role')
+            ->pluck('cnt', 'role');
+
+        $recentTeachers = (int) ($recentCounts['teacher'] ?? 0);
+        $recentStudents = (int) ($recentCounts['student'] ?? 0);
+
+        $totalClassrooms = \App\Models\Classroom::count();
+        $totalQuizzes = \App\Models\Quiz::count();
+        $totalGames = \App\Models\Game::count();
+
+        $growthRows = User::whereIn('role', ['teacher', 'student'])
+            ->where('created_at', '>=', now()->subMonths(5)->startOfMonth())
+            ->get(['role', 'created_at']);
+
+        $growthMap = [];
+        foreach ($growthRows as $u) {
+            $ym = $u->created_at->format('Y-m');
+            $growthMap[$ym][$u->role] = ($growthMap[$ym][$u->role] ?? 0) + 1;
+        }
+
+        $userGrowth = [];
+        for ($i = 5; $i >= 0; $i--) {
+            $month = now()->subMonths($i);
+            $ym = $month->format('Y-m');
+            $userGrowth[] = [
+                'month' => $month->format('M'),
+                'teachers' => $growthMap[$ym]['teacher'] ?? 0,
+                'students' => $growthMap[$ym]['student'] ?? 0,
             ];
-        });
+        }
 
-        return view('admin.dashboard', $stats);
+        $topTeachers = User::where('role', 'teacher')
+            ->where('is_approved', true)
+            ->withCount('taughtClassrooms')
+            ->orderBy('taught_classrooms_count', 'desc')
+            ->limit(5)
+            ->get();
+
+        $recentUsers = User::whereIn('role', ['teacher', 'student'])
+            ->orderBy('created_at', 'desc')
+            ->limit(5)
+            ->get();
+
+        return view('admin.dashboard', compact(
+            'pendingTeachers',
+            'totalTeachers',
+            'totalStudents',
+            'activeUsers',
+            'inactiveUsers',
+            'totalClassrooms',
+            'totalQuizzes',
+            'totalGames',
+            'recentTeachers',
+            'recentStudents',
+            'userGrowth',
+            'topTeachers',
+            'recentUsers'
+        ));
     }
 
     public function pendingTeachers()
