@@ -1506,7 +1506,7 @@ function handleShipClick(el, val) {
                 else if (correctCount >= WIN_POINTS) endGame(true);
                 else renderProblem();
             };
-            window.showGameFeedback(false, currentProblem.answer, 1400, nextAction, null, '🚀');
+            window.showGameFeedback(false, currentProblem.answer, 1400, nextAction, currentProblem.computation, '🚀');
         }
     }
 
