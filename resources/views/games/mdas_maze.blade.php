@@ -212,42 +212,53 @@
   .challenge-overlay { position: fixed; inset: 0; background: rgba(4, 8, 22, 0.88); backdrop-filter: blur(16px); z-index: 9990; display: none; align-items: center; justify-content: center; padding: 20px; }
   .challenge-overlay.active { display: flex; animation: modalPopIn 0.3s cubic-bezier(0.34, 1.56, 0.64, 1); }
   @keyframes modalPopIn { from { opacity: 0; transform: scale(0.92); } to { opacity: 1; transform: scale(1); } }
-  .challenge-card { background: linear-gradient(165deg, #0e172e 0%, #111e3d 100%); border: 2px solid rgba(56, 189, 248, 0.45); border-radius: 28px; padding: 28px; max-width: 480px; width: 100%; box-shadow: 0 30px 80px rgba(0, 0, 0, 0.85), 0 0 50px rgba(56, 189, 248, 0.22); position: relative; overflow: hidden; }
+  .challenge-card { background: linear-gradient(165deg, #0e172e 0%, #111e3d 100%); border: 2px solid rgba(56, 189, 248, 0.45); border-radius: 24px; padding: 28px 34px; max-width: 780px; width: 94vw; max-height: 92vh; overflow-y: auto; box-shadow: 0 30px 80px rgba(0, 0, 0, 0.85), 0 0 50px rgba(56, 189, 248, 0.22); position: relative; }
   .challenge-header { display: flex; align-items: center; justify-content: space-between; margin-bottom: 14px; padding-bottom: 10px; border-bottom: 1px solid rgba(255, 255, 255, 0.08); }
-  .challenge-badge { display: inline-flex; align-items: center; gap: 6px; font-size: 0.82rem; font-weight: 800; color: #38bdf8; background: rgba(56, 189, 248, 0.12); padding: 5px 12px; border-radius: 50px; border: 1px solid rgba(56, 189, 248, 0.3); }
-  .expr-box { font-family: var(--font-heading); font-weight: 800; font-size: clamp(1.8rem, 4vw, 2.3rem); text-align: center; background: rgba(0, 0, 0, 0.45); border: 1.5px solid rgba(56, 189, 248, 0.35); border-radius: 18px; padding: 18px 14px; margin-bottom: 12px; letter-spacing: 1.2px; color: #ffffff; box-shadow: inset 0 0 25px rgba(56, 189, 248, 0.12); }
+  .challenge-badge { display: inline-flex; align-items: center; gap: 8px; font-size: 1rem; font-weight: 800; color: #38bdf8; background: rgba(56, 189, 248, 0.12); padding: 7px 16px; border-radius: 50px; border: 1px solid rgba(56, 189, 248, 0.3); }
+  .expr-box { font-family: var(--font-heading); font-weight: 800; font-size: clamp(2.2rem, 4.5vw, 3rem); text-align: center; background: rgba(0, 0, 0, 0.45); border: 1.5px solid rgba(56, 189, 248, 0.35); border-radius: 18px; padding: 22px 18px; margin-bottom: 14px; letter-spacing: 1.5px; color: #ffffff; box-shadow: inset 0 0 25px rgba(56, 189, 248, 0.12); }
   .expr-box .op-m { color: #f43f5e; font-weight: 900; }
   .expr-box .op-d { color: #38bdf8; font-weight: 900; }
   .expr-box .op-a { color: #34d399; font-weight: 900; }
   .expr-box .op-s { color: #fbbf24; font-weight: 900; }
-  .challenge-rule-strip { background: rgba(255, 255, 255, 0.04); border-radius: 10px; padding: 6px 10px; font-size: 0.76rem; color: #94a3b8; text-align: center; margin-bottom: 12px; font-weight: 700; }
+  .challenge-rule-strip { background: rgba(255, 255, 255, 0.04); border-radius: 12px; padding: 9px 14px; font-size: 0.96rem; color: #cbd5e1; text-align: center; margin-bottom: 14px; font-weight: 700; }
   .challenge-rule-strip b { color: #38bdf8; }
-  .coin-hint-bar { display: flex; justify-content: space-between; align-items: center; gap: 10px; background: rgba(245, 158, 11, 0.08); border: 1px dashed rgba(245, 158, 11, 0.35); border-radius: 14px; padding: 10px 14px; margin-bottom: 14px; }
-  .coin-hint-info { font-size: 0.8rem; color: #cbd5e1; font-weight: 600; line-height: 1.3; }
+  .coin-hint-bar { display: flex; justify-content: space-between; align-items: center; gap: 12px; background: rgba(245, 158, 11, 0.08); border: 1px dashed rgba(245, 158, 11, 0.35); border-radius: 14px; padding: 12px 16px; margin-bottom: 14px; }
+  .coin-hint-info { font-size: 0.98rem; color: #cbd5e1; font-weight: 600; line-height: 1.35; }
   .coin-hint-info span { color: #fbbf24; font-weight: 800; }
-  .btn-coin-hint { background: linear-gradient(135deg, #f59e0b, #d97706); color: #1e1b02; border: none; border-radius: 10px; padding: 7px 14px; font-family: var(--font-body); font-size: 0.82rem; font-weight: 800; cursor: pointer; box-shadow: 0 4px 12px rgba(245, 158, 11, 0.35); transition: all 0.2s; white-space: nowrap; display: inline-flex; align-items: center; justify-content: center; gap: 6px; }
+  .btn-coin-hint { background: linear-gradient(135deg, #f59e0b, #d97706); color: #1e1b02; border: none; border-radius: 10px; padding: 9px 18px; font-family: var(--font-body); font-size: 0.98rem; font-weight: 800; cursor: pointer; box-shadow: 0 4px 12px rgba(245, 158, 11, 0.35); transition: all 0.2s; white-space: nowrap; display: inline-flex; align-items: center; justify-content: center; gap: 6px; }
   .btn-coin-hint:hover:not(:disabled) { transform: translateY(-1px); box-shadow: 0 6px 18px rgba(245, 158, 11, 0.55); }
   .btn-coin-hint:disabled { opacity: 0.5; cursor: not-allowed; filter: grayscale(0.5); }
-  .hint-reveal-box { display: none; background: rgba(16, 185, 129, 0.1); border: 1.5px solid rgba(16, 185, 129, 0.4); border-radius: 14px; padding: 12px 14px; margin-bottom: 14px; font-size: 0.86rem; color: #e2e8f0; line-height: 1.45; animation: fadeIn 0.25s ease; }
+  .hint-reveal-box { display: none; background: rgba(16, 185, 129, 0.1); border: 1.5px solid rgba(16, 185, 129, 0.4); border-radius: 14px; padding: 14px 18px; margin-bottom: 14px; font-size: 1.02rem; color: #e2e8f0; line-height: 1.5; animation: fadeIn 0.25s ease; }
   .hint-reveal-box.active { display: block; }
-  .hint-reveal-title { font-weight: 800; color: #34d399; margin-bottom: 4px; display: flex; align-items: center; gap: 6px; }
-  .challenge-form { display: flex; flex-direction: column; gap: 10px; }
-  .input-row { display: flex; gap: 10px; }
-  .challenge-input { flex: 1; min-width: 0; border: 2px solid rgba(255, 255, 255, 0.16); border-radius: 16px; padding: 12px; font-size: 1.4rem; font-weight: 900; text-align: center; background: rgba(0, 0, 0, 0.35); color: #ffffff; font-family: var(--font-heading); transition: all 0.2s; }
+  .hint-reveal-title { font-weight: 800; color: #34d399; margin-bottom: 6px; display: flex; align-items: center; gap: 6px; font-size: 1.05rem; }
+  .challenge-form { display: flex; flex-direction: column; gap: 12px; }
+  .input-row { display: flex; gap: 12px; }
+  .challenge-input { flex: 1; min-width: 0; border: 2px solid rgba(255, 255, 255, 0.16); border-radius: 16px; padding: 14px; font-size: 1.7rem; font-weight: 900; text-align: center; background: rgba(0, 0, 0, 0.35); color: #ffffff; font-family: var(--font-heading); transition: all 0.2s; }
   .challenge-input:focus { outline: none; border-color: #38bdf8; box-shadow: 0 0 20px rgba(56, 189, 248, 0.45); }
-  .submit-btn { border: none; border-radius: 16px; padding: 0 28px; font-family: var(--font-body); font-weight: 800; font-size: 1rem; background: linear-gradient(135deg, #10b981, #059669); color: #ffffff; box-shadow: 0 6px 20px rgba(16, 185, 129, 0.45); cursor: pointer; transition: all 0.2s; }
+  .submit-btn { border: none; border-radius: 16px; padding: 0 34px; font-family: var(--font-body); font-weight: 800; font-size: 1.15rem; background: linear-gradient(135deg, #10b981, #059669); color: #ffffff; box-shadow: 0 6px 20px rgba(16, 185, 129, 0.45); cursor: pointer; transition: all 0.2s; }
   .submit-btn:hover:not(:disabled) { transform: translateY(-1px); box-shadow: 0 8px 25px rgba(16, 185, 129, 0.65); }
   .submit-btn:disabled { opacity: 0.5; cursor: not-allowed; }
-  .keypad-grid { display: grid; grid-template-columns: repeat(5, 1fr); gap: 6px; margin-top: 4px; }
-  .key-btn { background: rgba(255, 255, 255, 0.05); border: 1px solid rgba(255, 255, 255, 0.1); color: #e2e8f0; border-radius: 10px; padding: 8px 0; font-family: var(--font-heading); font-weight: 700; font-size: 1rem; cursor: pointer; transition: all 0.15s; touch-action: manipulation; }
-  .key-btn:hover { background: rgba(255, 255, 255, 0.15); color: #fff; transform: translateY(-1px); }
-  .key-btn:active { transform: scale(0.95); }
+  .keypad-grid { display: grid; grid-template-columns: repeat(5, 1fr); gap: 8px; margin-top: 4px; }
+  .key-btn { background: rgba(255, 255, 255, 0.05); border: 1px solid rgba(255, 255, 255, 0.1); color: #e2e8f0; border-radius: 10px; padding: 11px 0; font-family: var(--font-heading); font-weight: 700; font-size: 1.25rem; cursor: pointer; transition: all 0.15s; touch-action: manipulation; }
+  .key-btn:hover:not(:disabled) { background: rgba(255, 255, 255, 0.15); color: #fff; transform: translateY(-1px); }
+  .key-btn:active:not(:disabled) { transform: scale(0.95); }
+  .key-btn:disabled { opacity: 0.45; cursor: not-allowed; }
   .key-btn.del { background: rgba(244, 63, 94, 0.15); border-color: rgba(244, 63, 94, 0.35); color: #fb7185; }
   .key-btn.clear { background: rgba(148, 163, 184, 0.15); border-color: rgba(148, 163, 184, 0.35); color: #94a3b8; }
-  .challenge-feedback { margin-top: 12px; font-size: 0.92rem; line-height: 1.4; color: #94a3b8; min-height: 2.6em; text-align: center; font-weight: 700; padding: 8px 12px; border-radius: 12px; background: rgba(0, 0, 0, 0.2); }
-  .challenge-feedback.good { color: #34d399; background: rgba(16, 185, 129, 0.15); border: 1px solid rgba(16, 185, 129, 0.4); }
-  .challenge-feedback.bad { color: #f87171; background: rgba(244, 63, 94, 0.15); border: 1px solid rgba(244, 63, 94, 0.4); }
-  .step-breakdown { text-align: left; margin-top: 8px; font-size: 0.82rem; color: #e2e8f0; background: rgba(0, 0, 0, 0.3); padding: 10px 12px; border-radius: 10px; line-height: 1.5; }
+  .challenge-feedback { margin-top: 14px; font-size: 1.12rem; line-height: 1.5; color: #94a3b8; min-height: 2.6em; text-align: center; font-weight: 700; padding: 12px 16px; border-radius: 14px; background: rgba(0, 0, 0, 0.25); }
+  .challenge-feedback.good { color: #34d399; background: rgba(16, 185, 129, 0.15); border: 1.5px solid rgba(16, 185, 129, 0.45); }
+  .challenge-feedback.bad { color: #f87171; background: rgba(244, 63, 94, 0.15); border: 1.5px solid rgba(244, 63, 94, 0.45); }
+  .step-breakdown { text-align: left; margin-top: 12px; font-size: 1.08rem; color: #e2e8f0; background: rgba(0, 0, 0, 0.35); padding: 16px 20px; border-radius: 14px; line-height: 1.65; border: 1px solid rgba(255, 255, 255, 0.12); }
+  .result-card { background: linear-gradient(165deg, #0e172e 0%, #111e3d 100%); border: 2px solid rgba(56, 189, 248, 0.45); border-radius: 24px; padding: 30px 36px; max-width: 720px; width: 92vw; max-height: 92vh; overflow-y: auto; box-shadow: 0 30px 80px rgba(0, 0, 0, 0.85), 0 0 50px rgba(56, 189, 248, 0.22); }
+  .result-status-banner { padding: 14px 18px; border-radius: 14px; font-size: 1.25rem; font-weight: 800; text-align: center; margin-bottom: 14px; }
+  .result-status-banner.good { color: #34d399; background: rgba(16, 185, 129, 0.16); border: 1.5px solid rgba(16, 185, 129, 0.45); }
+  .result-status-banner.bad { color: #f87171; background: rgba(244, 63, 94, 0.16); border: 1.5px solid rgba(244, 63, 94, 0.45); }
+  .result-answer-row { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-bottom: 14px; }
+  .result-answer-box { background: rgba(255, 255, 255, 0.04); border: 1px solid rgba(255, 255, 255, 0.1); border-radius: 12px; padding: 12px 16px; text-align: center; }
+  .result-answer-label { font-size: 0.92rem; color: #94a3b8; font-weight: 700; margin-bottom: 4px; }
+  .result-answer-val { font-family: var(--font-heading); font-size: 1.7rem; font-weight: 900; color: #ffffff; }
+  .continue-btn { display: block; width: 100%; margin-top: 18px; border: none; border-radius: 14px; padding: 15px 24px; font-family: var(--font-body); font-weight: 800; font-size: 1.2rem; background: linear-gradient(135deg, #38bdf8, #2563eb); color: #ffffff; box-shadow: 0 6px 22px rgba(37, 99, 235, 0.45); cursor: pointer; transition: all 0.2s; }
+  .continue-btn:hover { transform: translateY(-1px); box-shadow: 0 8px 28px rgba(56, 189, 248, 0.6); }
   .fc-overlay { position: fixed; inset: 0; background: rgba(4, 7, 20, 0.88); backdrop-filter: blur(14px); z-index: 9995; display: none; align-items: center; justify-content: center; padding: 16px; }
   .fc-overlay.active { display: flex; animation: fadeIn 0.25s ease; }
   .fc-deck { position: relative; max-width: 820px; width: 100%; }
@@ -397,6 +408,22 @@
   .winner-card .play-again { width: 100%; border: none; border-radius: 50px; padding: 14px; font-family: var(--font-body); font-weight: 800; font-size: 1.05rem; background: linear-gradient(135deg, #f59e0b, #d97706); color: #1e1b02; box-shadow: 0 6px 20px rgba(245, 158, 11, 0.45); cursor: pointer; transition: 0.2s; }
   .winner-card .play-again:hover { transform: translateY(-2px); box-shadow: 0 8px 25px rgba(245, 158, 11, 0.65); }
   @keyframes fadeIn { from { opacity: 0; } to { opacity: 1; } }
+  
+  /* Confetti Animation */
+  .confetti-piece {
+    position: fixed;
+    width: 10px;
+    height: 10px;
+    top: -10px;
+    z-index: 10000;
+    animation: confettiFall 3s linear forwards;
+    pointer-events: none;
+    border-radius: 2px;
+  }
+  @keyframes confettiFall {
+    to { transform: translateY(105vh) rotate(720deg); opacity: 0; }
+  }
+  
   @media (max-width: 680px) {
     .app-container { width: 100%; padding: 6px 10px calc(130px + env(safe-area-inset-bottom, 0px)); }
     .masthead { gap: 8px; margin-bottom: 6px; padding-bottom: 6px; }
@@ -570,7 +597,7 @@
   <div class="challenge-card">
     <div class="challenge-header">
       <div class="challenge-badge" id="challengeBadge"><i class="bi bi-lightning-charge-fill"></i> MDAS Challenge</div>
-      <div style="font-size:0.8rem; color:#94a3b8; font-weight:700;" id="challengePointsTag">+10 pts</div>
+      <div style="font-size:1.05rem; color:#94a3b8; font-weight:800;" id="challengePointsTag">+10 pts</div>
     </div>
     <div class="expr-box" id="exprBox" aria-live="polite">—</div>
     <div class="challenge-rule-strip">Rule: <b>Multiplication &amp; Division</b> first (Left to Right), then <b>Addition &amp; Subtraction</b>!</div>
@@ -605,6 +632,25 @@
       </div>
     </form>
     <div class="challenge-feedback" id="feedback" aria-live="polite">Solve the expression following the Order of Operations!</div>
+  </div>
+</div>
+
+<div class="challenge-overlay" id="resultOverlay" role="dialog" aria-modal="true" aria-labelledby="resultStatusBanner">
+  <div class="result-card">
+    <div class="result-status-banner" id="resultStatusBanner" aria-live="polite"></div>
+    <div class="expr-box" id="resultExprBox" style="font-size: clamp(1.8rem, 3.8vw, 2.4rem); padding: 16px;"></div>
+    <div class="result-answer-row">
+      <div class="result-answer-box">
+        <div class="result-answer-label">Your Answer</div>
+        <div class="result-answer-val" id="resultYourAnswer">—</div>
+      </div>
+      <div class="result-answer-box">
+        <div class="result-answer-label">Correct Answer</div>
+        <div class="result-answer-val" id="resultCorrectAnswer" style="color:#34d399;">—</div>
+      </div>
+    </div>
+    <div class="step-breakdown" id="resultSolutionBox"></div>
+    <button type="button" class="continue-btn" id="continueBtn" onclick="closeChallengeAndContinue()">Continue to Game →</button>
   </div>
 </div>
 
@@ -1309,7 +1355,11 @@ document.addEventListener('DOMContentLoaded', function() {
     document.getElementById('challengePointsTag').textContent =
       zone === 'gold' ? '+20 pts' : '+10 pts';
     document.getElementById('answerInput').value = '';
-    document.getElementById('feedback').textContent = 'Solve the expression following the Order of Operations!';
+    document.getElementById('answerInput').disabled = false;
+    document.getElementById('submitBtn').disabled = false;
+    document.querySelectorAll('#answerForm .key-btn').forEach(function(b){ b.disabled = false; });
+    document.getElementById('resultOverlay').classList.remove('active');
+    document.getElementById('feedback').textContent = 'Solve the expression following the Order of Mathematical Operations!';
     document.getElementById('feedback').className = 'challenge-feedback';
     document.getElementById('hintRevealBox').classList.remove('active');
     document.getElementById('hintRevealContent').innerHTML = '';
@@ -1341,32 +1391,49 @@ document.addEventListener('DOMContentLoaded', function() {
     
     // Track that a question was answered
     questionsAnswered++;
-    
+
+    var banner = document.getElementById('resultStatusBanner');
     var points = currentChallenge.zone === 'gold' ? 20 : 10;
     if (val === currentChallenge.answer) {
       soundCorrect();
       questionsCorrect++;  // Track correct answer
       player.score += points;
       player.streak++;
+      
+      // Small confetti burst for correct answer!
+      fireConfetti(5);
+      
       var bonus = currentChallenge.zone === 'gold' ? 3 : 1;
       saveCoins(player.coins + bonus);
       updateStatsUI();
-      fb.innerHTML = '<b>✓ Correct!</b> +' + points + ' pts, +' + bonus + ' coin' + (bonus > 1 ? 's' : '') +
+      banner.innerHTML = '✓ Correct! +' + points + ' pts, +' + bonus + ' coin' + (bonus > 1 ? 's' : '') +
         (player.streak > 1 ? ' • 🔥 ' + player.streak + 'x streak!' : '');
-      fb.className = 'challenge-feedback good';
-      setTimeout(closeChallengeAndContinue, 1400);
+      banner.className = 'result-status-banner good';
     } else {
       soundWrong();
       player.streak = 0;
       updateStatsUI();
-      fb.innerHTML = '<b>✗ Not quite.</b> The answer was <b>' + currentChallenge.answer + '</b>. Keep moving!';
-      fb.className = 'challenge-feedback bad';
-      setTimeout(closeChallengeAndContinue, 2200);
+      banner.innerHTML = '✗ Wrong Answer — Review the correct solution below!';
+      banner.className = 'result-status-banner bad';
     }
+
+    document.getElementById('resultExprBox').innerHTML = formatExprHTML(currentChallenge.expr);
+    document.getElementById('resultYourAnswer').textContent = val;
+    document.getElementById('resultYourAnswer').style.color = (val === currentChallenge.answer) ? '#34d399' : '#f87171';
+    document.getElementById('resultCorrectAnswer').textContent = currentChallenge.answer;
+    document.getElementById('resultSolutionBox').innerHTML =
+      '<div style="font-weight:800; color:#38bdf8; margin-bottom:8px; font-size:1.12rem;">📘 Correct Way to Solve:</div>' +
+      (currentChallenge.howToSolve || '') +
+      '<div style="margin-top:10px; color:#34d399; font-weight:800; font-size:1.12rem;">✅ Final Answer: ' + currentChallenge.answer + '</div>';
+
+    // Close question modal and open the separate result/solution modal
+    document.getElementById('challengeOverlay').classList.remove('active');
+    document.getElementById('resultOverlay').classList.add('active');
   }
 
-  function closeChallengeAndContinue() {
+  window.closeChallengeAndContinue = function() {
     document.getElementById('challengeOverlay').classList.remove('active');
+    document.getElementById('resultOverlay').classList.remove('active');
     awaitingAnswer = false;
     currentChallenge = null;
     busy = false;
@@ -1500,21 +1567,24 @@ document.addEventListener('DOMContentLoaded', function() {
     var card = document.getElementById('winnerCard');
     if (!card) return;
     
-    // Calculate percentage based on questions actually answered
-    const scorePercentage = questionsAnswered > 0
+    // Calculate base-40 score (40-100 scale)
+    const base40Score = Math.round(40 + (questionsCorrect / Math.max(1, questionsAnswered)) * 60);
+    
+    // Calculate accuracy percentage for display/export only
+    const accuracyPercentage = questionsAnswered > 0
       ? Math.round((questionsCorrect / questionsAnswered) * 100)
       : 0;
     
-    // Determine stars based on percentage
+    // Determine stars and pass/fail based on BASE-40 SCORE (not accuracy)
     let stars = 0;
     let passed = false;
-    if (scorePercentage >= 95) {
+    if (base40Score >= 85) {        // 85/100 = 75% accuracy
       stars = 3;
       passed = true;
-    } else if (scorePercentage >= 85) {
+    } else if (base40Score >= 70) {  // 70/100 = 50% accuracy
       stars = 2;
       passed = true;
-    } else if (scorePercentage >= 75) {
+    } else if (base40Score >= 58) {  // 58/100 = 30% accuracy
       stars = 1;
       passed = true;
     } else {
@@ -1552,11 +1622,11 @@ document.addEventListener('DOMContentLoaded', function() {
       '<p style="color:#94a3b8;margin:8px 0;">' +
         (passed 
           ? (isFinal ? 'You cleared all ' + MAX_LEVELS + ' levels!' : 'Stage ' + CURRENT_LEVEL + ' cleared!') 
-          : 'You need 75% or higher to pass') +
+          : 'You need a score of 58 or higher to pass') +
       '</p>' +
       (passed ? '<div style="font-size:2rem;margin:8px 0;">' + starDisplay + '</div>' : '') +
-      '<div class="final-score">' + questionsCorrect + ' / ' + questionsAnswered + ' correct (' + scorePercentage + '%)</div>' +
-      '<p style="color:#cbd5e1;font-size:0.85rem;margin:4px 0;">Score: ' + player.score + ' pts</p>' +
+      '<div class="final-score">Score: <strong style="color:#34d399;font-size:1.3em;">' + base40Score + '</strong> / 100</div>' +
+      '<p style="color:#cbd5e1;font-size:0.85rem;margin:4px 0;">' + questionsCorrect + ' / ' + questionsAnswered + ' correct (' + accuracyPercentage + '%)</p>' +
       '<p style="color:#94a3b8;font-size:0.9rem;margin-bottom:16px;">🪙 ' + player.coins + ' coins saved</p>' +
       '<button class="play-again" id="playAgainBtn">' +
         (passed 
@@ -1571,12 +1641,17 @@ document.addEventListener('DOMContentLoaded', function() {
       '</div>';
 
     document.getElementById('winnerOverlay').classList.add('active');
+    
+    // Fire confetti if passed!
+    if (passed) {
+      fireConfetti(stars === 3 ? 50 : stars === 2 ? 30 : 20);
+    }
 
-    // Update progress with detailed metrics
+    // Update progress with detailed metrics (base 40 scoring already calculated above)
     const params = {
       game_id: GAME_ID,
       level: nextLevel,
-      score: player.score,
+      score: base40Score,
       passed: passed ? 1 : 0,
       correct_count: questionsCorrect,
       total_questions: questionsAnswered,
@@ -1633,6 +1708,24 @@ document.addEventListener('DOMContentLoaded', function() {
     var newCols = mobileMQ.matches ? 3 : 6;
     if (newCols !== COLS) { buildBoard(); renderToken(); }
   });
+
+  /* ------------------------------------------------------------------ */
+  /* CONFETTI                                                           */
+  /* ------------------------------------------------------------------ */
+  function fireConfetti(n) {
+    const colors = ['#6366f1', '#34d399', '#f43f5e', '#fbbf24', '#38bdf8', '#a855f7'];
+    for (let i = 0; i < n; i++) {
+      setTimeout(() => {
+        const el = document.createElement('div');
+        el.className = 'confetti-piece';
+        el.style.left = Math.random() * 100 + 'vw';
+        el.style.background = colors[Math.floor(Math.random() * colors.length)];
+        el.style.animationDuration = (2.5 + Math.random()) + 's';
+        document.body.appendChild(el);
+        setTimeout(() => el.remove(), 3500);
+      }, i * 25);
+    }
+  }
 
   /* ------------------------------------------------------------------ */
   /* ENTRY POINT                                                        */

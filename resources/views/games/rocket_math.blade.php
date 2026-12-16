@@ -1869,7 +1869,7 @@ window.rmDemoReset = function () {
                 if (currentLevel < MAX_LEVEL) currentLevel++;
                 document.getElementById('levelText').textContent = currentLevel;
 
-                const scoreVal = GameState.score * 10;
+                const scoreVal = Math.round(40 + (Math.min(GameState.score, MAX_SCORE) / Math.max(1, MAX_SCORE)) * 60);
                 const passed = GameState.score >= WIN_SCORE;
                 
                 // Send progress with detailed metrics
@@ -1894,11 +1894,12 @@ window.rmDemoReset = function () {
                 document.getElementById('modalBtn').innerHTML = '<i class="bi bi-arrow-clockwise"></i> Play Next Level';
                 document.getElementById('mapBtn').style.display = 'inline-block';
             } else {
-                // Failed - save attempt anyway
+                // Failed - save attempt anyway (base 40 scoring)
+                const failScoreVal = Math.round(40 + (Math.min(GameState.score, MAX_SCORE) / Math.max(1, MAX_SCORE)) * 60);
                 $.post('/student/update-progress', {
                     game_id: GAME_ID,
                     level: currentLevel,
-                    score: GameState.score * 10,
+                    score: failScoreVal,
                     passed: 0,
                     correct_count: GameState.score,
                     total_questions: MAX_SCORE,
@@ -2264,6 +2265,44 @@ window.rmDemoReset = function () {
             if (Math.abs(GameState.total - GameState.target) < 0.001) {
                 GameState.success = true;
                 GameState.score++;
+                
+                // Small confetti burst for correct answer!
+                if (typeof fireConfetti === 'undefined') {
+                    // Use Rocket Math's existing createConfetti with fewer pieces
+                    const container = document.body;
+                    const colors = ['#64b5f6', '#42a5f5', '#ffd866', '#ffeb3b', '#4caf50'];
+                    for (let i = 0; i < 5; i++) {
+                        setTimeout(() => {
+                            const confetti = document.createElement('div');
+                            confetti.style.position = 'fixed';
+                            confetti.style.left = Math.random() * 100 + '%';
+                            confetti.style.top = '-10px';
+                            confetti.style.width = '8px';
+                            confetti.style.height = '8px';
+                            confetti.style.backgroundColor = colors[Math.floor(Math.random() * colors.length)];
+                            confetti.style.pointerEvents = 'none';
+                            confetti.style.zIndex = '9999';
+                            confetti.style.borderRadius = '50%';
+                            container.appendChild(confetti);
+                            let startTime = Date.now();
+                            let duration = 2500;
+                            function animate() {
+                                const elapsed = Date.now() - startTime;
+                                if (elapsed > duration) {
+                                    confetti.remove();
+                                    return;
+                                }
+                                const progress = elapsed / duration;
+                                const y = progress * (window.innerHeight + 20);
+                                confetti.style.top = y + 'px';
+                                confetti.style.opacity = 1 - progress;
+                                requestAnimationFrame(animate);
+                            }
+                            animate();
+                        }, i * 50);
+                    }
+                }
+                
                 document.getElementById('scoreDisplay').textContent = GameState.score;
                 setMessage(`🚀 Perfect fuel! Rockets launched: ${GameState.score} / ${MAX_SCORE}`);
 

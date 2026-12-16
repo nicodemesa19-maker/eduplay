@@ -1,4 +1,4 @@
-﻿@extends('layouts.app')
+@extends('layouts.app')
 @section('title', 'Geometry Grid Explorer')
 @section('hide-nav', true)
 
@@ -2347,6 +2347,10 @@ document.addEventListener('DOMContentLoaded', function() {
     
     if(selected===correct){
       btn.classList.add('correct'); S.correct++; S.streak++;
+      
+      // Small confetti burst for correct answer!
+      fireConfetti(5);
+      
       const pts=10+Math.min(S.streak,5)*3;
       S.score+=pts;
       
@@ -2575,7 +2579,7 @@ document.addEventListener('DOMContentLoaded', function() {
     const totalQuestions = S.questions.length;
     const correctCount = S.correct;
     const timeElapsed = 300 - S.timeLeft; // 300 initial - remaining = elapsed
-    const passed = S.correct >= 4; // Need at least 4 correct to pass (40%)
+    const passed = score >= 64; // Need score >= 64 to pass (40% accuracy)
     
     const params = {
       game_id: GAME_ID,

@@ -399,8 +399,8 @@ body{
     <div class="map-actions">
       <span class="stat-pill sp-accent"><i class="bi bi-layers-fill"></i> <span>Level {{ $current }}/{{ $totalLevels }}</span></span>
       <span class="stat-pill sp-gold"><i class="bi bi-trophy-fill"></i> <span>{{ number_format($highScore) }}</span></span>
-      <a href="{{ route('student.dashboard') }}" class="btn-back-map" title="Dashboard" aria-label="Dashboard">
-        <i class="bi bi-house-fill"></i> <span class="btn-label">Dashboard</span>
+      <a href="{{ route('student.games') }}" class="btn-back-map" title="Game Arena" aria-label="Game Arena">
+        <i class="bi bi-grid-3x3-gap-fill"></i> <span class="btn-label">Game Arena</span>
       </a>
       <button class="btn-tutorial" id="tutorialBtn" title="Replay the tutorial for this game" aria-label="Tutorial">
         <i class="bi bi-book-half"></i> <span class="btn-label">Tutorial</span>

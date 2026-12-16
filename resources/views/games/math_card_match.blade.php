@@ -834,6 +834,23 @@ button,a{touch-action:manipulation;-webkit-tap-highlight-color:transparent;}
 </style>
 
 <div id="gw">
+
+<!-- Confetti CSS added above -->
+<style>
+.confetti-piece {
+    position: fixed;
+    width: 10px;
+    height: 10px;
+    top: -10px;
+    z-index: 10000;
+    animation: confettiFall 3s linear forwards;
+    pointer-events: none;
+    border-radius: 2px;
+}
+@keyframes confettiFall {
+    to { transform: translateY(105vh) rotate(720deg); opacity: 0; }
+}
+</style>
     <div class="neb nb1"></div>
     <div class="neb nb2"></div>
     <div class="neb nb3"></div>
@@ -1643,7 +1660,12 @@ function onCardClick(idx,cardEl){
             
             first.cd.matched=true;second.cd.matched=true;
             first.cardEl.classList.add('matched');second.cardEl.classList.add('matched');
-            matchedCount++;score+=10;updateHUD();
+            matchedCount++;score+=10;
+            
+            // Small confetti burst for correct match!
+            fireConfetti(5);
+            
+            updateHUD();
             spawnBurst('✨',first.cardEl);spawnBurst('💫',second.cardEl);
             setTimeout(()=>{
                 flipped=[];lockBoard=false;
@@ -1712,6 +1734,9 @@ function endGame(won){
     const starScore = st === 3 ? 100 : st === 2 ? 70 : 40;
     endStars.textContent='⭐'.repeat(st);
     if(won){
+        // Fire confetti!
+        fireConfetti(st === 3 ? 50 : st === 2 ? 30 : 20);
+        
         if(currentLevel<MAX_LVL){
             currentLevel++;
             saveProgress(currentLevel, starScore);
@@ -1803,5 +1828,21 @@ window.reopenTutorial = function(){
 };
 
 })();
+
+// Confetti function
+function fireConfetti(n) {
+    const colors = ['#6366f1', '#34d399', '#f43f5e', '#fbbf24', '#38bdf8', '#a855f7'];
+    for (let i = 0; i < n; i++) {
+        setTimeout(() => {
+            const piece = document.createElement('div');
+            piece.className = 'confetti-piece';
+            piece.style.left = Math.random() * 100 + 'vw';
+            piece.style.background = colors[Math.floor(Math.random() * colors.length)];
+            piece.style.animationDuration = (2.5 + Math.random()) + 's';
+            document.body.appendChild(piece);
+            setTimeout(() => piece.remove(), 3500);
+        }, i * 25);
+    }
+}
 </script>
 @endsection

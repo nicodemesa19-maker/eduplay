@@ -1546,6 +1546,21 @@
   @media (prefers-reduced-motion:reduce){
     .tq *,.tq *::before,.tq *::after{animation:none !important;transition:none !important}
   }
+  
+  /* Confetti Animation */
+  .confetti-piece {
+    position: fixed;
+    width: 10px;
+    height: 10px;
+    top: -10px;
+    z-index: 10000;
+    animation: confettiFall 3s linear forwards;
+    pointer-events: none;
+    border-radius: 2px;
+  }
+  @keyframes confettiFall {
+    to { transform: translateY(105vh) rotate(720deg); opacity: 0; }
+  }
 </style>
 
 <div class="tq">
@@ -2507,6 +2522,9 @@ function answer(selected, btn){
     state.best = Math.max(state.best, state.streak);
     gained = 100 + Math.min(state.streak - 1, 6) * 25;
     
+    // Small confetti burst for correct answer!
+    fireConfetti(6);
+    
     // Show success feedback with clock icon and Continue button
     if (window.showGameFeedback) {
         window.showGameFeedback(true, state.answerLabel, 2000, startRound, null, '🕐');
@@ -2671,8 +2689,8 @@ function useHint() {
 function endGame(isTimeout = false){
   if (state.timerInt) clearInterval(state.timerInt);
 
-  const pct = Math.round(state.score / 1375 * 100);
   const correctCount = state.results.filter(Boolean).length;
+  const pct = Math.round(40 + (correctCount / Math.max(1, TOTAL_ROUNDS)) * 60);
 
   const isWin = correctCount >= 8;
   let currentLevel = {{ $progress->current_level ?? 1 }};
@@ -2698,6 +2716,11 @@ function endGame(isTimeout = false){
   const levelNote = isWin
     ? `<div class="level-note up">Level up! Level ${levelToSave} unlocked.</div>`
     : `<div class="level-note">Score at least 8/10 to unlock level ${currentLevel + 1}. You can do it!</div>`;
+
+  // Fire confetti if won!
+  if (isWin) {
+    setTimeout(() => fireConfetti(pct >= 85 ? 50 : 30), 300);
+  }
 
   const timeoutMsg = isTimeout
     ? `<h2 style="color:var(--rose)">Time's Up!</h2>`
@@ -2991,6 +3014,22 @@ setTimeout(() => map.invalidateSize(), 200);
 window.addEventListener('resize', () => map.invalidateSize());
 if ('ResizeObserver' in window){
   new ResizeObserver(() => map.invalidateSize()).observe(el('map'));
+}
+
+// Confetti function
+function fireConfetti(n) {
+  const colors = ['#6366f1', '#34d399', '#f43f5e', '#fbbf24', '#38bdf8', '#a855f7'];
+  for (let i = 0; i < n; i++) {
+    setTimeout(() => {
+      const piece = document.createElement('div');
+      piece.className = 'confetti-piece';
+      piece.style.left = Math.random() * 100 + 'vw';
+      piece.style.background = colors[Math.floor(Math.random() * colors.length)];
+      piece.style.animationDuration = (2.5 + Math.random()) + 's';
+      document.body.appendChild(piece);
+      setTimeout(() => piece.remove(), 3500);
+    }, i * 25);
+  }
 }
 </script>
 @endsection

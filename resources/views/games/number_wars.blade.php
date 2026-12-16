@@ -1,4 +1,4 @@
-﻿@extends('layouts.app')
+@extends('layouts.app')
 @section('hide-nav', true)
 
 @section('content')
@@ -478,6 +478,21 @@ kbd { background:rgba(255,255,255,0.1); border:1px solid rgba(255,255,255,0.18);
 .nw-vol-slider::-webkit-slider-thumb { appearance:none; width:15px; height:15px; border-radius:50%; background:#8b5cf6; cursor:pointer; }
 .nw-vol-slider::-moz-range-thumb { width:15px; height:15px; border-radius:50%; background:#8b5cf6; cursor:pointer; border:none; }
 .nw-vol-value { font-size:.8rem; font-weight:700; color:#a78bfa; min-width:34px; text-align:right; }
+
+/* Confetti Animation */
+.confetti-piece {
+    position: fixed;
+    width: 10px;
+    height: 10px;
+    top: -10px;
+    z-index: 10000;
+    animation: confettiFall 3s linear forwards;
+    pointer-events: none;
+    border-radius: 2px;
+}
+@keyframes confettiFall {
+    to { transform: translateY(105vh) rotate(720deg); opacity: 0; }
+}
 </style>
 
 <div id="gameWrapper">
@@ -1180,8 +1195,13 @@ function nwTrialSelect(el,val,choices,shipIdx){
                 } else nwShowReadyModal();
             } else nwRenderTrialShips();
         };
-        if (isCorrect) window.showGameFeedback(true, NW_TRIAL_PROBLEM.answer, 2000, nextAction);
-        else           window.showGameFeedback(false, NW_TRIAL_PROBLEM.answer, 3000, nextAction);
+        if (isCorrect) {
+            // Small confetti burst for correct answer!
+            fireConfetti(5);
+            window.showGameFeedback(true, NW_TRIAL_PROBLEM.answer, 2000, nextAction);
+        } else {
+            window.showGameFeedback(false, NW_TRIAL_PROBLEM.answer, 3000, nextAction);
+        }
     }
     document.querySelectorAll('.trial-ship').forEach(s=>{if(s!==el)s.classList.add('dim');});
     el.classList.add(isCorrect?'correct':'wrong');
@@ -1453,6 +1473,10 @@ function handleShipClick(el, val) {
         el.classList.add('correct');
         ships.forEach(s => { if (s !== el) s.classList.add('dim'); });
         correctCount++;
+        
+        // Small confetti burst for correct answer!
+        fireConfetti(5);
+        
         renderHUD();
         
         // Show success feedback with Continue button
@@ -1535,9 +1559,12 @@ function endGame(won) {
     const btn   = document.getElementById('modalActionBtn');
 
     if (won) {
+        // Fire confetti!
+        fireConfetti(currentLevel >= MAX_LEVEL ? 50 : 30);
+        
         const nextLvl = Math.min(currentLevel + 1, MAX_LEVEL);
-        const score = correctCount * 10 + Math.max(0, lives) * 5;
         const totalAttempts = correctCount + (START_LIVES - lives); // correct + incorrect
+        const score = Math.round(40 + (correctCount / Math.max(1, totalAttempts)) * 60);
         
         try {
             const params = {
@@ -1563,7 +1590,7 @@ function endGame(won) {
         btn.dataset.nextLevel = currentLevel >= MAX_LEVEL ? '1' : String(currentLevel + 1);
     } else {
         const totalAttempts = correctCount + (START_LIVES - lives);
-        const score = correctCount * 10;
+        const score = Math.round(40 + (correctCount / Math.max(1, totalAttempts)) * 60);
         
         try {
             const params = {
@@ -1674,5 +1701,21 @@ document.addEventListener('keydown', (e) => {
     nwRenderTutSlide(0);
     instrGoToSlide(0);
 })();
+
+// Confetti function
+function fireConfetti(n) {
+    const colors = ['#6366f1', '#34d399', '#f43f5e', '#fbbf24', '#38bdf8', '#a855f7'];
+    for (let i = 0; i < n; i++) {
+        setTimeout(() => {
+            const piece = document.createElement('div');
+            piece.className = 'confetti-piece';
+            piece.style.left = Math.random() * 100 + 'vw';
+            piece.style.background = colors[Math.floor(Math.random() * colors.length)];
+            piece.style.animationDuration = (2.5 + Math.random()) + 's';
+            document.body.appendChild(piece);
+            setTimeout(() => piece.remove(), 3500);
+        }, i * 25);
+    }
+}
 </script>
 @endsection

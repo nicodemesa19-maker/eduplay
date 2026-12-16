@@ -504,6 +504,9 @@ select.inp { padding-right: 26px; background-image: linear-gradient(45deg, trans
       </div>
     </div>
 
+    {{-- live student leaderboard / ranking --}}
+    @include('teacher.partials.live-leaderboard')
+
     {{-- live log --}}
     <div class="panel">
       <div class="panel-h">
@@ -892,12 +895,12 @@ window.addEventListener('load', function () {
       '</div>';
 
     document.getElementById('kpiRow').innerHTML =
-      cell('Game progress', completion == null ? '—' : completion, completion == null ? '' : '%',
+      cell('Game Progress', completion == null ? '—' : completion, completion == null ? '' : '%',
            'Average across ' + (list.length ? avg(list.map(x => Object.keys(x.m.games).length)) : 0) + ' games played', css('--d1'), completion || 0) +
-      cell('Average mastery', mastery == null ? '—' : mastery, mastery == null ? '' : '%',
+      cell('Average Mastery', mastery == null ? '—' : mastery, mastery == null ? '' : '%',
            mastery == null ? 'No scores recorded' : mBand.label, bandColor(bandOf(mastery)), mastery || 0) +
-      cell('Played this week', active, ' / ' + n, 'Active in the last 7 days', css('--d2'), n ? (active / n) * 100 : 0) +
-      cell('Needs attention', flagged, n ? ' / ' + n : '',
+      cell('Played this Week', active, ' / ' + n, 'Active in the last 7 days', css('--d2'), n ? (active / n) * 100 : 0) +
+      cell('Needs Attention', flagged, n ? ' / ' + n : '',
            flagged === 0 ? 'Everyone on track' : 'Flagged by status', flagged ? css('--low') : css('--good'), n ? (flagged / n) * 100 : 0);
   }
 
@@ -1343,7 +1346,7 @@ window.addEventListener('load', function () {
         .forEach(x => rows.push([x.s.name, x.s.grade_level || '', (x.s.classrooms || []).map(c => c.name).join(', '),
           STATUS[x.m.status].label, x.m.reason, x.m.mastery == null ? '' : x.m.mastery, x.m.weakCount,
           x.m.daysSince == null ? '' : x.m.daysSince]));
-      return { name: 'Needs attention', rows, title: 'Students who need attention' };
+      return { name: 'Needs Attention', rows, title: 'Students who need attention' };
     },
     topics() {
       const list = scoped();
@@ -1355,7 +1358,7 @@ window.addEventListener('load', function () {
           avg(list.map(x => x.m.games[g.key] ? x.m.games[g.key].mastery : null).filter(v => v != null)) || 0,
           played, list.length, g.total]);
       });
-      return { name: 'Progress by topic', rows, title: 'Progress by topic', chart: 'topicChart' };
+      return { name: 'Progress by topic', rows, title: 'Progress by Topic', chart: 'topicChart' };
     },
     heatmap() {
       const head = ['Student', 'Grade', 'Sections', 'Status', 'Overall mastery (%)', 'Overall completion (%)'];
@@ -1371,7 +1374,7 @@ window.addEventListener('load', function () {
         });
         rows.push(r);
       });
-      return { name: 'Mastery grid', rows, title: 'Mastery by student and topic' };
+      return { name: 'Mastery grid', rows, title: 'Mastery by Student and Topic' };
     },
     levels() {
       const rows = [['Student', 'Grade', 'Game', 'Level', 'Best score (%)', 'Band']];
@@ -1393,14 +1396,14 @@ window.addEventListener('load', function () {
     trend() {
       const rows = [['Week starting', 'Levels completed', 'Students who played']];
       trendBuckets.forEach(b => rows.push([b.label, b.levels, b.students.size]));
-      return { name: 'Weekly activity', rows, title: 'Weekly activity', chart: 'trendChart' };
+      return { name: 'Weekly activity', rows, title: 'Weekly Activity', chart: 'trendChart' };
     },
     compare() {
       const rows = [[state.compareBy === 'section' ? 'Section' : 'Grade', 'Students', 'Average completion (%)', 'Average mastery (%)']];
       compareGroups.forEach(g => rows.push([g.name, g.list.length,
         avg(g.list.map(x => x.m.completion)) || 0,
         avg(g.list.map(x => x.m.mastery).filter(v => v != null)) || 0]));
-      return { name: 'Group comparison', rows, title: 'Compare groups', chart: 'compareChart' };
+      return { name: 'Group comparison', rows, title: 'Compare Groups', chart: 'compareChart' };
     },
     live() {
       const rows = [['Student', 'Classroom', 'Game', 'Level', 'Total levels', 'Progress (%)', 'Best score', 'Stars', 'Accuracy (%)', 'Last played']];
@@ -1651,6 +1654,7 @@ window.addEventListener('load', function () {
       .then(data => {
         currentData = data.rows || [];
         lastUpdatedEl.textContent = data.updated_at ? 'Updated ' + data.updated_at : '';
+        if (window.updateLiveLeaderboard) window.updateLiveLeaderboard(currentData, data.updated_at);
         renderTable(currentData);
       })
       .catch(() => {});

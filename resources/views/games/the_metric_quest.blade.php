@@ -1902,7 +1902,7 @@
         <div class="stage-progress-track">
           <div class="stage-track-header">
             <span>Stage Objective</span>
-            <span id="stageObjectiveText">70% Accuracy to Advance</span>
+            <span id="stageObjectiveText">Score 76+ to Advance</span>
           </div>
           <div class="q-progress-bar-bg" style="margin:4px 0 0; height:6px;">
             <div class="q-progress-bar-fill" id="sidebarProgressFill" style="width:0%;"></div>
@@ -3195,6 +3195,28 @@ if (typeof window.showGameFeedback === 'undefined') {
       
       state.correctCount++;
       state.streak++;
+      
+      // Small confetti burst for correct answer!
+      if (!spawnConfetti) {
+        // Define inline if function doesn't exist yet
+        const colors = ['#38bdf8', '#818cf8', '#34d399', '#fbbf24', '#f472b6', '#a78bfa'];
+        for (let i = 0; i < 5; i++) {
+          setTimeout(() => {
+            const c = document.createElement('div');
+            c.className = 'confetti';
+            c.style.left = (Math.random() * 100) + 'vw';
+            c.style.background = colors[Math.floor(Math.random() * colors.length)];
+            c.style.width = '8px';
+            c.style.height = '8px';
+            c.style.borderRadius = '2px';
+            document.body.appendChild(c);
+            setTimeout(() => c.remove(), 3000);
+          }, i * 20);
+        }
+      } else {
+        spawnConfetti(5);
+      }
+      
       if (state.streak > state.maxStreak) state.maxStreak = state.streak;
 
       const timeBonus = Math.floor(state.timeLeft / 3);
@@ -3487,7 +3509,8 @@ if (typeof window.showGameFeedback === 'undefined') {
   }
 
   function saveProgressToBackend(nextLevelNum, score) {
-    const passed = state.correctCount >= QUESTIONS_PER_LEVEL * 0.6; // 60% to pass
+    const base40Score = Math.round(40 + (Math.min(state.correctCount, QUESTIONS_PER_LEVEL) / Math.max(1, QUESTIONS_PER_LEVEL)) * 60);
+    const passed = base40Score >= 76; // 76/100 = 60% accuracy - need score >= 76 to pass
     const totalTime = QUESTIONS_PER_LEVEL * TIME_PER_Q; // Total available time
     const timeUsed = totalTime - (state.timeLeft * (QUESTIONS_PER_LEVEL - state.currentQ));
     
@@ -3500,7 +3523,7 @@ if (typeof window.showGameFeedback === 'undefined') {
       body: JSON.stringify({
         game_id: GAME_ID,
         level: nextLevelNum,
-        score: score,
+        score: base40Score,
         passed: passed ? 1 : 0,
         correct_count: state.correctCount,
         total_questions: QUESTIONS_PER_LEVEL,

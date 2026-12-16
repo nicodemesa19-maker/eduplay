@@ -860,6 +860,21 @@ button{-webkit-tap-highlight-color:transparent;}
     .fish { width: 88px; height: 62px; left: -44px; top: -31px; }
     .fish-num { font-size: 18px; }
 }
+
+/* Confetti Animation */
+.confetti-piece {
+    position: fixed;
+    width: 10px;
+    height: 10px;
+    top: -10px;
+    z-index: 10000;
+    animation: confettiFall 3s linear forwards;
+    pointer-events: none;
+    border-radius: 2px;
+}
+@keyframes confettiFall {
+    to { transform: translateY(105vh) rotate(720deg); opacity: 0; }
+}
 </style>
 
 <div id="gw">
@@ -1875,6 +1890,10 @@ function castNet(){
     const cy = Math.max(80, Math.min(window.innerHeight - 140, rect.top + rect.height / 2));
     if (isPerfect){
         score++;
+        
+        // Small confetti burst for correct catch!
+        fireConfetti(5);
+        
         spawnSplashText('🎯 Perfect Catch! +1', cx, cy);
         // Show success feedback with Continue button
         if (window.showGameFeedback) {
@@ -1934,6 +1953,9 @@ function endGame(won){
     const st = score >= 9 ? 3 : score >= 6 ? 2 : 1;
     bnrStars.textContent = '⭐'.repeat(st);
     if (won){
+        // Fire confetti!
+        fireConfetti(currentLevel >= MAX_LVL ? 50 : 30);
+        
         if (currentLevel < MAX_LVL){
             currentLevel++;
             saveProgress(currentLevel);
@@ -1964,15 +1986,17 @@ function endGame(won){
 function saveProgress(lvl){
     const passed = score >= WIN_POINTS; // Need 10 catches to win
     if (score > highScore){ highScore = score; hsValEl.textContent = highScore; }
+    const totalQ = Math.max(1, score + (MAX_LIVES - lives));
+    const base40Score = Math.round(40 + (Math.min(score, totalQ) / totalQ) * 60);
     
     const params = {
         game_id: GAME_ID,
         level: lvl,
-        score: score * 10,
+        score: base40Score,
         passed: passed ? 1 : 0,
         // No question-level tracking in this game
         correct_count: score, // Each catch counts as a correct answer
-        total_questions: score + (MAX_LIVES - lives), // Attempts = catches + missed
+        total_questions: totalQ, // Attempts = catches + missed
         _token: CSRF
     };
     
@@ -2199,5 +2223,21 @@ document.querySelectorAll('#tryStrip .try-fish').forEach(btn => {
 })();
 
 })();
+
+// Confetti function
+function fireConfetti(n) {
+    const colors = ['#6366f1', '#34d399', '#f43f5e', '#fbbf24', '#38bdf8', '#a855f7'];
+    for (let i = 0; i < n; i++) {
+        setTimeout(() => {
+            const piece = document.createElement('div');
+            piece.className = 'confetti-piece';
+            piece.style.left = Math.random() * 100 + 'vw';
+            piece.style.background = colors[Math.floor(Math.random() * colors.length)];
+            piece.style.animationDuration = (2.5 + Math.random()) + 's';
+            document.body.appendChild(piece);
+            setTimeout(() => piece.remove(), 3500);
+        }, i * 25);
+    }
+}
 </script>
 @endsection
