@@ -1485,15 +1485,12 @@ window.rmDemoReset = function () {
                         <span id="modalScoreText"></span>
                     </div>
                 </div>
-                <div class="modal-footer border-0 px-4 pb-4 pt-1 d-flex gap-2 align-items-center">
+                <div class="modal-footer border-0 px-4 pb-4 pt-1 d-flex gap-2 align-items-center justify-content-center">
                     <button type="button" class="btn modal-btn-primary flex-grow-1" id="modalBtn">
                         <i class="bi bi-arrow-clockwise"></i> Next Mission
                     </button>
                     <a href="{{ route('student.map', $game->name) }}" class="eduplay-nav-btn eduplay-btn-map" id="mapBtn" style="display:none;">
                         <i class="bi bi-map-fill"></i> <span>Game Map</span>
-                    </a>
-                    <a href="{{ route('student.games') }}" class="eduplay-nav-btn eduplay-btn-exit">
-                        <i class="bi bi-box-arrow-right"></i> <span>Exit</span>
                     </a>
                 </div>
             </div>
@@ -2329,30 +2326,48 @@ window.rmDemoReset = function () {
                         document.getElementById('modalEmoji').textContent = '🚀';
                         document.getElementById('modalTitleText').textContent = 'Launch Successful!';
                         
-                        // Show how they got the right answer
+                        // Show clean computation/solution only
                         const solutionHtml = `
-                            <div style="background: rgba(124, 58, 237, 0.15); border: 1px solid rgba(167, 139, 250, 0.3); border-radius: 12px; padding: 16px; margin-bottom: 12px;">
-                                <div style="font-size: 0.85rem; font-weight: 600; color: #c4b5fd; margin-bottom: 8px; text-transform: uppercase; letter-spacing: 0.5px;">📝 Mission Brief</div>
-                                <div style="font-size: 0.95rem; line-height: 1.6; color: #e8eef5;">${GameState.currentProblem.text}</div>
-                            </div>
-                            <div style="background: rgba(34, 197, 94, 0.15); border: 1px solid rgba(74, 222, 128, 0.3); border-radius: 12px; padding: 12px;">
-                                <div style="font-size: 1.1rem; font-weight: 700; color: #86efac;">
-                                    ✓ Correct Answer: ${GameState.target.toFixed(2)} liters
+                            <div style="background: linear-gradient(135deg, rgba(16, 185, 129, 0.15) 0%, rgba(5, 150, 105, 0.1) 100%); 
+                                        border: 2px solid rgba(52, 211, 153, 0.4); 
+                                        border-radius: 16px; 
+                                        padding: 24px; 
+                                        margin: 20px 0;
+                                        box-shadow: 0 8px 32px rgba(16, 185, 129, 0.2);">
+                                <div style="display: flex; align-items: center; justify-content: center; gap: 12px; margin-bottom: 16px;">
+                                    <div style="font-size: 2rem;">✓</div>
+                                    <div style="font-size: 1.3rem; font-weight: 800; color: #6ee7b7; text-shadow: 0 2px 8px rgba(16, 185, 129, 0.3);">
+                                        Correct Answer!
+                                    </div>
+                                </div>
+                                <div style="background: rgba(0, 0, 0, 0.3); 
+                                            border-radius: 12px; 
+                                            padding: 16px; 
+                                            text-align: center;
+                                            border: 1px solid rgba(52, 211, 153, 0.2);">
+                                    <div style="font-size: 2rem; font-weight: 900; color: #d1fae5; letter-spacing: 1px;">
+                                        ${GameState.target.toFixed(2)} <span style="font-size: 1.2rem; color: #86efac; font-weight: 600;">liters</span>
+                                    </div>
                                 </div>
                             </div>
-                            <div style="margin-top: 12px; font-size: 0.9rem; color: #94a3b8;">
-                                Progress: ${GameState.score} / ${WIN_SCORE} missions completed
+                            <div style="text-align: center; 
+                                        padding: 12px 20px; 
+                                        background: rgba(124, 58, 237, 0.12); 
+                                        border-radius: 12px;
+                                        border: 1px solid rgba(167, 139, 250, 0.25);">
+                                <div style="font-size: 0.95rem; color: #c4b5fd; font-weight: 600;">
+                                    🚀 Mission Progress
+                                </div>
+                                <div style="font-size: 1.5rem; font-weight: 800; color: #e9d5ff; margin-top: 4px;">
+                                    ${GameState.score} <span style="color: #a78bfa; font-size: 1rem;">/ ${WIN_SCORE}</span>
+                                </div>
                             </div>
                         `;
                         
                         document.getElementById('modalDesc').innerHTML = solutionHtml;
                         document.getElementById('modalScoreInfo').style.display = 'none';
-                        document.getElementById('modalBtn').innerHTML = '<i class="bi bi-arrow-clockwise"></i> Next Mission';
+                        document.getElementById('modalBtn').innerHTML = '<i class="bi bi-rocket-takeoff-fill"></i> Next Mission';
                         document.getElementById('mapBtn').style.display = 'none';
-                        
-                        // Hide the Exit button for correct answers
-                        const exitBtn = document.querySelector('.eduplay-btn-exit');
-                        if (exitBtn) exitBtn.style.display = 'none';
                         
                         const gameModal = new bootstrap.Modal(document.getElementById('gameModal'));
                         gameModal.show();
@@ -2472,10 +2487,6 @@ window.rmDemoReset = function () {
             document.getElementById('modalBtn').addEventListener('click', () => {
                 const gameModal = bootstrap.Modal.getOrCreateInstance(document.getElementById('gameModal'));
                 gameModal.hide();
-                
-                // Show Exit button again when starting new round
-                const exitBtn = document.querySelector('.eduplay-btn-exit');
-                if (exitBtn) exitBtn.style.display = '';
                 
                 if (GameState.sessionEnded) {
                     GameState.gameStarted  = true;
