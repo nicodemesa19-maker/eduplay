@@ -2328,11 +2328,32 @@ window.rmDemoReset = function () {
                         window.playCorrectSound();
                         document.getElementById('modalEmoji').textContent = '🚀';
                         document.getElementById('modalTitleText').textContent = 'Launch Successful!';
-                        document.getElementById('modalDesc').textContent =
-                            `You fueled exactly ${GameState.target.toFixed(2)} liters! Keep going — ${GameState.score} / ${WIN_SCORE} needed.`;
+                        
+                        // Show how they got the right answer
+                        const solutionHtml = `
+                            <div style="background: rgba(124, 58, 237, 0.15); border: 1px solid rgba(167, 139, 250, 0.3); border-radius: 12px; padding: 16px; margin-bottom: 12px;">
+                                <div style="font-size: 0.85rem; font-weight: 600; color: #c4b5fd; margin-bottom: 8px; text-transform: uppercase; letter-spacing: 0.5px;">📝 Mission Brief</div>
+                                <div style="font-size: 0.95rem; line-height: 1.6; color: #e8eef5;">${GameState.currentProblem.text}</div>
+                            </div>
+                            <div style="background: rgba(34, 197, 94, 0.15); border: 1px solid rgba(74, 222, 128, 0.3); border-radius: 12px; padding: 12px;">
+                                <div style="font-size: 1.1rem; font-weight: 700; color: #86efac;">
+                                    ✓ Correct Answer: ${GameState.target.toFixed(2)} liters
+                                </div>
+                            </div>
+                            <div style="margin-top: 12px; font-size: 0.9rem; color: #94a3b8;">
+                                Progress: ${GameState.score} / ${WIN_SCORE} missions completed
+                            </div>
+                        `;
+                        
+                        document.getElementById('modalDesc').innerHTML = solutionHtml;
                         document.getElementById('modalScoreInfo').style.display = 'none';
                         document.getElementById('modalBtn').innerHTML = '<i class="bi bi-arrow-clockwise"></i> Next Mission';
                         document.getElementById('mapBtn').style.display = 'none';
+                        
+                        // Hide the Exit button for correct answers
+                        const exitBtn = document.querySelector('.eduplay-btn-exit');
+                        if (exitBtn) exitBtn.style.display = 'none';
+                        
                         const gameModal = new bootstrap.Modal(document.getElementById('gameModal'));
                         gameModal.show();
                         createConfetti();
@@ -2451,6 +2472,11 @@ window.rmDemoReset = function () {
             document.getElementById('modalBtn').addEventListener('click', () => {
                 const gameModal = bootstrap.Modal.getOrCreateInstance(document.getElementById('gameModal'));
                 gameModal.hide();
+                
+                // Show Exit button again when starting new round
+                const exitBtn = document.querySelector('.eduplay-btn-exit');
+                if (exitBtn) exitBtn.style.display = '';
+                
                 if (GameState.sessionEnded) {
                     GameState.gameStarted  = true;
                     GameState.isPaused     = false;
