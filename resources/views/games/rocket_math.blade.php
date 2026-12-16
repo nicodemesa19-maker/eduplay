@@ -2326,7 +2326,34 @@ window.rmDemoReset = function () {
                         document.getElementById('modalEmoji').textContent = '🚀';
                         document.getElementById('modalTitleText').textContent = 'Launch Successful!';
                         
-                        // Show clean computation/solution only
+                        // Extract numbers from the problem text to show computation
+                        const problemText = GameState.currentProblem.text.replace(/<[^>]*>/g, ''); // Remove HTML tags
+                        const numbers = problemText.match(/\d+\.?\d*/g);
+                        let computation = '';
+                        
+                        // Determine operation type and create computation display
+                        if (problemText.toLowerCase().includes('total') || problemText.toLowerCase().includes('and') || problemText.toLowerCase().includes('more')) {
+                            if (numbers && numbers.length >= 2) {
+                                computation = numbers.slice(0, -1).join(' + ') + ' = ' + GameState.target.toFixed(2);
+                            }
+                        } else if (problemText.toLowerCase().includes('remains') || problemText.toLowerCase().includes('left') || problemText.toLowerCase().includes('more')) {
+                            if (numbers && numbers.length >= 2) {
+                                computation = numbers[0] + ' - ' + numbers[1] + ' = ' + GameState.target.toFixed(2);
+                            }
+                        } else if (problemText.toLowerCase().includes('each') || problemText.toLowerCase().includes('per')) {
+                            if (numbers && numbers.length >= 2) {
+                                computation = numbers[0] + ' × ' + numbers[1] + ' = ' + GameState.target.toFixed(2);
+                            }
+                        } else if (problemText.toLowerCase().includes('divided') || problemText.toLowerCase().includes('split')) {
+                            if (numbers && numbers.length >= 2) {
+                                computation = numbers[0] + ' ÷ ' + numbers[1] + ' = ' + GameState.target.toFixed(2);
+                            }
+                        } else {
+                            // Default: just show the answer
+                            computation = 'Answer = ' + GameState.target.toFixed(2);
+                        }
+                        
+                        // Show solution with computation
                         const solutionHtml = `
                             <div style="background: linear-gradient(135deg, rgba(16, 185, 129, 0.15) 0%, rgba(5, 150, 105, 0.1) 100%); 
                                         border: 2px solid rgba(52, 211, 153, 0.4); 
@@ -2340,6 +2367,22 @@ window.rmDemoReset = function () {
                                         Correct Answer!
                                     </div>
                                 </div>
+                                
+                                <!-- Computation Display -->
+                                <div style="background: rgba(0, 0, 0, 0.25); 
+                                            border-radius: 12px; 
+                                            padding: 20px; 
+                                            margin-bottom: 16px;
+                                            border: 1px solid rgba(52, 211, 153, 0.2);">
+                                    <div style="font-size: 0.85rem; font-weight: 600; color: #86efac; margin-bottom: 10px; text-align: center; text-transform: uppercase; letter-spacing: 1px;">
+                                        📐 Solution
+                                    </div>
+                                    <div style="font-size: 1.5rem; font-weight: 800; color: #d1fae5; text-align: center; letter-spacing: 0.5px; font-family: 'Space Grotesk', monospace;">
+                                        ${computation}
+                                    </div>
+                                </div>
+                                
+                                <!-- Answer Display -->
                                 <div style="background: rgba(0, 0, 0, 0.3); 
                                             border-radius: 12px; 
                                             padding: 16px; 
