@@ -357,7 +357,7 @@ function injectFeedbackStyles() {
                 0 25px 70px rgba(0, 0, 0, 0.9),
                 0 0 60px rgba(56, 189, 248, 0.3),
                 inset 0 1px 0 rgba(255, 255, 255, 0.15);
-            width: min(440px, 100%);
+            width: min(640px, 100%);
             max-height: 100%;
             overflow-y: auto;
             opacity: 0;
@@ -638,7 +638,7 @@ function injectFeedbackStyles() {
         /* Mobile responsive */
         @media (max-width: 640px) {
             .game-feedback-notification {
-                width: min(440px, 100%);
+                width: min(640px, 100%);
             }
 
             .feedback-header {

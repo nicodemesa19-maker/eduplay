@@ -372,7 +372,7 @@
             -webkit-backdrop-filter: blur(10px);
         }
 
-        #gameModal .modal-dialog { max-width: 480px; }
+        #gameModal .modal-dialog { max-width: 640px; }
 
         .space-modal-content {
             background: linear-gradient(145deg, rgba(15, 23, 42, 0.96) 0%, rgba(30, 41, 59, 0.98) 50%, rgba(15, 23, 42, 0.96) 100%);

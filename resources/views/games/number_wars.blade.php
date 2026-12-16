@@ -177,7 +177,7 @@ kbd { background:rgba(255,255,255,0.1); border:1px solid rgba(255,255,255,0.18);
 
 #endModal { display: none; position: fixed; inset: 0; background: rgba(0,0,0,0.85); backdrop-filter: blur(12px); align-items: center; justify-content: center; z-index: 9999; padding: 16px; overflow-y: auto; }
 #endModal.show { display: flex; }
-.modal-box { background: linear-gradient(145deg,#12082a,#0f172a); border: 1px solid rgba(139,92,246,0.25); border-radius: 28px; padding: 44px 36px; text-align: center; max-width: 460px; width: 100%; margin: auto; box-shadow: 0 28px 80px rgba(0,0,0,0.8), 0 0 0 1px rgba(139,92,246,0.1), 0 0 60px rgba(88,28,135,0.25); animation: modalPop .4s cubic-bezier(.34,1.56,.64,1); }
+.modal-box { background: linear-gradient(145deg,#12082a,#0f172a); border: 1px solid rgba(139,92,246,0.25); border-radius: 28px; padding: 44px 36px; text-align: center; max-width: 640px; width: 100%; margin: auto; box-shadow: 0 28px 80px rgba(0,0,0,0.8), 0 0 0 1px rgba(139,92,246,0.1), 0 0 60px rgba(88,28,135,0.25); animation: modalPop .4s cubic-bezier(.34,1.56,.64,1); }
 @keyframes modalPop { from{opacity:0;transform:scale(.8) translateY(20px)} to{opacity:1;transform:scale(1) translateY(0)} }
 .modal-end-icon { font-size: 68px; line-height: 1; margin-bottom: 12px; }
 .modal-box h2 { font-size: 1.9rem; font-weight: 900; color: #fff; margin-bottom: 8px; text-shadow: 0 0 20px rgba(167,139,250,0.5); }
