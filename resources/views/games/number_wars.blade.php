@@ -1013,7 +1013,12 @@ let activeTrialLotties = {};
 const NW_TUTORIAL_KEY='nw_tutorial_done';
 let nwTutStep=0;
 const NW_TOTAL_STEPS=4;
-const NW_TRIAL_PROBLEM={text:'There are 3 spaceships, each carrying 2 astronauts. How many astronauts in total?',answer:6};
+const NW_TRIAL_PROBLEM={
+    text:'There are 3 spaceships, each carrying 2 astronauts. How many astronauts in total?',
+    answer:6,
+    computation:'3 × 2 = 6',
+    explanation:'When you multiply 3 by 2, you get 6. This is a multiplication problem where we find the total of 3 groups of 2.'
+};
 const NW_TRIAL_CHOICES=[6,4,8,5];
 let nwTrialAnswering=false;
 
@@ -1195,9 +1200,19 @@ function nwTrialSelect(el,val,choices,shipIdx){
         if (isCorrect) {
             // Small confetti burst for correct answer!
             fireConfetti(5);
-            window.showGameFeedback(true, NW_TRIAL_PROBLEM.answer, 2000, nextAction);
+            const feedbackText = `<div style="margin-bottom: 12px; padding: 16px; background: rgba(16, 185, 129, 0.15); border-radius: 12px; border-left: 3px solid #10b981;">
+                <div style="font-size: 0.95rem; color: rgba(255, 255, 255, 0.9); margin-bottom: 8px; font-weight: 600;">✓ Computation:</div>
+                <div style="font-size: 1.1rem; color: #10b981; font-weight: 700; margin-bottom: 10px;">${NW_TRIAL_PROBLEM.computation}</div>
+                <div style="font-size: 0.9rem; color: rgba(255, 255, 255, 0.75); line-height: 1.5;">${NW_TRIAL_PROBLEM.explanation}</div>
+            </div>`;
+            window.showGameFeedback(true, NW_TRIAL_PROBLEM.answer, 2000, nextAction, feedbackText);
         } else {
-            window.showGameFeedback(false, NW_TRIAL_PROBLEM.answer, 3000, nextAction);
+            const feedbackText = `<div style="margin-bottom: 12px; padding: 16px; background: rgba(239, 68, 68, 0.15); border-radius: 12px; border-left: 3px solid #ef4444;">
+                <div style="font-size: 0.95rem; color: rgba(255, 255, 255, 0.9); margin-bottom: 8px; font-weight: 600;">✓ Correct Solution:</div>
+                <div style="font-size: 1.1rem; color: #fbbf24; font-weight: 700; margin-bottom: 10px;">${NW_TRIAL_PROBLEM.computation}</div>
+                <div style="font-size: 0.9rem; color: rgba(255, 255, 255, 0.75); line-height: 1.5;">${NW_TRIAL_PROBLEM.explanation}</div>
+            </div>`;
+            window.showGameFeedback(false, NW_TRIAL_PROBLEM.answer, 3000, nextAction, feedbackText);
         }
     }
     document.querySelectorAll('.trial-ship').forEach(s=>{if(s!==el)s.classList.add('dim');});
@@ -1250,7 +1265,7 @@ function generateWordProblem() {
     lastOp = op;
     const name1 = pick(NAMES);
     let name2 = pick(NAMES); while (name2 === name1) name2 = pick(NAMES);
-    let num1, num2, answer, text;
+    let num1, num2, answer, text, explanation;
 
     if (op === '+') {
         if (g <= 4) { num1 = rand(10, 50 + lvlBoost * 5); num2 = rand(1, 20 + lvlBoost * 3); }
@@ -1263,7 +1278,8 @@ function generateWordProblem() {
             `${name1} collected ${num1} space rocks on Monday and ${num2} more on Tuesday. How many space rocks in total?`,
             `There are ${num1} stars in one galaxy and ${num2} stars in another. How many stars are there altogether?`
         ]);
-        return { text, answer, computation: `${num1} + ${num2} = ${answer}`, key: `${op}|${num1}|${num2}` };
+        explanation = `When you add ${num1} and ${num2} together, you get ${answer}. This is an addition problem where we combine two amounts to find the total.`;
+        return { text, answer, computation: `${num1} + ${num2} = ${answer}`, explanation, key: `${op}|${num1}|${num2}` };
     } else if (op === '-') {
         if (g <= 4) { num1 = rand(10, 50 + lvlBoost * 5); num2 = rand(1, num1); }
         else if (g === 5) { num1 = rand(30, 90 + lvlBoost * 5); num2 = rand(10, num1); }
@@ -1275,7 +1291,8 @@ function generateWordProblem() {
             `${name1} packed ${num1} snacks for the mission and ate ${num2} of them. How many snacks are left?`,
             `A fleet had ${num1} spaceships. ${num2} of them returned to base. How many are still out on patrol?`
         ]);
-        return { text, answer, computation: `${num1} - ${num2} = ${answer}`, key: `${op}|${num1}|${num2}` };
+        explanation = `Starting with ${num1} and subtracting ${num2} gives you ${answer}. This is a subtraction problem where we find what remains after taking away.`;
+        return { text, answer, computation: `${num1} - ${num2} = ${answer}`, explanation, key: `${op}|${num1}|${num2}` };
     } else if (op === '×') {
         if (g <= 4) { num1 = rand(2, 9); num2 = rand(2, 12 + lvlBoost); }
         else if (g === 5) { num1 = rand(2, 12); num2 = rand(2, 15 + lvlBoost); }
@@ -1287,7 +1304,8 @@ function generateWordProblem() {
             `A cargo ship has ${num1} containers, and each container holds ${num2} supply crates. How many supply crates in total?`,
             `${name1} visits ${num1} planets and collects ${num2} samples on each. How many samples in total?`
         ]);
-        return { text, answer, computation: `${num1} × ${num2} = ${answer}`, key: `${op}|${num1}|${num2}` };
+        explanation = `When you multiply ${num1} by ${num2}, you get ${answer}. This is a multiplication problem where we find the total of ${num1} groups of ${num2}.`;
+        return { text, answer, computation: `${num1} × ${num2} = ${answer}`, explanation, key: `${op}|${num1}|${num2}` };
     } else {
         if (g <= 4) { num2 = rand(2, 5); answer = rand(2, 9); num1 = num2 * answer; }
         else if (g === 5) { num2 = rand(2, 9); answer = rand(2, 10 + lvlBoost); num1 = num2 * answer; }
@@ -1298,7 +1316,8 @@ function generateWordProblem() {
             `A crew of ${num2} needs to split ${num1} oxygen tanks evenly. How many tanks does each crew member get?`,
             `${num1} planets are grouped evenly into ${num2} star systems. How many planets are in each star system?`
         ]);
-        return { text, answer, computation: `${num1} ÷ ${num2} = ${answer}`, key: `${op}|${num1}|${num2}` };
+        explanation = `When you divide ${num1} by ${num2}, you get ${answer}. This is a division problem where we split ${num1} into ${num2} equal groups.`;
+        return { text, answer, computation: `${num1} ÷ ${num2} = ${answer}`, explanation, key: `${op}|${num1}|${num2}` };
     }
 }
 
@@ -1479,14 +1498,19 @@ function handleShipClick(el, val) {
         
         renderHUD();
         
-        // Show success feedback with Continue button
+        // Show success feedback with Continue button and explanation
         if (window.showGameFeedback) {
             const nextAction = () => {
                 if (lives <= 0) endGame(false);
                 else if (correctCount >= WIN_POINTS) endGame(true);
                 else renderProblem();
             };
-            window.showGameFeedback(true, currentProblem.answer, 1400, nextAction, currentProblem.computation, '🚀');
+            const feedbackText = `<div style="margin-bottom: 12px; padding: 16px; background: rgba(16, 185, 129, 0.15); border-radius: 12px; border-left: 3px solid #10b981;">
+                <div style="font-size: 0.95rem; color: rgba(255, 255, 255, 0.9); margin-bottom: 8px; font-weight: 600;">✓ Computation:</div>
+                <div style="font-size: 1.1rem; color: #10b981; font-weight: 700; margin-bottom: 10px;">${currentProblem.computation}</div>
+                <div style="font-size: 0.9rem; color: rgba(255, 255, 255, 0.75); line-height: 1.5;">${currentProblem.explanation}</div>
+            </div>`;
+            window.showGameFeedback(true, currentProblem.answer, 1400, nextAction, feedbackText, '🚀');
         }
     } else {
         el.classList.add('wrong');
@@ -1499,14 +1523,19 @@ function handleShipClick(el, val) {
         lives--;
         renderHUD();
         
-        // Show wrong answer feedback with Continue button
+        // Show wrong answer feedback with Continue button and explanation
         if (window.showGameFeedback) {
             const nextAction = () => {
                 if (lives <= 0) endGame(false);
                 else if (correctCount >= WIN_POINTS) endGame(true);
                 else renderProblem();
             };
-            window.showGameFeedback(false, currentProblem.answer, 1400, nextAction, currentProblem.computation, '🚀');
+            const feedbackText = `<div style="margin-bottom: 12px; padding: 16px; background: rgba(239, 68, 68, 0.15); border-radius: 12px; border-left: 3px solid #ef4444;">
+                <div style="font-size: 0.95rem; color: rgba(255, 255, 255, 0.9); margin-bottom: 8px; font-weight: 600;">✓ Correct Solution:</div>
+                <div style="font-size: 1.1rem; color: #fbbf24; font-weight: 700; margin-bottom: 10px;">${currentProblem.computation}</div>
+                <div style="font-size: 0.9rem; color: rgba(255, 255, 255, 0.75); line-height: 1.5;">${currentProblem.explanation}</div>
+            </div>`;
+            window.showGameFeedback(false, currentProblem.answer, 1400, nextAction, feedbackText, '🚀');
         }
     }
 
